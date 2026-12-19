@@ -6,7 +6,9 @@ import {
   signOut,
 } from "firebase/auth";
 import {
+  addDoc,
   collection,
+  deleteDoc,
   getDocs,
   query,
   updateDoc,
@@ -33,6 +35,9 @@ export function PrivateAccess() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [grantEmail, setGrantEmail] = useState("");
+  const [newTitle, setNewTitle] = useState("");
+  const [newSummary, setNewSummary] = useState("");
+  const [newSteps, setNewSteps] = useState("");
   const [activities, setActivities] = useState<PrivateActivity[]>([]);
   const [members, setMembers] = useState<Array<{ uid: string; email: string; privateAccess: boolean }>>([]);
   const [message, setMessage] = useState("");
@@ -67,6 +72,45 @@ export function PrivateAccess() {
       if (snapshot.empty) setMessage("O acesso está liberado, mas ainda não há dinâmicas privadas cadastradas.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Não foi possível carregar o conteúdo privado.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createPrivateActivity(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!db || profile?.role !== "admin" || !newTitle.trim()) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await addDoc(collection(db, "privateActivities"), {
+        title: newTitle.trim(),
+        summary: newSummary.trim(),
+        steps: newSteps.split("\\n").map((step) => step.trim()).filter(Boolean),
+        createdAt: new Date().toISOString(),
+      });
+      setNewTitle("");
+      setNewSummary("");
+      setNewSteps("");
+      setMessage("Dinâmica privada cadastrada.");
+      await loadPrivateActivities();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível cadastrar a dinâmica.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deletePrivateActivity(id: string) {
+    if (!db || profile?.role !== "admin") return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await deleteDoc(doc(db, "privateActivities", id));
+      setActivities((current) => current.filter((item) => item.id !== id));
+      setMessage("Dinâmica privada removida.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível remover a dinâmica.");
     } finally {
       setBusy(false);
     }

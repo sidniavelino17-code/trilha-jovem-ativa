@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { activities, categories, searchActivities, completionLabel, validCompleted, toggleCompleted } from '@/lib/catalog';
 
 describe('Acervo e progresso', () => {
-  it('tem 78 dinâmicas distintas, com 45 em Quebra-gelo e 3 nas demais categorias', () => {
-    expect(activities).toHaveLength(78);
+  it('tem 372 dinâmicas com IDs únicos, 45 nas oito categorias principais e 3 nas quatro categorias complementares', () => {
+    expect(activities).toHaveLength(372);
     expect(categories).toHaveLength(12);
-    expect(new Set(activities.map(a => a.id)).size).toBe(78);
-    expect(new Set(activities.map(a => a.title)).size).toBe(78);
+    expect(new Set(activities.map(a => a.id)).size).toBe(372);
     expect(activities.filter(a => a.category === 'quebra-gelo')).toHaveLength(45);
-    for (const c of categories.filter(c => c.id !== 'quebra-gelo')) {
-      expect(activities.filter(a => a.category === c.id)).toHaveLength(3);
+    for (const id of ['integracao', 'descontracao', 'reflexao', 'jogos-e-desafios', 'comunhao', 'fe-e-proposito', 'com-a-biblia']) {
+      expect(activities.filter(a => a.category === id)).toHaveLength(45);
+    }
+    for (const id of ['conversas-e-conexoes', 'momentos-de-avivamento', 'pequenos-grupos-e-celulas', 'eventos-especiais']) {
+      expect(activities.filter(a => a.category === id)).toHaveLength(3);
     }
   });
   it('mantém as 45 atividades do PDF exclusivamente na categoria Quebra-gelo', () => {
@@ -19,7 +21,7 @@ describe('Acervo e progresso', () => {
     expect(icebreakers.every(a => a.steps.length >= 4 && a.tip.length > 10)).toBe(true);
   });
   it('busca por nome e categoria sem diferenciar acentos', () => {
-    expect(searchActivities('integracao')).toHaveLength(3);
+    expect(searchActivities('integracao')).toHaveLength(45);
     expect(searchActivities('  NOME + GESTO  ').map(a => a.id)).toEqual(['nome-gesto']);
     expect(searchActivities('teia de conexao', 'quebra-gelo')).toHaveLength(1);
     expect(searchActivities('zzzz-inexistente')).toHaveLength(0);

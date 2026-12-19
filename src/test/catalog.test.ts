@@ -2,16 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { activities, categories, searchActivities, completionLabel, validCompleted, toggleCompleted } from '@/lib/catalog';
 
 describe('Acervo e progresso', () => {
-  it('tem 372 dinâmicas com IDs únicos, 45 nas oito categorias principais e 3 nas quatro categorias complementares', () => {
-    expect(activities).toHaveLength(372);
+  it('tem 488 dinâmicas com IDs únicos e quantidades iguais às dos PDFs', () => {
+    expect(activities).toHaveLength(488);
     expect(categories).toHaveLength(12);
-    expect(new Set(activities.map(a => a.id)).size).toBe(372);
+    expect(new Set(activities.map(a => a.id)).size).toBe(488);
     expect(activities.filter(a => a.category === 'quebra-gelo')).toHaveLength(45);
-    for (const id of ['integracao', 'descontracao', 'reflexao', 'jogos-e-desafios', 'comunhao', 'fe-e-proposito', 'com-a-biblia']) {
+    for (const id of ['integracao', 'descontracao', 'reflexao', 'jogos-e-desafios', 'comunhao', 'fe-e-proposito', 'com-a-biblia', 'conversas-e-conexoes', 'pequenos-grupos-e-celulas']) {
       expect(activities.filter(a => a.category === id)).toHaveLength(45);
     }
-    for (const id of ['conversas-e-conexoes', 'momentos-de-avivamento', 'pequenos-grupos-e-celulas', 'eventos-especiais']) {
-      expect(activities.filter(a => a.category === id)).toHaveLength(3);
+    expect(activities.filter(a => a.category === 'momentos-de-avivamento')).toHaveLength(35);
+    expect(activities.filter(a => a.category === 'eventos-especiais')).toHaveLength(3);
+    for (const id of ['conversas-e-conexoes', 'momentos-de-avivamento', 'pequenos-grupos-e-celulas']) {
+      expect(activities.filter(a => a.category === id).every(a => a.steps.length >= 4 && a.tip.length > 10)).toBe(true);
     }
   });
   it('mantém as 45 atividades do PDF exclusivamente na categoria Quebra-gelo', () => {

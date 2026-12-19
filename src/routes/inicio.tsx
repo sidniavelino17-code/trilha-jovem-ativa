@@ -3,7 +3,7 @@ import { Search, ChevronRight, X } from 'lucide-react';
 import { activities, categories, searchActivities, metadata } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
 import { ActivityCard, EmptyState, ProgressNote } from '@/components/app/shell';
-export const Route = createFileRoute('/inicio')({ validateSearch: (search: Record<string, unknown>): { q?: string } => typeof search['q'] === 'string' && search['q'] ? { q: search['q'] } : {}, head: () => metadata('Encontre sua próxima dinâmica', 'Explore 12 categorias e 372 dinâmicas para cultos, células e encontros de jovens.'), component: Home });
+export const Route = createFileRoute('/inicio')({ validateSearch: (search: Record<string, unknown>): { q?: string } => typeof search['q'] === 'string' && search['q'] ? { q: search['q'] } : {}, head: () => metadata('Encontre sua próxima dinâmica', 'Explore 12 categorias e 488 dinâmicas para cultos, células e encontros de jovens.'), component: Home });
 function Home() {
  const { q = '' } = Route.useSearch(); const navigate = Route.useNavigate(); const { completed } = useProgress();
  const found = searchActivities(q);

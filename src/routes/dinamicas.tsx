@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { activities, searchActivities, metadata } from "@/lib/catalog";
 import { ActivityCard, EmptyState, BackLink } from "@/components/app/shell";

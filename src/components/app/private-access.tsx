@@ -31,7 +31,7 @@ type PrivateActivity = {
 };
 
 export function PrivateAccess() {
-  const { user, profile, loading, firebaseReady } = useAppAuth();
+  const { user, profile, loading, firebaseReady, authError } = useAppAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [grantEmail, setGrantEmail] = useState("");
@@ -210,6 +210,8 @@ export function PrivateAccess() {
       <ShieldCheck size={28} />
       <h2>Área privada</h2>
       <p>Conta: {user.email}</p>
+      {authError && <p role="alert">{authError}</p>}
+      {!profile && !authError && <p>Carregando as permissões da sua conta...</p>}
       {profile?.privateAccess || profile?.role === "admin"
         ? <p>Seu acesso está autorizado.</p>
         : <p>Seu cadastro foi criado. O ADM precisa liberar seu acesso.</p>}

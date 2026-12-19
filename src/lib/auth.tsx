@@ -40,7 +40,7 @@ async function ensureUserProfile(user: User) {
 
   if (!snapshot.exists()) {
     const profile: AppProfile = {
-      email: user.email ?? "",
+      email: user.email?.toLowerCase() ?? "",
       role: "user",
       privateAccess: false,
     };

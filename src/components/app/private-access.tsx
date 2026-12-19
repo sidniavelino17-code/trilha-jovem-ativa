@@ -104,7 +104,7 @@ export function PrivateAccess() {
     try {
       const usersQuery = query(
         collection(db, "users"),
-        where("email", "==", grantEmail.trim().toLowerCase()),
+        where("email", "==", grantEmail.trim()),
       );
       const matches = await getDocs(usersQuery);
       if (matches.empty) {

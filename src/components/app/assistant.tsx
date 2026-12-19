@@ -91,7 +91,7 @@ export function TrilhaAssistant() {
         <div className="assistant-chat-heading">
           <span className="assistant-avatar"><Sparkles size={17} aria-hidden="true" /></span>
           <div><strong>Conversa com a IA</strong><span>Assistente para líderes</span></div>
-          <span className="assistant-status">ONLINE</span>
+          <span className="assistant-status">GEMINI</span>
         </div>
 
         <div className="assistant-messages" aria-live="polite" aria-relevant="additions">
@@ -114,6 +114,7 @@ export function TrilhaAssistant() {
             onKeyDown={handleKeyDown}
             placeholder="Ex.: monte uma reunião sobre união..."
             rows={2}
+            maxLength={1200}
             aria-label="Escreva sua pergunta para o assistente"
             disabled={loading}
           />

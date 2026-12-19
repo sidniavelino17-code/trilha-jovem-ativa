@@ -1,42 +1,64 @@
-# Firebase setup — Trilha Jovem Ativa
+# Configuração do Assistente IA — Trilha Jovem Ativa
 
-Firebase project: brincadeiras-a3d5a
+Projeto Firebase: `brincadeiras-a3d5a`
 
-## Included in this branch
-- Firebase Web SDK client initialization for the PWA.
-- Initial Firestore rules for user access and a restricted privateActivities collection.
-- Assistente IA screen using Firebase AI Logic and the Gemini Developer API.
+Este guia foi escrito para ser seguido pelo navegador do celular. **Não é necessário computador, terminal, Firebase CLI ou créditos da Lovable.**
 
-The existing public catalogue is intentionally unchanged. The current 488 activities remain in the client-safe catalogue.
+## O que já está no código
 
-## Enable the AI assistant
+- Tela do Assistente IA em `/assistente`.
+- Atalhos para planejar reuniões, encontrar dinâmicas, criar quizzes bíblicos e preparar atividades em equipe.
+- Integração com Firebase AI Logic e Gemini.
+- Consulta ao catálogo existente para recomendar dinâmicas sem inventar títulos.
+- O catálogo atual de 488 atividades não deve ser alterado por esta funcionalidade.
 
-1. Open the [Firebase Console](https://console.firebase.google.com/project/brincadeiras-a3d5a/overview).
-2. Go to **Serviços de IA → Lógica de IA** (AI Services → AI Logic).
-3. Click **Começar** (Get started).
-4. Choose **API Gemini Developer** when asked for the provider, then complete the guided setup.
-5. Register the web app in **Segurança → App Check** with the reCAPTCHA Enterprise provider.
-6. After registration, copy only the public reCAPTCHA Enterprise site key (not the secret key) and send it here so it can be added to src/lib/firebase.ts on the feature branch.
-7. Keep the private reCAPTCHA secret only in the Firebase Console. Never put it in GitHub or browser code.
-8. Return to the app and open **Assistente IA**.
+O modelo configurado é `gemini-4-hydrogen`, listado atualmente como compatível com Firebase AI Logic.
 
-The assistant uses the Firebase AI Logic client SDK. No Gemini API key or service-account secret is stored in this repository. The Firebase Console creates and manages the dedicated Gemini key for this integration. Usage is subject to the provider's quotas and pricing.
+## Etapa 1 — Ativar o serviço de IA no celular
 
-**No email/password login is required for the public Assistente IA screen.** The private-area login and Firestore access controls are a separate, optional feature.
+1. Abra o [painel do projeto Firebase](https://console.firebase.google.com/project/brincadeiras-a3d5a/overview).
+2. No menu, procure **Serviços de IA → Lógica de IA (AI Logic)**.
+3. Toque em **Começar**.
+4. Selecione **API Gemini Developer**.
+5. Siga as telas de configuração até concluir.
 
-## Private area (optional, separate feature)
+Se aparecer uma solicitação para ativar faturamento, adicionar cartão ou mudar para um plano pago, **pare e peça orientação antes de confirmar**. Não é necessário contratar nada sem entender as condições.
 
-To activate the private area later:
-1. In Authentication → Sign-in method, enable the sign-in methods you intend to use.
-2. In Firestore Database, create the database in production mode.
-3. Publish the repository's firestore.rules in Firestore → Rules.
-4. Create an account through the app's Área privada screen.
-5. In Firebase Authentication, locate that account and copy its UID. In Firestore, create users/{UID} with { email: your verified email, role: admin, privateAccess: true }. Replace UID and email with the values of the account you control. Do not make anyone else an admin.
+## Etapa 2 — Proteção App Check
 
-## Security notes
-- Do not put Firebase Admin service-account keys, Gemini API keys, reCAPTCHA secret keys, or App Check debug tokens in this repository.
-- Do not allow clients to edit their own role or privateAccess fields.
-- The Firestore rules intentionally deny all collections except the explicitly listed paths.
-- The Firebase SDK dependency is present in both package.json and bun.lock.
-- Admins can add and remove private activities from the Área privada screen.
-- The first administrator profile must be provisioned manually in Firestore; never grant admin role from the public client.
+O Firebase passou a exigir App Check para solicitações do Firebase AI Logic. Sem a proteção configurada, o Assistente pode apresentar erro mesmo que a IA já esteja ativada.
+
+1. No Firebase Console, abra **Segurança → App Check**.
+2. Entre na aba **Apps** e localize o aplicativo Web deste projeto.
+3. Para o provedor Web, o Firebase recomenda **reCAPTCHA Enterprise**.
+4. A configuração do reCAPTCHA Enterprise usa uma chave de site pública. Ela pode ser usada no código do aplicativo; a chave secreta, se houver, nunca deve ser compartilhada nem colocada no GitHub.
+5. Se a tela pedir criação de chave, faturamento ou cartão, não confirme nenhuma contratação: pare e peça ajuda antes.
+
+Página direta: [App Check do projeto](https://console.firebase.google.com/project/brincadeiras-a3d5a/appcheck/apps).
+
+**Importante:** não envie senhas, tokens de login, chaves secretas, arquivos de conta de serviço ou códigos de depuração. Se for necessário informar uma chave pública de site, confirme primeiro que a tela a identifica como *site key* ou *chave do site* — nunca como *secret key*.
+
+## Etapa 3 — Finalizar o código
+
+Depois que o serviço estiver ativado e o App Check Web estiver registrado, será necessário inserir no arquivo `src/lib/firebase.ts` somente a chave pública de site do reCAPTCHA Enterprise. Essa alteração será feita no GitHub, na branch de desenvolvimento, sem editar arquivos pelo celular.
+
+Não há necessidade de usar `firebase login`, `firebase use` ou instalar programas.
+
+## Teste
+
+Depois da configuração e da publicação autorizada, abra **Assistente** no menu inferior e envie uma pergunta simples, por exemplo:
+
+> Monte uma reunião de 30 minutos com uma dinâmica de integração e uma reflexão bíblica.
+
+A IA pode cometer erros; confira referências bíblicas e adapte as sugestões à realidade do grupo.
+
+## Segurança e custos
+
+- Não colocar chaves secretas, tokens ou credenciais privadas no repositório.
+- A configuração Firebase Web (como o ID do app) é pública; credenciais administrativas não são.
+- O uso do Gemini e as avaliações do reCAPTCHA podem ter cotas e condições de preço. Confira as informações exibidas no Console antes de aceitar qualquer ativação de faturamento.
+- Não mesclar esta branch com `main` nem publicar sem autorização expressa.
+
+## Área privada (separada)
+
+A área privada e qualquer login são independentes do Assistente IA. Não é necessário configurar e-mail/senha para testar o Assistente.

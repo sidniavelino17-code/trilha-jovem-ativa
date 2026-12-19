@@ -14,8 +14,8 @@ const firebaseConfig = {
   projectId: "brincadeiras-a3d5a",
   storageBucket: "brincadeiras-a3d5a.firebasestorage.app",
   messagingSenderId: "523793339098",
-  appId: "1:523793339098:web:b86fbf717cb0b9f1b58be3",
-  measurementId: "G-2VK1S742NG",
+  appId: "1:523793339098:web:afcd7827c2e3d829b58be3",
+  measurementId: "G-RB03VM7Q3E",
 };
 
 const hasFirebaseConfig = true;

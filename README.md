@@ -6,7 +6,7 @@ Quero um app de dinâmicas para cultos de jovens, no estilo do https://appdinami
 - Visual de app de celular (coluna central), cabeçalho azul-escuro com ícone ✦. Título "Dinâmicas para Cultos de Jovens", subtítulo "Atividades para encontros, cultos e grupos de jovens".
 - Tela de boas-vindas: "Seja muito bem-vindo(a)!" e botão "🚀 COMEÇAR AGORA".
 - Início: cartões de estatística (dinâmicas, categorias, concluídas), busca "Buscar dinâmica ou categoria..." e 12 categorias com emoji: Quebra-gelo, Integração, Descontração, Reflexão, Jogos e desafios, Comunhão, Fé e propósito, Com a Bíblia, Conversas e conexões, Momentos de avivamento, Pequenos grupos e células, Eventos especiais.
-- 3 dinâmicas por categoria (36 no total).
+- 45 dinâmicas na categoria Quebra-gelo e 3 em cada uma das outras 11 categorias (78 no total).
 - Página de cada dinâmica: categoria, título, Objetivo, Participantes · Duração, Materiais necessários (com "Opção sem custo"), Como realizar (passo a passo numerado), Dica para o líder e botão "Marcar como concluída" (progresso salvo no aparelho).
 - Fora desta versão, a pedido do usuário: bônus exclusivos, materiais adicionais e tela de ofertas/checkout ("+ Conteúdos").
 

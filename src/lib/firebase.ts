@@ -23,7 +23,10 @@ const hasFirebaseConfig = Boolean(
     firebaseConfig.appId,
 );
 
-export const firebaseApp: FirebaseApp | null = hasFirebaseConfig
+// Do not initialize browser Auth/Firestore during server-side rendering.
+const canInitializeInBrowser = typeof window !== "undefined" && hasFirebaseConfig;
+
+export const firebaseApp: FirebaseApp | null = canInitializeInBrowser
   ? getApps().length
     ? getApp()
     : initializeApp(firebaseConfig)

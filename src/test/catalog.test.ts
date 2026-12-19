@@ -30,6 +30,7 @@ describe('Acervo e progresso', () => {
     expect(toggleCompleted(one, 'teia-de-conexao')).toEqual([]);
     expect(validCompleted(['teia-de-conexao', 'teia-de-conexao', 'inexistente', 2])).toEqual(['teia-de-conexao']);
     expect(validCompleted(null)).toEqual([]);
+    expect(validCompleted(['nome-e-gesto', 'encontre-alguem'])).toEqual(['nome-gesto', 'bingo-de-rostos']);
   });
   it('usa singular para uma dinâmica e plural para zero ou mais de uma', () => {
     expect(completionLabel(0)).toBe('0 dinâmicas concluídas');

@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from "firebase/app-check";
 
 /**
  * Firebase web configuration is public client configuration.
@@ -26,6 +27,17 @@ export const firebaseApp: FirebaseApp | null = canInitializeInBrowser
   ? getApps().length
     ? getApp()
     : initializeApp(firebaseConfig)
+  : null;
+
+const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
+
+// The reCAPTCHA Enterprise site key is public. App Check is initialized before
+// other Firebase products so AI Logic requests can carry valid attestations.
+export const appCheck: AppCheck | null = firebaseApp && appCheckSiteKey
+  ? initializeAppCheck(firebaseApp, {
+      provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
+      isTokenAutoRefreshEnabled: true,
+    })
   : null;
 
 export const auth: Auth | null = firebaseApp ? getAuth(firebaseApp) : null;

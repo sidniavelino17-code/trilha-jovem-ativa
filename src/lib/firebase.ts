@@ -8,20 +8,16 @@ import { getFirestore, type Firestore } from "firebase/firestore";
  * Never put service-account credentials or Admin SDK secrets here.
  */
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: "AIzaSyAh1ZPmblCwf9RgPA1nG8D49hlRNQCnpD0",
+  authDomain: "brincadeiras-a3d5a.firebaseapp.com",
+  projectId: "brincadeiras-a3d5a",
+  storageBucket: "brincadeiras-a3d5a.firebasestorage.app",
+  messagingSenderId: "523793339098",
+  appId: "1:523793339098:web:b86fbf717cb0b9f1b58be3",
+  measurementId: "G-2VK1S742NG",
 };
 
-const hasFirebaseConfig = Boolean(
-  firebaseConfig.apiKey &&
-    firebaseConfig.authDomain &&
-    firebaseConfig.projectId &&
-    firebaseConfig.appId,
-);
+const hasFirebaseConfig = true;
 
 // Do not initialize browser Auth/Firestore during server-side rendering.
 const canInitializeInBrowser = typeof window !== "undefined" && hasFirebaseConfig;

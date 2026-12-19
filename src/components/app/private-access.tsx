@@ -1,0 +1,175 @@
+import { useState, type FormEvent } from "react";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+} from "firebase/auth";
+import {
+  collection,
+  getDocs,
+  query,
+  updateDoc,
+  where,
+  doc,
+} from "firebase/firestore";
+import { LockKeyhole, LogIn, LogOut, ShieldCheck, UserPlus } from "lucide-react";
+import { auth, db, googleProvider } from "@/lib/firebase";
+import { useAppAuth } from "@/lib/auth";
+
+type PrivateActivity = {
+  id: string;
+  title?: string;
+  summary?: string;
+  objective?: string;
+  people?: string;
+  duration?: string;
+  materials?: string;
+  steps?: string[];
+};
+
+export function PrivateAccess() {
+  const { user, profile, loading, firebaseReady } = useAppAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [grantEmail, setGrantEmail] = useState("");
+  const [activities, setActivities] = useState<PrivateActivity[]>([]);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function runAuth(action: "login" | "register" | "google") {
+    if (!auth) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      if (action === "google") {
+        await signInWithPopup(auth, googleProvider);
+      } else if (action === "login") {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+      } else {
+        await createUserWithEmailAndPassword(auth, email.trim(), password);
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível autenticar.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadPrivateActivities() {
+    if (!db || !profile?.privateAccess) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const snapshot = await getDocs(collection(db, "privateActivities"));
+      setActivities(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as PrivateActivity));
+      if (snapshot.empty) setMessage("O acesso está liberado, mas ainda não há dinâmicas privadas cadastradas.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível carregar o conteúdo privado.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function grantAccess(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!db || !grantEmail.trim()) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const usersQuery = query(
+        collection(db, "users"),
+        where("email", "==", grantEmail.trim().toLowerCase()),
+      );
+      const matches = await getDocs(usersQuery);
+      if (matches.empty) {
+        setMessage("Esse e-mail ainda não possui cadastro no aplicativo.");
+        return;
+      }
+      await Promise.all(matches.docs.map((item) =>
+        updateDoc(doc(db, "users", item.id), { privateAccess: true }),
+      ));
+      setMessage("Acesso privado liberado para o usuário.");
+      setGrantEmail("");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível liberar o acesso.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function revokeAccess(uid: string) {
+    if (!db) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await updateDoc(doc(db, "users", uid), { privateAccess: false });
+      setMessage("Acesso privado revogado.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível revogar o acesso.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) return <p role="status">Verificando acesso...</p>;
+
+  if (!firebaseReady) {
+    return <section className="progress-panel"><LockKeyhole /><h2>Área privada</h2><p>O Firebase ainda não está configurado no ambiente de publicação. As chaves públicas VITE_FIREBASE_* precisam ser cadastradas nas variáveis do projeto.</p></section>;
+  }
+
+  if (!user) {
+    return <section className="progress-panel private-panel">
+      <LockKeyhole size={30} />
+      <h2>Acesso à área privada</h2>
+      <p>Entre com sua conta ou crie um cadastro para solicitar autorização.</p>
+      <form className="private-form" onSubmit={(event) => { event.preventDefault(); void runAuth("login"); }}>
+        <label htmlFor="private-email">E-mail</label>
+        <input id="private-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <label htmlFor="private-password">Senha</label>
+        <input id="private-password" type="password" autoComplete="current-password" minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} required />
+        <button className="primary-button" type="submit" disabled={busy}><LogIn size={17} /> Entrar</button>
+        <button className="secondary-button" type="button" disabled={busy} onClick={() => void runAuth("register")}><UserPlus size={17} /> Criar cadastro</button>
+        <button className="secondary-button" type="button" disabled={busy} onClick={() => void runAuth("google")}>Continuar com Google</button>
+      </form>
+      {message && <p role="status">{message}</p>}
+    </section>;
+  }
+
+  return <div className="private-content">
+    <div className="progress-panel">
+      <ShieldCheck size={28} />
+      <h2>Área privada</h2>
+      <p>Conta: {user.email}</p>
+      {profile?.privateAccess || profile?.role === "admin"
+        ? <p>Seu acesso está autorizado.</p>
+        : <p>Seu cadastro foi criado. O ADM precisa liberar seu acesso.</p>}
+      <button className="secondary-button" type="button" disabled={busy} onClick={() => auth && void signOut(auth)}><LogOut size={17} /> Sair</button>
+    </div>
+
+    {(profile?.privateAccess || profile?.role === "admin") && <>
+      <div className="section-heading"><h2>DINÂMICAS EXCLUSIVAS</h2><button className="secondary-button" type="button" disabled={busy} onClick={() => void loadPrivateActivities()}>Atualizar</button></div>
+      {activities.map((activity) => <article className="activity-card" key={activity.id}>
+        <h3>{activity.title ?? "Dinâmica privada"}</h3>
+        {activity.summary && <p>{activity.summary}</p>}
+        {activity.objective && <p><strong>Objetivo:</strong> {activity.objective}</p>}
+        {activity.people && <p><strong>Participantes:</strong> {activity.people}</p>}
+        {activity.duration && <p><strong>Duração:</strong> {activity.duration}</p>}
+        {activity.materials && <p><strong>Materiais:</strong> {activity.materials}</p>}
+        {activity.steps?.length ? <ol>{activity.steps.map((step, index) => <li key={index}>{step}</li>)}</ol> : null}
+      </article>)}
+    </>}
+
+    {profile?.role === "admin" && <section className="progress-panel">
+      <h2>Gerenciar permissões</h2>
+      <p>Informe o e-mail de uma pessoa já cadastrada para liberar a categoria privada.</p>
+      <form className="private-form" onSubmit={(event) => void grantAccess(event)}>
+        <label htmlFor="grant-email">E-mail do usuário</label>
+        <input id="grant-email" type="email" value={grantEmail} onChange={(event) => setGrantEmail(event.target.value)} required />
+        <button className="primary-button" type="submit" disabled={busy}>Liberar acesso</button>
+      </form>
+      <p>Para revogar, use o cadastro do usuário no Firestore e altere privateAccess para false. A revogação pelo painel será adicionada após a primeira validação das regras e da listagem administrativa.</p>
+    </section>}
+    {message && <p role="status">{message}</p>}
+  </div>;
+}

@@ -58,7 +58,18 @@ export const activities: Activity[] = [...quebraGeloActivities, ...existingActiv
 
 export const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
 export function searchActivities(query: string, category?: string) { const q = normalize(query); return activities.filter(item => (!category || item.category === category) && normalize(`${item.title} ${categories.find(c => c.id === item.category)?.name ?? ''}`).includes(q)); }
-export function validCompleted(value: unknown): string[] { return Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string' && activities.some(a => a.id === id)))] : []; }
+const legacyActivityIds: Record<string, string> = {
+  'nome-e-gesto': 'nome-gesto',
+  'encontre-alguem': 'bingo-de-rostos',
+};
+export function validCompleted(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const migrated = value
+    .filter((id): id is string => typeof id === 'string')
+    .map(id => legacyActivityIds[id] ?? id)
+    .filter(id => activities.some(activity => activity.id === id));
+  return [...new Set(migrated)];
+}
 export function toggleCompleted(current: string[], id: string) { return validCompleted(current.includes(id) ? current.filter(item => item !== id) : [...current, id]); }
 export function completionLabel(count: number) { return `${count} ${count === 1 ? 'dinâmica concluída' : 'dinâmicas concluídas'}`; }
 export function metadata(title: string, description: string) { return { meta: [{ title: `${title} | Dinâmicas para Cultos de Jovens` }, { name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }; }

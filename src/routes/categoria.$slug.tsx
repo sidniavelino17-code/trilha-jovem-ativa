@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, Link } from '@tanstack/react-router';
-import { activities, categories, searchActivities, metadata } from '@/lib/catalog';
+import { categories, searchActivities, metadata } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
 import { BackLink, ActivityCard } from '@/components/app/shell';
 export const Route = createFileRoute('/categoria/$slug')({ loader: ({ params }) => { const category = categories.find(c => c.id === params.slug); if (!category) throw notFound(); return category; }, head: ({ loaderData }) => metadata(loaderData?.name ?? 'Categoria não encontrada', loaderData?.description ?? 'Explore as categorias de dinâmicas para jovens.'), notFoundComponent: () => <div className="empty-state"><h1>Categoria não encontrada</h1><Link to="/inicio" className="primary-button">Explorar categorias</Link></div>, errorComponent: () => <div className="empty-state"><h1>Não foi possível abrir a categoria</h1><BackLink /></div>, component: Category });

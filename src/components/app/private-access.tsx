@@ -184,7 +184,7 @@ export function PrivateAccess() {
   if (loading) return <p role="status">Verificando acesso...</p>;
 
   if (!firebaseReady) {
-    return <section className="progress-panel"><LockKeyhole /><h2>Área privada</h2><p>O Firebase ainda não está configurado no ambiente de publicação. As chaves públicas VITE_FIREBASE_* precisam ser cadastradas nas variáveis do projeto.</p></section>;
+    return <section className="progress-panel"><LockKeyhole /><h2>Área privada</h2><p>A conexão com o Firebase não está disponível neste momento. Confira se o projeto Firebase está ativo e se Authentication e Firestore foram habilitados.</p></section>;
   }
 
   if (!user) {

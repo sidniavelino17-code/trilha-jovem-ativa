@@ -1,0 +1,23 @@
+name: Validate Trilha Jovem Ativa
+
+on:
+  push:
+    branches:
+      - feat/firebase-private-category
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build application
+        run: bun run build

@@ -6,26 +6,40 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function userAccess() {
+    function hasUserProfile() {
       return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.privateAccess == true;
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
     function isAdmin() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      return hasUserProfile()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
     }
 
+    function hasPrivateAccess() {
+      return hasUserProfile()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.privateAccess == true;
+    }
+
     match /users/{userId} {
-      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
-      // Access grants and roles must only be changed by a trusted administrator.
-      allow create, update, delete: if isAdmin();
+      // Users can read their own profile; admins can list/read profiles to manage access.
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      // New accounts can create only a basic, non-privileged profile for themselves.
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(["email", "role", "privateAccess"])
+        && request.resource.data.role == "user"
+        && request.resource.data.privateAccess == false
+        && request.resource.data.email == request.auth.token.email;
+
+      // Only an existing administrator may change roles or access grants.
+      allow update, delete: if isAdmin();
     }
 
     match /privateActivities/{activityId} {
-      allow read: if userAccess() || isAdmin();
+      allow read: if hasPrivateAccess() || isAdmin();
       allow create, update, delete: if isAdmin();
     }
 

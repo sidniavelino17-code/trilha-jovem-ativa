@@ -34,6 +34,7 @@ export function PrivateAccess() {
   const [password, setPassword] = useState("");
   const [grantEmail, setGrantEmail] = useState("");
   const [activities, setActivities] = useState<PrivateActivity[]>([]);
+  const [members, setMembers] = useState<Array<{ uid: string; email: string; privateAccess: boolean }>>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -66,6 +67,24 @@ export function PrivateAccess() {
       if (snapshot.empty) setMessage("O acesso está liberado, mas ainda não há dinâmicas privadas cadastradas.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Não foi possível carregar o conteúdo privado.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadMembers() {
+    if (!db || profile?.role !== "admin") return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const snapshot = await getDocs(collection(db, "users"));
+      setMembers(snapshot.docs.map((item) => ({
+        uid: item.id,
+        email: String(item.data().email ?? ""),
+        privateAccess: item.data().privateAccess === true,
+      })));
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível carregar os usuários.");
     } finally {
       setBusy(false);
     }
@@ -168,7 +187,8 @@ export function PrivateAccess() {
         <input id="grant-email" type="email" value={grantEmail} onChange={(event) => setGrantEmail(event.target.value)} required />
         <button className="primary-button" type="submit" disabled={busy}>Liberar acesso</button>
       </form>
-      <p>Para revogar, use o cadastro do usuário no Firestore e altere privateAccess para false. A revogação pelo painel será adicionada após a primeira validação das regras e da listagem administrativa.</p>
+      <button className="secondary-button" type="button" disabled={busy} onClick={() => void loadMembers()}>Carregar usuários</button>
+      {members.map((member) => <div className="private-member" key={member.uid}><span>{member.email || "E-mail não informado"}</span><strong>{member.privateAccess ? "Liberado" : "Bloqueado"}</strong><button className="secondary-button" type="button" disabled={busy || !member.privateAccess} onClick={() => void revokeAccess(member.uid)}>Revogar</button></div>)}
     </section>}
     {message && <p role="status">{message}</p>}
   </div>;

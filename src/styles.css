@@ -499,3 +499,19 @@ body {
 .assistant-composer button:disabled { opacity:.45; cursor:not-allowed; }
 .assistant-disclaimer { padding:0 13px 13px; color:#8eabc9; font-size:9px; line-height:1.5; }
 @media (max-width:380px) { .assistant-hero { padding:14px; gap:11px; } .assistant-orb { width:48px; height:48px; flex-basis:48px; } .assistant-quick-card { padding:10px; font-size:10px; } .nav-item { font-size:8px; } }
+
+
+/* Quiz bíblico */
+.quiz-options { display:grid; gap:10px; margin-top:18px; }
+.quiz-option { width:100%; min-height:50px; display:flex; align-items:center; gap:11px; padding:12px 14px; border:1px solid #1b5688; border-radius:13px; background:#071d3b; color:#eaf5ff; text-align:left; font:inherit; font-size:14px; }
+.quiz-option > span { width:28px; height:28px; flex:0 0 28px; display:grid; place-items:center; border-radius:9px; background:#123d69; color:#7ee8f1; font-weight:800; }
+.quiz-option:disabled { opacity:1; cursor:default; }
+.quiz-option.correct { border-color:#25c58b; background:rgba(20,145,100,.16); }
+.quiz-option.correct > span { background:#167d5c; color:#fff; }
+.quiz-option.incorrect { border-color:#e16c75; background:rgba(180,48,67,.14); }
+.quiz-option.incorrect > span { background:#913c50; color:#fff; }
+.quiz-feedback { display:grid; gap:9px; margin-top:17px; padding:15px; border:1px solid #176a83; border-radius:14px; background:linear-gradient(135deg,#092d4b,#0a2342); color:#eaf7ff; }
+.quiz-feedback strong { color:#67e8d3; font-size:14px; }
+.quiz-feedback p { color:#d1e3f5; font-size:13px; line-height:1.6; }
+.quiz-feedback > span { display:flex; align-items:center; gap:7px; color:#8ed9e9; font-size:11px; }
+.quiz-feedback .primary-button { margin-top:5px; }

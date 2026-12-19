@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/firebase-private-category
+      - feat/assistente-ia-gemini
   pull_request:
     branches:
       - main

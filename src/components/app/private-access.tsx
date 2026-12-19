@@ -58,7 +58,7 @@ export function PrivateAccess() {
   }
 
   async function loadPrivateActivities() {
-    if (!db || !profile?.privateAccess) return;
+    if (!db || !(profile?.privateAccess || profile?.role === "admin")) return;
     setBusy(true);
     setMessage("");
     try {

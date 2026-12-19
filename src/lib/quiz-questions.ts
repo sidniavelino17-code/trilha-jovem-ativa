@@ -2,7 +2,7 @@ export type QuizQuestion = {
   question: string;
   options: [string, string, string, string];
   answer: number;
-  category: "Conhecimentos gerais" | "Bíblia";
+  category: "Conhecimentos gerais" | "Bíblia" | "Pegadinhas";
   difficulty: "Fácil" | "Médio";
   reference?: string;
   explanation: string;
@@ -113,8 +113,7 @@ export const questionBank: QuizQuestion[] = [
   { question: "Qual livro bíblico conta a história de Rute?", options: ["Juízes", "Rute", "Ester", "Neemias"], answer: 1, category: "Bíblia", difficulty: "Fácil", reference: "Livro de Rute", explanation: "A história de Rute está registrada no livro que leva seu nome." },
   { question: "Quem foi o primeiro mártir cristão mencionado em Atos?", options: ["Estêvão", "Tiago", "Pedro", "Barnabé"], answer: 0, category: "Bíblia", difficulty: "Médio", reference: "Atos 7:54–60", explanation: "Estêvão foi morto após testemunhar sobre sua fé em Jesus." },
   { question: "Qual profeta foi levado ao céu em um redemoinho, segundo o relato bíblico?", options: ["Elias", "Eliseu", "Isaías", "Jonas"], answer: 0, category: "Bíblia", difficulty: "Médio", reference: "2 Reis 2:11", explanation: "O relato diz que Elias foi levado ao céu em um redemoinho." },
-  { question: "Qual é o último livro da Bíblia?", options: ["Judas", "Hebreus", "Apocalipse", "Atos"], answer: 2, category: "Bíblia", difficulty: "Fácil", reference: "Apocalipse", explanation: "Apocalipse é o último livro na organização habitual da Bíblia." }
-
+  { question: "Qual é o último livro da Bíblia?", options: ["Judas", "Hebreus", "Apocalipse", "Atos"], answer: 2, category: "Bíblia", difficulty: "Fácil", reference: "Apocalipse", explanation: "Apocalipse é o último livro na organização habitual da Bíblia." },
   { question: "Qual é a capital do Chile?", options: ["Lima", "Santiago", "Quito", "La Paz"], answer: 1, category: "Conhecimentos gerais", difficulty: "Fácil", explanation: "Santiago é a capital do Chile." },
   { question: "Qual é o nome do instrumento usado para medir a pressão atmosférica?", options: ["Higrômetro", "Barômetro", "Termômetro", "Anemômetro"], answer: 1, category: "Conhecimentos gerais", difficulty: "Médio", explanation: "O barômetro mede a pressão atmosférica." },
   { question: "Qual é o maior órgão do corpo humano?", options: ["Coração", "Fígado", "Pele", "Pulmão"], answer: 2, category: "Conhecimentos gerais", difficulty: "Médio", explanation: "A pele é o maior órgão do corpo humano." },
@@ -165,9 +164,7 @@ export const questionBank: QuizQuestion[] = [
   { question: "Qual era o nome da irmã de Lázaro que se assentou para ouvir Jesus?", options: ["Marta", "Maria", "Joana", "Salomé"], answer: 1, category: "Bíblia", difficulty: "Médio", reference: "Lucas 10:38–42", explanation: "Maria se assentou aos pés de Jesus para ouvir seus ensinamentos." },
   { question: "Qual apóstolo era médico, segundo a tradição cristã e a introdução de Colossenses?", options: ["Lucas", "Marcos", "Pedro", "Tiago"], answer: 0, category: "Bíblia", difficulty: "Médio", reference: "Colossenses 4:14", explanation: "Paulo chama Lucas de médico amado em sua carta aos Colossenses." },
   { question: "Qual cidade teve seus muros derrubados após o povo de Israel rodeá-la conforme a orientação de Deus?", options: ["Jericó", "Nínive", "Babilônia", "Samaria"], answer: 0, category: "Bíblia", difficulty: "Fácil", reference: "Josué 6:1–20", explanation: "O relato da queda dos muros de Jericó está em Josué 6." },
-  { question: "Segundo 1 Coríntios 13, qual destas virtudes é apresentada como a maior?", options: ["Conhecimento", "Fé", "Amor", "Oratória"], answer: 2, category: "Bíblia", difficulty: "Fácil", reference: "1 Coríntios 13:13", explanation: "Paulo conclui que permanecem a fé, a esperança e o amor, e o maior deles é o amor.", reflection: "O amor deve orientar a maneira como tratamos as pessoas." }
-
-
+  { question: "Segundo 1 Coríntios 13, qual destas virtudes é apresentada como a maior?", options: ["Conhecimento", "Fé", "Amor", "Oratória"], answer: 2, category: "Bíblia", difficulty: "Fácil", reference: "1 Coríntios 13:13", explanation: "Paulo conclui que permanecem a fé, a esperança e o amor, e o maior deles é o amor.", reflection: "O amor deve orientar a maneira como tratamos as pessoas." },
   { question: "Qual é a capital da Suíça?", options: ["Genebra", "Berna", "Zurique", "Basileia"], answer: 1, category: "Conhecimentos gerais", difficulty: "Médio", explanation: "Berna é a cidade federal e sede do governo suíço." },
   { question: "Qual é o nome da ciência que estuda os terremotos?", options: ["Sismologia", "Ecologia", "Botânica", "Oceanografia"], answer: 0, category: "Conhecimentos gerais", difficulty: "Médio", explanation: "A sismologia estuda os terremotos e a propagação das ondas sísmicas." },
   { question: "Qual é o resultado de 12 × 12?", options: ["124", "144", "132", "154"], answer: 1, category: "Conhecimentos gerais", difficulty: "Fácil", explanation: "Doze vezes doze é igual a 144." },
@@ -188,6 +185,19 @@ export const questionBank: QuizQuestion[] = [
   { question: "Quem era a irmã de Moisés e Arão?", options: ["Miriã", "Marta", "Rute", "Raabe"], answer: 0, category: "Bíblia", difficulty: "Fácil", reference: "Êxodo 15:20", explanation: "Miriã era irmã de Moisés e Arão." },
   { question: "Qual homem subiu em uma árvore para conseguir ver Jesus?", options: ["Zaqueu", "Nicodemos", "Bartimeu", "Jairo"], answer: 0, category: "Bíblia", difficulty: "Fácil", reference: "Lucas 19:1–10", explanation: "Zaqueu subiu em um sicômoro para ver Jesus passar." },
   { question: "Qual livro bíblico vem depois de Atos dos Apóstolos?", options: ["Romanos", "Apocalipse", "Gênesis", "Hebreus"], answer: 0, category: "Bíblia", difficulty: "Médio", reference: "Organização do Novo Testamento", explanation: "Romanos vem depois de Atos na organização habitual do Novo Testamento." }
+
+  { question: "Você ultrapassa a pessoa que está em segundo lugar numa corrida. Em que posição fica?", options: ["Em primeiro", "Em segundo", "Em terceiro", "Depende da distância"], answer: 1, category: "Pegadinhas", difficulty: "Médio", explanation: "Ao ultrapassar quem estava em segundo, você ocupa exatamente o segundo lugar, não o primeiro." },
+  { question: "Um fazendeiro tinha 17 ovelhas. Todas, menos 9, foram embora. Quantas ficaram?", options: ["8", "9", "17", "Nenhuma"], answer: 1, category: "Pegadinhas", difficulty: "Médio", explanation: "A expressão 'todas, menos 9' significa que nove ficaram." },
+  { question: "Quantos meses têm pelo menos 28 dias?", options: ["1", "2", "6", "12"], answer: 3, category: "Pegadinhas", difficulty: "Médio", explanation: "Todos os 12 meses têm pelo menos 28 dias; alguns têm mais." },
+  { question: "Uma dúzia de ovos custa 12 reais. Quanto custam 6 ovos, pelo mesmo preço proporcional?", options: ["3 reais", "6 reais", "8 reais", "12 reais"], answer: 1, category: "Pegadinhas", difficulty: "Médio", explanation: "Se 12 ovos custam 12 reais, metade da quantidade custa metade do valor: 6 reais." },
+  { question: "Antes de o Monte Everest ser descoberto e medido, qual era a montanha mais alta do mundo?", options: ["K2", "Everest", "Kilimanjaro", "Aconcágua"], answer: 1, category: "Pegadinhas", difficulty: "Médio", explanation: "O Everest já era a montanha mais alta mesmo antes de ser identificado pelos exploradores. A descoberta não mudou sua altura." },
+  { question: "Um avião cai exatamente na fronteira entre dois países. Em qual país os sobreviventes devem ser enterrados?", options: ["No país A", "No país B", "No país de origem", "Em nenhum: sobreviventes não são enterrados"], answer: 3, category: "Pegadinhas", difficulty: "Médio", explanation: "A pegadinha está na palavra sobreviventes: pessoas que sobreviveram não devem ser enterradas." },
+  { question: "Você tem três maçãs e pega duas. Com quantas maçãs fica?", options: ["Uma", "Duas", "Três", "Cinco"], answer: 1, category: "Pegadinhas", difficulty: "Fácil", explanation: "A pergunta é quantas você pegou. Se pegou duas, está com duas." },
+  { question: "Um médico entrega três comprimidos e orienta tomar um a cada meia hora. Em quanto tempo você toma os três?", options: ["30 minutos", "1 hora", "1 hora e meia", "2 horas"], answer: 1, category: "Pegadinhas", difficulty: "Médio", explanation: "O primeiro é tomado imediatamente, o segundo após 30 minutos e o terceiro após 60 minutos." },
+  { question: "Qual é mais pesado: um quilo de algodão ou um quilo de ferro?", options: ["Algodão", "Ferro", "Pesam o mesmo", "Não é possível comparar"], answer: 2, category: "Pegadinhas", difficulty: "Fácil", explanation: "Os dois têm a mesma massa: um quilo. O volume é que será diferente." },
+  { question: "Em uma sala há 4 cantos. Em cada canto há um gato. Cada gato vê 3 gatos. Quantos gatos há na sala?", options: ["4", "8", "12", "16"], answer: 0, category: "Pegadinhas", difficulty: "Médio", explanation: "Há um gato em cada um dos quatro cantos. Cada um consegue ver os outros três." },
+  { question: "Uma pessoa nasceu em 2000 e morreu em 1990. Como isso pode ser possível?", options: ["A pergunta está errada", "Os números são quartos de um endereço", "É uma contagem regressiva", "Não pode acontecer"], answer: 1, category: "Pegadinhas", difficulty: "Difícil", explanation: "Os números podem indicar quartos de um endereço ou de um hospital, e não anos. A pergunta não afirmou que eram datas." },
+  { question: "Se você acende uma vela, um lampião e uma lareira usando um único fósforo, o que acende primeiro?", options: ["A vela", "O lampião", "A lareira", "O fósforo"], answer: 3, category: "Pegadinhas", difficulty: "Médio", explanation: "Antes de acender qualquer um dos três, o próprio fósforo precisa acender." }
 
 ];
 

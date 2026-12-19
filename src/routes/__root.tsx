@@ -136,7 +136,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <><LaunchSplash /><AuthProvider><ProgressProvider><a href="#conteudo" className="skip-link">Pular para o conteúdo</a><AppShell><Outlet /></AppShell></ProgressProvider></AuthProvider></> breaks all child routes. */}
+      {/* Required: nested routes render here. Removing <><LaunchSplash /><AuthProvider><AuthProvider><ProgressProvider><a href="#conteudo" className="skip-link">Pular para o conteúdo</a><AppShell><Outlet /></AppShell></ProgressProvider></AuthProvider></AuthProvider></> breaks all child routes. */}
       <ProgressProvider><a href="#conteudo" className="skip-link">Pular para o conteúdo</a><AppShell><Outlet /></AppShell></ProgressProvider>
     </QueryClientProvider>
   );

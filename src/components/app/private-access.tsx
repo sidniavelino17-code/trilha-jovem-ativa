@@ -255,8 +255,22 @@ export function PrivateAccess() {
       </article>)}
     </>}
 
-    {profile?.role === "admin" && <section className="progress-panel">
-      <h2>Gerenciar permissões</h2>
+    {profile?.role === "admin" && <>
+      <section className="progress-panel">
+        <h2>Cadastrar dinâmica exclusiva</h2>
+        <p>Este conteúdo ficará separado das 488 atividades do acervo público.</p>
+        <form className="private-form" onSubmit={(event) => void createPrivateActivity(event)}>
+          <label htmlFor="private-title">Título</label>
+          <input id="private-title" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} required maxLength={120} />
+          <label htmlFor="private-summary">Descrição</label>
+          <textarea id="private-summary" value={newSummary} onChange={(event) => setNewSummary(event.target.value)} rows={3} maxLength={1000} />
+          <label htmlFor="private-steps">Passos (um por linha)</label>
+          <textarea id="private-steps" value={newSteps} onChange={(event) => setNewSteps(event.target.value)} rows={5} maxLength={6000} />
+          <button className="primary-button" type="submit" disabled={busy || !newTitle.trim()}>Salvar dinâmica exclusiva</button>
+        </form>
+      </section>
+      <section className="progress-panel">
+        <h2>Gerenciar permissões</h2>
       <p>Informe o e-mail de uma pessoa já cadastrada para liberar a categoria privada.</p>
       <form className="private-form" onSubmit={(event) => void grantAccess(event)}>
         <label htmlFor="grant-email">E-mail do usuário</label>
@@ -265,7 +279,8 @@ export function PrivateAccess() {
       </form>
       <button className="secondary-button" type="button" disabled={busy} onClick={() => void loadMembers()}>Carregar usuários</button>
       {members.map((member) => <div className="private-member" key={member.uid}><span>{member.email || "E-mail não informado"}</span><strong>{member.privateAccess ? "Liberado" : "Bloqueado"}</strong><button className="secondary-button" type="button" disabled={busy || !member.privateAccess} onClick={() => void revokeAccess(member.uid)}>Revogar</button></div>)}
-    </section>}
+      </section>
+    </>}
     {message && <p role="status">{message}</p>}
   </div>;
 }

@@ -444,3 +444,17 @@ body {
 .fju-launch-splash img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
 @keyframes fju-splash-in { from { opacity:0; } to { opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .fju-launch-splash { animation:none; } }
+
+
+/* Firebase private area */
+.private-panel, .private-content { display:flex; flex-direction:column; gap:14px; }
+.private-form { display:flex; flex-direction:column; gap:9px; width:100%; margin-top:12px; text-align:left; }
+.private-form label { color:#dff6ff; font-size:13px; font-weight:700; }
+.private-form input { width:100%; min-height:46px; padding:11px 13px; border:1px solid #1b6698; border-radius:12px; background:#041630; color:#f4f9ff; }
+.private-form button { width:100%; justify-content:center; }
+.private-member { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px; margin-top:8px; border:1px solid #164477; border-radius:12px; background:#071d40; color:#e8f4ff; }
+.private-member span { flex:1 1 150px; overflow-wrap:anywhere; }
+.private-member strong { color:#52e4ed; font-size:12px; }
+.private-member button { min-height:34px; }
+.private-content ol { padding-left:22px; color:#c0d2e8; }
+.private-content li { margin:6px 0; }

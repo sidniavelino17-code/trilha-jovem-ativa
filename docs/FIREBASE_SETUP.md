@@ -10,7 +10,7 @@ Firebase project: `brincadeiras-a3d5a`
 The existing public catalogue is intentionally unchanged. The current 488 activities remain in the client-safe catalogue.
 
 ## Firebase Console tasks
-The supplied Firebase Web App configuration is already in `src/lib/firebase.ts`. It is public client configuration, not a service-account secret.
+The supplied Firebase Web App configuration is already in `src/lib/firebase.ts`. It is public client configuration, not a service-account secret. The app now includes email/password registration and sign-in, Google sign-in, an access-controlled private collection, and an admin screen to grant/revoke access by registered email.
 
 1. In Authentication → Sign-in method, enable Email/Password and Google.
 2. In Firestore Database, create the database in production mode.

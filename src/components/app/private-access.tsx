@@ -30,6 +30,29 @@ type PrivateActivity = {
   steps?: string[];
 };
 
+function getAuthErrorMessage(error: unknown) {
+  const code = typeof error === "object" && error !== null && "code" in error
+    ? String((error as { code?: unknown }).code ?? "")
+    : "";
+
+  const messages: Record<string, string> = {
+    "auth/operation-not-allowed": "Esse método de acesso ainda não foi ativado no Firebase Authentication.",
+    "auth/unauthorized-domain": "Este endereço do aplicativo ainda não foi autorizado no Firebase. Adicione o domínio em Authentication → Configurações → Domínios autorizados.",
+    "auth/email-already-in-use": "Esse e-mail já possui cadastro. Tente entrar em vez de criar uma nova conta.",
+    "auth/invalid-email": "Digite um endereço de e-mail válido.",
+    "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
+    "auth/invalid-credential": "E-mail ou senha incorretos. Confira os dados e tente novamente.",
+    "auth/user-disabled": "Esta conta foi desativada. Peça ajuda ao administrador.",
+    "auth/popup-closed-by-user": "A janela de acesso do Google foi fechada antes da conclusão.",
+    "auth/popup-blocked": "O navegador bloqueou a janela do Google. Permita pop-ups e tente novamente.",
+    "auth/cancelled-popup-request": "Já existe uma janela de acesso aberta. Conclua ou feche essa janela e tente novamente.",
+    "auth/network-request-failed": "Falha de conexão. Verifique a internet e tente novamente.",
+    "auth/too-many-requests": "Muitas tentativas em pouco tempo. Aguarde um pouco e tente novamente.",
+  };
+
+  return messages[code] ?? "Não foi possível concluir o acesso. Confira as configurações do Firebase e tente novamente.";
+}
+
 export function PrivateAccess() {
   const { user, profile, loading, firebaseReady, authError } = useAppAuth();
   const [email, setEmail] = useState("");
@@ -56,7 +79,8 @@ export function PrivateAccess() {
         await createUserWithEmailAndPassword(auth, email.trim(), password);
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Não foi possível autenticar.");
+      console.error("Falha na autenticação Firebase.", error);
+      setMessage(getAuthErrorMessage(error));
     } finally {
       setBusy(false);
     }

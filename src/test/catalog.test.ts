@@ -20,7 +20,7 @@ describe('Acervo e progresso', () => {
   });
   it('busca por nome e categoria sem diferenciar acentos', () => {
     expect(searchActivities('integracao')).toHaveLength(3);
-    expect(searchActivities('  NOME E GESTO  ').map(a => a.id)).toEqual(['nome-gesto']);
+    expect(searchActivities('  NOME + GESTO  ').map(a => a.id)).toEqual(['nome-gesto']);
     expect(searchActivities('teia de conexao', 'quebra-gelo')).toHaveLength(1);
     expect(searchActivities('zzzz-inexistente')).toHaveLength(0);
   });

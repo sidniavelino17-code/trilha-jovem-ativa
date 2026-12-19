@@ -16,7 +16,7 @@ The existing public catalogue is intentionally unchanged. The current 488 activi
 3. Click **Começar** (Get started).
 4. Choose **API Gemini Developer** when asked for the provider, then complete the guided setup.
 5. Register the web app in **Segurança → App Check** with the reCAPTCHA Enterprise provider.
-6. Add the public reCAPTCHA Enterprise site key to the app build environment as VITE_FIREBASE_APPCHECK_SITE_KEY. This is a public site key, not the private reCAPTCHA secret.
+6. After registration, copy only the public reCAPTCHA Enterprise site key (not the secret key) and send it here so it can be added to src/lib/firebase.ts on the feature branch.
 7. Keep the private reCAPTCHA secret only in the Firebase Console. Never put it in GitHub or browser code.
 8. Return to the app and open **Assistente IA**.
 

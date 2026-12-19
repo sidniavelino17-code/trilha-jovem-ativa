@@ -8,7 +8,7 @@ export function AppShell({ children }: { children: ReactNode }) {
  const welcome = path === '/';
  const { warning, ready } = useProgress();
  return <div className="app-frame" data-testid="app-frame" data-ready={ready}>
-  <header className="brand-header"><Link to="/" className="brand-link" aria-label="Dinâmicas para Cultos de Jovens — boas-vindas"><span className="brand-mark" aria-hidden="true"><BookOpen size={29} strokeWidth={2.1} /></span><span><strong>Dinâmicas para<br />Cultos de Jovens</strong><span className="brand-subtitle">Atividades para encontros, cultos<br className="mobile-break" /> e grupos de jovens</span></span></Link><span className="header-spark" aria-hidden="true">✧</span></header>
+  {!welcome && <header className="brand-header"><Link to="/" className="brand-link" aria-label="Dinâmicas para Cultos de Jovens — boas-vindas"><span className="brand-mark" aria-hidden="true"><BookOpen size={29} strokeWidth={2.1} /></span><span><strong>Dinâmicas para<br />Cultos de Jovens</strong><span className="brand-subtitle">Atividades para encontros, cultos<br className="mobile-break" /> e grupos de jovens</span></span></Link><span className="header-spark" aria-hidden="true">✧</span></header>}
   <main id="conteudo" className={welcome ? 'welcome-main' : 'page-main'}>{children}{warning && <p className="storage-warning" role="status">{warning}</p>}</main>
   {!welcome && <nav className="bottom-nav" aria-label="Navegação principal"><Link to="/inicio" className={path !== '/progresso' ? 'nav-item active' : 'nav-item'}><House size={21} aria-hidden="true" />Início</Link><Link to="/progresso" className={path === '/progresso' ? 'nav-item active' : 'nav-item'}><ChartNoAxesCombined size={21} aria-hidden="true" />Meu progresso</Link></nav>}
  </div>;

@@ -1,0 +1,19 @@
+{
+  "name": "FJU — Trilha Jovem Ativa",
+  "short_name": "FJU",
+  "description": "Mais conexão. Mais propósito.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#02091f",
+  "theme_color": "#02091f",
+  "icons": [
+    {
+      "src": "/fju-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

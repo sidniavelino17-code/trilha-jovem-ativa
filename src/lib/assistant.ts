@@ -64,7 +64,7 @@ export async function askTrilhaAssistant(question: string, history: ChatTurn[]):
     : "Nenhuma atividade do catálogo foi identificada com segurança para este pedido. Não invente nomes de atividades existentes.";
 
   const conversation = history
-    .slice(-8)
+    .slice(-9, -1)
     .map((turn) => (turn.role === "user" ? "Líder: " : "Assistente: ") + turn.content)
     .join("\n");
 

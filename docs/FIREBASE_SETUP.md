@@ -10,11 +10,13 @@ Firebase project: `brincadeiras-a3d5a`
 The existing public catalogue is intentionally unchanged. The current 488 activities remain in the client-safe catalogue.
 
 ## Firebase Console tasks
+The supplied Firebase Web App configuration is already in `src/lib/firebase.ts`. It is public client configuration, not a service-account secret.
+
 1. In Authentication → Sign-in method, enable Email/Password and Google.
 2. In Firestore Database, create the database in production mode.
 3. Publish the repository's `firestore.rules` in Firestore → Rules.
-4. Add the six `VITE_FIREBASE_*` values from the Firebase Web App configuration to the deployment environment.
-5. Create an initial admin user through Firebase Authentication, then create `users/{uid}` in Firestore with `{ "role": "admin", "privateAccess": true }`. Do this only for the verified administrator account.
+4. Create your own account through the app's Área privada screen.
+5. In Firebase Authentication, locate that account and copy its UID. In Firestore, create `users/{UID}` with `{ "email": "your verified email", "role": "admin", "privateAccess": true }`. Replace UID and email with the values of the account you control. Do not make anyone else an admin.
 
 ## Security notes
 - Do not put Firebase Admin service-account keys in this repository or in browser environment variables.

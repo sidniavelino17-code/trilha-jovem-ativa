@@ -8,16 +8,28 @@ import { questionBank, TOTAL_QUESTIONS, type QuizQuestion } from "@/lib/quiz-que
 const QUESTIONS_PER_ROUND = 10;
 
 function drawRound(): QuizQuestion[] {
-  const pool = [...questionBank];
-  for (let i = pool.length - 1; i > 0; i--) {
+  const pick = (category: QuizQuestion["category"], amount: number) => {
+    const pool = questionBank.filter((item) => item.category === category);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, amount);
+  };
+  const selected = [
+    ...pick("Conhecimentos gerais", 4),
+    ...pick("Bíblia", 3),
+    ...pick("Pegadinhas", 3),
+  ];
+  for (let i = selected.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+    [selected[i], selected[j]] = [selected[j], selected[i]];
   }
-  return pool.slice(0, Math.min(QUESTIONS_PER_ROUND, pool.length));
+  return selected.slice(0, Math.min(QUESTIONS_PER_ROUND, questionBank.length));
 }
 
 export const Route = createFileRoute("/quiz")({
-  head: () => metadata("Quiz de conhecimentos", "Teste seus conhecimentos gerais e bíblicos com perguntas e respostas."),
+  head: () => metadata("Quiz de conhecimentos", "Teste seus conhecimentos gerais, bíblicos e desafios de raciocínio com pegadinhas."),
   component: BibleQuiz,
 });
 
@@ -48,7 +60,7 @@ function BibleQuiz() {
   }
 
   const generalCount = questionBank.filter((item) => item.category === "Conhecimentos gerais").length;
-  const bibleCount = questionBank.filter((item) => item.category === "Bíblia").length;
+  const bibleCount = questionBank.filter((item) => item.category === "Bíblia").length;\n  const trickCount = questionBank.filter((item) => item.category === "Pegadinhas").length;
 
   return (
     <>
@@ -56,7 +68,7 @@ function BibleQuiz() {
       <div className="page-heading">
         <span className="eyebrow">APRENDA BRINCANDO</span>
         <h1><CircleHelp size={25} aria-hidden="true" /> Quiz de conhecimentos</h1>
-        <p>Conhecimentos gerais e Bíblia, com aprendizado e reflexão em cada rodada.</p>
+        <p>Conhecimentos gerais, Bíblia e pegadinhas inteligentes para testar sua atenção.</p>
       </div>
       <section className="progress-panel">
         {finished ? (
@@ -111,8 +123,8 @@ function BibleQuiz() {
       </section>
       <div className="page-footnote">
         <p><strong>Banco atual: {TOTAL_QUESTIONS} perguntas</strong></p>
-        <p>{generalCount} de conhecimentos gerais · {bibleCount} bíblicas</p>
-        <p>A cada rodada, 10 perguntas são escolhidas aleatoriamente. O banco será ampliado em novos lotes até alcançar a meta de 600 a 1.000 perguntas.</p>
+        <p>{generalCount} de conhecimentos gerais · {bibleCount} bíblicas · {trickCount} pegadinhas</p>
+        <p>Cada rodada mistura 4 perguntas gerais, 3 bíblicas e 3 pegadinhas, em ordem aleatória. O banco será ampliado em novos lotes.</p>
       </div>
     </>
   );

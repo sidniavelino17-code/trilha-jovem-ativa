@@ -4,7 +4,7 @@ import { getFirestore, type Firestore } from "firebase/firestore";
 
 /**
  * Firebase web configuration is public client configuration.
- * Set these VITE_ variables in the deployment environment.
+ * This public web-app configuration is safe to include in browser code.
  * Never put service-account credentials or Admin SDK secrets here.
  */
 const firebaseConfig = {

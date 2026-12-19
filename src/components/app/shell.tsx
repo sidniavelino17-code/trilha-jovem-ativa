@@ -1,16 +1,24 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, LockKeyhole, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronRight, House, Check, Search, Sparkles, CircleHelp } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { categories, completionLabel, type Activity } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
+
 export function AppShell({ children }: { children: ReactNode }) {
  const path = useRouterState({ select: s => s.location.pathname });
  const welcome = path === '/';
  const { warning, ready } = useProgress();
+ const homeActive = path === '/inicio';
+ const dynamicsActive = path === '/dinamicas' || path.startsWith('/categoria/') || path.startsWith('/dinamica/');
  return <div className="app-frame" data-testid="app-frame" data-ready={ready}>
   {!welcome && <header className="brand-header"><Link to="/" className="brand-link" aria-label="Dinâmicas para Cultos de Jovens — boas-vindas"><span className="brand-mark" aria-hidden="true"><BookOpen size={29} strokeWidth={2.1} /></span><span><strong>Dinâmicas para<br />Cultos de Jovens</strong><span className="brand-subtitle">Atividades para encontros, cultos<br className="mobile-break" /> e grupos de jovens</span></span></Link><span className="header-spark" aria-hidden="true">✧</span></header>}
   <main id="conteudo" className={welcome ? 'welcome-main' : 'page-main'}>{children}{warning && <p className="storage-warning" role="status">{warning}</p>}</main>
-  {!welcome && <nav className="bottom-nav" aria-label="Navegação principal"><Link to="/inicio" className={path !== '/progresso' && path !== '/assistente' && path !== '/privado' ? 'nav-item active' : 'nav-item'}><House size={21} aria-hidden="true" />Início</Link><Link to="/progresso" className={path === '/progresso' ? 'nav-item active' : 'nav-item'}><ChartNoAxesCombined size={21} aria-hidden="true" />Progresso</Link><Link to="/assistente" className={path === '/assistente' ? 'nav-item active' : 'nav-item'}><Sparkles size={21} aria-hidden="true" />Assistente</Link><Link to="/privado" className={path === '/privado' ? 'nav-item active' : 'nav-item'}><LockKeyhole size={21} aria-hidden="true" />Privado</Link></nav>}
+  {!welcome && <nav className="bottom-nav" aria-label="Navegação principal">
+   <Link to="/inicio" className={homeActive ? 'nav-item active' : 'nav-item'}><House size={21} aria-hidden="true" />Início</Link>
+   <Link to="/dinamicas" className={dynamicsActive ? 'nav-item active' : 'nav-item'}><BookOpen size={21} aria-hidden="true" />Dinâmicas</Link>
+   <Link to="/assistente" className={path === '/assistente' ? 'nav-item active' : 'nav-item'}><Sparkles size={21} aria-hidden="true" />Inteligência IA</Link>
+   <Link to="/quiz" className={path === '/quiz' ? 'nav-item active' : 'nav-item'}><CircleHelp size={21} aria-hidden="true" />Quiz</Link>
+  </nav>}
  </div>;
 }
 export function BackLink({ category }: { category?: string }) {

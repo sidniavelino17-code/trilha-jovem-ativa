@@ -33,3 +33,5 @@ export const db: Firestore | null = firebaseApp ? getFirestore(firebaseApp) : nu
 export const googleProvider = new GoogleAuthProvider();
 
 export const isFirebaseConfigured = hasFirebaseConfig;
+
+// Firebase SDK initialization is browser-only to keep SSR requests isolated.

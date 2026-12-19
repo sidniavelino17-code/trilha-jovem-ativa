@@ -1,4 +1,5 @@
 import { quebraGeloActivities } from './quebra-gelo';
+import { pdfActivities } from './pdf-activities';
 
 export type Activity = { id: string; category: string; title: string; summary: string; objective: string; people: string; duration: string; materials: string; free: string; steps: string[]; tip: string };
 export const categories = [
@@ -54,7 +55,8 @@ const existingActivities: Activity[] = [
  a('eventos-especiais','gincana-da-solidariedade','Gincana da solidariedade','Um desafio em que todos podem contribuir.','Planejar uma ação solidária com responsabilidade e cooperação.','8 a 40 pessoas','30 min','Papel, canetas e informações de uma necessidade previamente confirmada.','Planeje um serviço voluntário que não exija compras.', ['Antes do evento, confirme com uma organização local uma necessidade real e o que ela aceita receber.','Divida o grupo em equipes e apresente a necessidade, sem usar imagens ou relatos que exponham beneficiários.','Dê dez minutos para cada equipe propor uma ação, indicando materiais disponíveis, responsáveis e cuidados necessários.','As equipes apresentam os planos. Escolham um plano viável, com adesão voluntária, e combinem data e autorização antes de executar.'], 'Não pontue pela quantidade doada nem pressione contribuições. Menores devem ter acompanhamento e autorização.'),
  a('eventos-especiais','mural-das-memorias','Mural das memórias','O encontro contado por quem participou.','Celebrar vivências e recolher ideias para os próximos eventos.','6 a 40 pessoas','20 min','Papéis, canetas e um mural ou mesa.','Compartilhe as frases numa roda, sem montar mural.', ['Crie três áreas: “Uma lembrança”, “Algo que aprendi” e “Uma ideia para o próximo”.','Cada participante escreve uma contribuição para uma ou mais áreas; não precisa colocar nome.','Disponha os papéis e convide todos a ler, sem fotografar informações pessoais sem autorização.','O líder lê três contribuições voluntariamente selecionadas e anota as sugestões possíveis para a próxima programação.'], 'Acolha sugestões críticas com respeito e não divulgue nomes ou fotografias sem consentimento.'),
 ];
-export const activities: Activity[] = [...quebraGeloActivities, ...existingActivities.filter(item => item.category !== 'quebra-gelo')];
+const pdfCategoryIds = new Set(['integracao', 'descontracao', 'reflexao', 'jogos-e-desafios', 'comunhao', 'fe-e-proposito', 'com-a-biblia']);
+export const activities: Activity[] = [...quebraGeloActivities, ...pdfActivities, ...existingActivities.filter(item => item.category !== 'quebra-gelo' && !pdfCategoryIds.has(item.category))];
 
 export const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
 export function searchActivities(query: string, category?: string) { const q = normalize(query); return activities.filter(item => (!category || item.category === category) && normalize(`${item.title} ${categories.find(c => c.id === item.category)?.name ?? ''}`).includes(q)); }

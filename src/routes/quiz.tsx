@@ -9,7 +9,7 @@ const questions = [
   { question: "Em qual cidade Jesus nasceu?", options: ["Nazaré", "Jerusalém", "Belém", "Jericó"], answer: 2, reference: "Mateus 2:1", explanation: "Jesus nasceu em Belém da Judeia." },
   { question: "Quem foi lançado na cova dos leões?", options: ["Daniel", "José", "Elias", "Pedro"], answer: 0, reference: "Daniel 6:16", explanation: "Daniel foi lançado na cova, e Deus o guardou." },
   { question: "Quantos discípulos Jesus escolheu como apóstolos?", options: ["7", "10", "12", "40"], answer: 2, reference: "Lucas 6:13", explanation: "Jesus escolheu doze discípulos, aos quais chamou apóstolos." },
-  { question: "Quem derrotou Golias?", options: ["Saul", "Davi", "Salomão", "Josué"], answer: 1, reference: "1 Samuel 17:ಿಗೆ", explanation: "Davi enfrentou Golias confiando em Deus." },
+  { question: "Quem derrotou Golias?", options: ["Saul", "Davi", "Salomão", "Josué"], answer: 1, reference: "1 Samuel 17:45–50", explanation: "Davi enfrentou Golias confiando em Deus." },
   { question: "Qual é o primeiro livro da Bíblia?", options: ["Êxodo", "Salmos", "Mateus", "Gênesis"], answer: 3, reference: "Gênesis 1:1", explanation: "Gênesis abre a Bíblia com o relato da criação." },
   { question: "Quem recebeu os Dez Mandamentos?", options: ["Moisés", "Arão", "Josué", "Samuel"], answer: 0, reference: "Êxodo 31:18", explanation: "Moisés recebeu as tábuas da aliança." },
   { question: "Qual discípulo negou conhecer Jesus três vezes?", options: ["João", "Tomé", "Pedro", "André"], answer: 2, reference: "Lucas 22:54–62", explanation: "Pedro negou Jesus três vezes antes do cantar do galo." },

@@ -9,7 +9,7 @@ Firebase project: `brincadeiras-a3d5a`
 The existing public catalogue is intentionally unchanged. The current 488 activities remain in the client-safe catalogue.
 
 ## Firebase Console tasks
-The supplied Firebase Web App configuration is already in `src/lib/firebase.ts`. It is public client configuration, not a service-account secret. The app code now includes email/password registration and sign-in, Google sign-in, an access-controlled private collection, and an admin screen to grant/revoke access by registered email. These features remain inactive until Authentication and Firestore are enabled and the rules are published.
+The supplied Firebase Web App configuration is already in `src/lib/firebase.ts`. It is public client configuration, not a service-account secret. The app code now includes email/password registration and sign-in, Google sign-in, an access-controlled private collection, an admin screen to create/remove private activities, and controls to grant/revoke access by registered email. These features remain inactive until Authentication and Firestore are enabled and the rules are published.
 
 1. In Authentication → Sign-in method, enable Email/Password and Google.
 2. In Firestore Database, create the database in production mode.
@@ -21,6 +21,6 @@ The supplied Firebase Web App configuration is already in `src/lib/firebase.ts`.
 - Do not put Firebase Admin service-account keys in this repository or in browser environment variables.
 - Do not allow clients to edit their own `role` or `privateAccess` fields.
 - The rules intentionally deny all collections except the explicitly listed paths.
-- The app UI is implemented in this branch, but must be built and tested after the Bun lockfile is refreshed.
-- Add private activity documents to `privateActivities` from the Firestore Console while the admin content-entry screen is not yet available.
+- The Firebase SDK dependency is present in both `package.json` and `bun.lock`; a complete production build and browser test still need to be run.
+- Admins can add and remove private activities from the Área privada screen.
 - The first administrator profile must be provisioned manually in Firestore; never grant admin role from the public client.

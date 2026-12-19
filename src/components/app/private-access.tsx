@@ -86,7 +86,7 @@ export function PrivateAccess() {
       await addDoc(collection(db, "privateActivities"), {
         title: newTitle.trim(),
         summary: newSummary.trim(),
-        steps: newSteps.split("\\n").map((step) => step.trim()).filter(Boolean),
+        steps: newSteps.split("\n").map((step) => step.trim()).filter(Boolean),
         createdAt: new Date().toISOString(),
       });
       setNewTitle("");

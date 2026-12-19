@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App architecture
+- Keep the activity catalogue in a typed client-safe module and use TanStack file routes for each screen, so direct links and device back navigation work.
+- Device completion is intentionally local-only, with validated IDs and a shared React provider; do not introduce accounts or remote synchronization without a new requirement.

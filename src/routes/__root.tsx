@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AppShell } from "@/components/app/shell";
@@ -85,6 +85,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Dinâmicas para Cultos de Jovens" },
       { name: "description", content: "Atividades para encontros, cultos e grupos de jovens." },
+      { name: "theme-color", content: "#02091f" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "FJU" },
       
       { property: "og:title", content: "Dinâmicas para Cultos de Jovens" },
       { property: "og:description", content: "Atividades para encontros, cultos e grupos de jovens." },
@@ -97,7 +102,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/fju-app-icon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/fju-app-icon.svg" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" },
@@ -128,8 +135,22 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <ProgressProvider><a href="#conteudo" className="skip-link">Pular para o conteúdo</a><AppShell><Outlet /></AppShell></ProgressProvider> breaks all child routes. */}
+      {/* Required: nested routes render here. Removing <><LaunchSplash /><ProgressProvider><a href="#conteudo" className="skip-link">Pular para o conteúdo</a><AppShell><Outlet /></AppShell></ProgressProvider></> breaks all child routes. */}
       <ProgressProvider><a href="#conteudo" className="skip-link">Pular para o conteúdo</a><AppShell><Outlet /></AppShell></ProgressProvider>
     </QueryClientProvider>
+  );
+}
+
+function LaunchSplash() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, []);
+  if (!visible) return null;
+  return (
+    <div className="fju-launch-splash" role="status" aria-label="FJU — carregando">
+      <img src="/fju-splash.webp" alt="FJU — Trilha Jovem Ativa" fetchPriority="high" />
+    </div>
   );
 }

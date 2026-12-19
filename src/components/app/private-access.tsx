@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -89,6 +89,12 @@ export function PrivateAccess() {
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    if (profile?.privateAccess || profile?.role === "admin") {
+      void loadPrivateActivities();
+    }
+  }, [profile?.privateAccess, profile?.role]);
 
   async function grantAccess(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -29,7 +29,7 @@ export const firebaseApp: FirebaseApp | null = canInitializeInBrowser
     : initializeApp(firebaseConfig)
   : null;
 
-const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
+const appCheckSiteKey = ""; // Public reCAPTCHA Enterprise site key; fill after App Check registration.
 
 // The reCAPTCHA Enterprise site key is public. App Check is initialized before
 // other Firebase products so AI Logic requests can carry valid attestations.

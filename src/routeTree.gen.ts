@@ -10,33 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as InicioRouteImport } from './routes/inicio'
+import { Route as ProgressoRouteImport } from './routes/progresso'
+import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
+import { Route as DinamicaSlugRouteImport } from './routes/dinamica.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InicioRoute = InicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgressoRoute = ProgressoRouteImport.update({
+  id: '/progresso',
+  path: '/progresso',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
+  id: '/categoria/$slug',
+  path: '/categoria/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DinamicaSlugRoute = DinamicaSlugRouteImport.update({
+  id: '/dinamica/$slug',
+  path: '/dinamica/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/inicio': typeof InicioRoute
+  '/progresso': typeof ProgressoRoute
+  '/categoria/$slug': typeof CategoriaSlugRoute
+  '/dinamica/$slug': typeof DinamicaSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/inicio': typeof InicioRoute
+  '/progresso': typeof ProgressoRoute
+  '/categoria/$slug': typeof CategoriaSlugRoute
+  '/dinamica/$slug': typeof DinamicaSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/inicio': typeof InicioRoute
+  '/progresso': typeof ProgressoRoute
+  '/categoria/$slug': typeof CategoriaSlugRoute
+  '/dinamica/$slug': typeof DinamicaSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/inicio'
+    | '/progresso'
+    | '/categoria/$slug'
+    | '/dinamica/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  InicioRoute: typeof InicioRoute
+  ProgressoRoute: typeof ProgressoRoute
+  CategoriaSlugRoute: typeof CategoriaSlugRoute
+  DinamicaSlugRoute: typeof DinamicaSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +95,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/inicio': {
+      id: '/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof InicioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/progresso': {
+      id: '/progresso'
+      path: '/progresso'
+      fullPath: '/progresso'
+      preLoaderRoute: typeof ProgressoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categoria/$slug': {
+      id: '/categoria/$slug'
+      path: '/categoria/$slug'
+      fullPath: '/categoria/$slug'
+      preLoaderRoute: typeof CategoriaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dinamica/$slug': {
+      id: '/dinamica/$slug'
+      path: '/dinamica/$slug'
+      fullPath: '/dinamica/$slug'
+      preLoaderRoute: typeof DinamicaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  InicioRoute: InicioRoute,
+  ProgressoRoute: ProgressoRoute,
+  CategoriaSlugRoute: CategoriaSlugRoute,
+  DinamicaSlugRoute: DinamicaSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

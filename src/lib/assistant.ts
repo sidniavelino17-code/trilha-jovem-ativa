@@ -20,7 +20,7 @@ function getModel() {
 }
 
 function findRelevantActivities(query: string): Activity[] {
-  const words = normalize(query).split(/\\s+/).filter((word) => word.length > 2);
+  const words = normalize(query).split(/\s+/).filter((word) => word.length > 2);
   if (!words.length) return [];
 
   return activities
@@ -54,19 +54,19 @@ function formatActivity(activity: Activity): string {
     "Materiais: " + activity.materials,
     "Resumo: " + activity.summary,
     "Etapas: " + activity.steps.slice(0, 3).join(" "),
-  ].join("\\n");
+  ].join("\n");
 }
 
 export async function askTrilhaAssistant(question: string, history: ChatTurn[]): Promise<string> {
   const matches = findRelevantActivities(question);
   const catalogContext = matches.length
-    ? matches.map(formatActivity).join("\\n\\n")
+    ? matches.map(formatActivity).join("\n\n")
     : "Nenhuma atividade do catálogo foi identificada com segurança para este pedido. Não invente nomes de atividades existentes.";
 
   const conversation = history
     .slice(-8)
     .map((turn) => (turn.role === "user" ? "Líder: " : "Assistente: ") + turn.content)
-    .join("\\n");
+    .join("\n");
 
   const prompt = [
     "Você é o Assistente IA da Trilha Jovem Ativa, um aplicativo para apoiar líderes de grupos de jovens.",
@@ -87,7 +87,7 @@ export async function askTrilhaAssistant(question: string, history: ChatTurn[]):
     "",
     "PEDIDO ATUAL DO LÍDER:",
     question,
-  ].join("\\n");
+  ].join("\n");
 
   const result = await getModel().generateContent(prompt);
   const answer = result.response.text().trim();

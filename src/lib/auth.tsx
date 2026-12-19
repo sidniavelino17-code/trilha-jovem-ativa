@@ -23,6 +23,7 @@ type AuthContextValue = {
   profile: AppProfile | null;
   loading: boolean;
   firebaseReady: boolean;
+  authError: string;
 };
 
 const AuthContext = createContext<AuthContextValue>({
@@ -30,6 +31,7 @@ const AuthContext = createContext<AuthContextValue>({
   profile: null,
   loading: true,
   firebaseReady: false,
+  authError: "",
 });
 
 async function ensureUserProfile(user: User) {
@@ -54,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<AppProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
     if (!auth || !db) {
@@ -64,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       setProfile(null);
+      setAuthError("");
 
       if (!nextUser) {
         setLoading(false);
@@ -76,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         console.error("Não foi possível carregar o perfil Firebase.", error);
         setProfile(null);
+        setAuthError("Não foi possível carregar seu perfil no Firestore. Confirme se o banco foi criado e se as regras firestore.rules foram publicadas.");
       } finally {
         setLoading(false);
       }
@@ -89,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile,
         loading,
         firebaseReady: Boolean(auth && db),
+        authError,
       }}
     >
       {children}

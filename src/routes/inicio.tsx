@@ -24,7 +24,7 @@ function Home() {
     </Link>
     <section className="home-verse-card">
       <span className="home-verse-icon"><BookOpen size={19} aria-hidden="true" /></span>
-      <div><span className="small-label">PALAVRA PARA HOJE</span><p>“Tudo tem o seu tempo determinado, e há tempo para todo propósito debaixo do céu.”</p><strong>Eclesiastes 3:1</strong></div>
+      <div><span className="small-label">PALAVRA PARA HOJE</span><p>Há um tempo certo para cada propósito e cada etapa da vida.</p><strong>Eclesiastes 3:1</strong></div>
     </section>
     <div className="section-heading"><h2>SEU ESPAÇO DE CRESCIMENTO</h2></div>
     <div className="home-feature-grid">

@@ -55,11 +55,17 @@ begin
     changed_row ->> 'activity_id',
     changed_row ->> 'challenge_id',
     changed_row ->> 'tip_id',
+    changed_row ->> 'user_id',
     changed_row ->> 'id'
   );
   record_label := coalesce(
     nullif(changed_row ->> 'title', ''),
     nullif(changed_row ->> 'question', ''),
+    case
+      when nullif(changed_row ->> 'material_id', '') is not null
+        then (changed_row ->> 'material_id') || ' (' || coalesce(changed_row ->> 'scope', 'acesso') || ')'
+      else null
+    end,
     'Registro ' || coalesce(record_id, 'sem identificador')
   );
 
@@ -90,4 +96,8 @@ create trigger audit_daily_challenge_changes
   for each row execute function public.capture_admin_content_change();
 create trigger audit_activity_override_changes
   after insert or update or delete on public.activity_overrides
+  for each row execute function public.capture_admin_content_change();
+
+create trigger audit_member_permission_changes
+  after insert or update or delete on public.material_access
   for each row execute function public.capture_admin_content_change();

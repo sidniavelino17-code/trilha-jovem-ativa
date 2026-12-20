@@ -21,7 +21,9 @@ function Detail() {
   const { user, ready, allowed } = useAccount();
   const permitted = allowed(summary);
   const detail = useQuery({ queryKey: ['protected-material', summary.id, user?.id], enabled: ready && !!user && permitted, retry: false, queryFn: () => readMaterial({ data: { id: summary.id } }) });
-  const item = detail.data;
+  const activityOverride = useQuery({ queryKey: ['activity-overrides'], queryFn: async () => { const { data, error } = await (await import('@/integrations/supabase/client')).supabase.from('activity_overrides').select('activity_id,title,summary,people,duration'); if (error) return []; return data ?? []; }});
+  const edit = activityOverride.data?.find(row => row.activity_id === summary.id);
+  const item = detail.data ? { ...detail.data, ...(edit ? { title: edit.title, summary: edit.summary, people: edit.people, duration: edit.duration } : {}) } : undefined;
   const { completed, toggle, ready: progressReady } = useProgress();
   const done = completed.includes(summary.id);
   const [shareMessage, setShareMessage] = useState('');

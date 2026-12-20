@@ -43,6 +43,8 @@ function AdminPage() {
   const [announcementBody, setAnnouncementBody] = useState('');
   const [contentSearch, setContentSearch] = useState('');
   const [contentFilter, setContentFilter] = useState<ContentFilter>('all');
+  const [activityDraftId, setActivityDraftId] = useState(activities[0]?.id ?? '');
+  const [activityDraft, setActivityDraft] = useState({ title: activities[0]?.title ?? '', summary: activities[0]?.summary ?? '', people: activities[0]?.people ?? '', duration: activities[0]?.duration ?? '' });
   const [quizEditorOpen, setQuizEditorOpen] = useState(false);
   const [quizEditingId, setQuizEditingId] = useState<string | null>(null);
   const [quizDraft, setQuizDraft] = useState<QuizDraft>(emptyQuizDraft);
@@ -58,6 +60,11 @@ function AdminPage() {
     const { data, error } = await supabase.from('member_activity_events').select('event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
     if (error) return { events: [], available: false };
     return { events: data ?? [], available: true };
+  }});
+  const activityOverrides = useQuery({ queryKey: ['admin-activity-overrides'], enabled: admin, queryFn: async () => {
+    const { data, error } = await supabase.from('activity_overrides').select('activity_id,title,summary,people,duration,updated_at').order('activity_id');
+    if (error) throw error;
+    return data ?? [];
   }});
   const challengeOverrides = useQuery({ queryKey: ['admin-challenge-overrides'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('daily_challenge_overrides').select('challenge_id,title,theme,verse,reflection,action,prayer,updated_at').order('challenge_id');
@@ -164,6 +171,40 @@ function AdminPage() {
     },
     onError: () => setNotice('Não foi possível remover o comunicado.'),
   });
+  const saveActivityOverride = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error('Sessão administrativa não encontrada.');
+      if (!activities.some(item => item.id === activityDraftId)) throw new Error('Selecione uma dinâmica válida.');
+      const payload = {
+        activity_id: activityDraftId,
+        title: activityDraft.title.trim(),
+        summary: activityDraft.summary.trim(),
+        people: activityDraft.people.trim(),
+        duration: activityDraft.duration.trim(),
+        updated_by: user.id,
+      };
+      if (payload.title.length < 3 || payload.summary.length < 3 || payload.people.length < 2 || payload.duration.length < 2) throw new Error('Preencha todos os campos.');
+      const { error } = await supabase.from('activity_overrides').upsert(payload, { onConflict: 'activity_id' });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setNotice('Apresentação da dinâmica atualizada. A alteração aparecerá para os membros.');
+      await qc.invalidateQueries({ queryKey: ['admin-activity-overrides'] });
+      await qc.invalidateQueries({ queryKey: ['activity-overrides'] });
+    },
+    onError: () => setNotice('Não foi possível salvar. Confira se a atualização do esquema já foi aplicada na base do Lovable Cloud.'),
+  });
+  function selectActivityToEdit(id: string) {
+    const original = activities.find(item => item.id === id);
+    const override = activityOverrides.data?.find(item => item.activity_id === id);
+    if (!original) return;
+    setActivityDraftId(id);
+    setActivityDraft({ title: override?.title ?? original.title, summary: override?.summary ?? original.summary, people: override?.people ?? original.people, duration: override?.duration ?? original.duration });
+    setNotice('');
+  }
+  useEffect(() => {
+    if (activityDraftId) selectActivityToEdit(activityDraftId);
+  }, [activityOverrides.data]);
   const saveChallengeOverride = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error('Sessão administrativa não encontrada.');
@@ -437,6 +478,26 @@ function AdminPage() {
         <Link to="/pao-nosso"><BookOpenCheck size={15}/> Abrir Pão Nosso <ExternalLink size={13}/></Link>
         <Link to="/desafio-do-dia"><LayoutDashboard size={15}/> Abrir Desafio do Dia <ExternalLink size={13}/></Link>
       </div>
+      <div className="admin-content-editor">
+        <div className="admin-section-title"><div><span className="eyebrow">DINÂMICAS E JOGOS</span><h3>Editar apresentação</h3></div></div>
+        <p className="account-muted">Edite o título, resumo, quantidade de participantes e duração de qualquer dinâmica ou jogo. O conteúdo original permanece preservado e pode ser recuperado se a edição for removida futuramente.</p>
+        <label className="admin-label" htmlFor="adm-activity-select">Dinâmica ou jogo</label>
+        <select id="adm-activity-select" className="admin-select" value={activityDraftId} onChange={e => selectActivityToEdit(e.target.value)}>
+          {activities.map(item => <option key={item.id} value={item.id}>{categories.find(category => category.id === item.category)?.name ?? 'Atividade'} — {item.title}</option>)}
+        </select>
+        <div className="admin-quiz-editor">
+          <label className="admin-label" htmlFor="adm-activity-title">Título</label>
+          <input id="adm-activity-title" className="admin-select" maxLength={160} value={activityDraft.title} onChange={e => setActivityDraft({...activityDraft,title:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-activity-summary">Resumo</label>
+          <textarea id="adm-activity-summary" className="admin-select" rows={3} maxLength={900} value={activityDraft.summary} onChange={e => setActivityDraft({...activityDraft,summary:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-activity-people">Participantes</label>
+          <input id="adm-activity-people" className="admin-select" maxLength={120} value={activityDraft.people} onChange={e => setActivityDraft({...activityDraft,people:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-activity-duration">Duração</label>
+          <input id="adm-activity-duration" className="admin-select" maxLength={80} value={activityDraft.duration} onChange={e => setActivityDraft({...activityDraft,duration:e.target.value})}/>
+          <div className="admin-announcement-footer"><small>{activityOverrides.data?.some(item => item.activity_id === activityDraftId) ? 'Esta atividade já possui uma apresentação editada' : 'Apresentação original até salvar uma alteração'}</small><button type="button" className="primary-button" disabled={saveActivityOverride.isPending} onClick={() => {setNotice('');saveActivityOverride.mutate();}}><Save size={15}/>{saveActivityOverride.isPending ? 'Salvando...' : 'Salvar apresentação'}</button></div>
+        </div>
+        {activityOverrides.isError && <p className="admin-honesty-note">A tabela de edições das dinâmicas ainda aguarda a atualização do esquema na base do Lovable Cloud. O catálogo original continua disponível.</p>}
+      </div>
       <label className="admin-label" htmlFor="content-search">Buscar no catálogo</label>
       <div className="admin-content-search"><Search size={17}/><input id="content-search" type="search" value={contentSearch} onChange={event => setContentSearch(event.target.value)} placeholder="Digite um título, pergunta ou tema..."/></div>
       <div className="admin-content-filters" role="group" aria-label="Filtrar tipo de conteúdo">
@@ -453,7 +514,7 @@ function AdminPage() {
         {!contentItems.length && <p className="admin-state">Nenhum conteúdo encontrado com essa busca.</p>}
       </div>
       {contentItems.length > 80 && <p className="admin-honesty-note">Mostrando os primeiros 80 resultados. Refine a busca para localizar outros itens. O catálogo completo permanece disponível.</p>}
-      <p className="admin-honesty-note">Nesta etapa, o ADM já pode cadastrar perguntas extras do Quiz, editar as 50 Dicas e administrar os 14 desafios rotativos. As versões originais permanecem preservadas como base de recuperação.</p>
+      <p className="admin-honesty-note">Nesta etapa, o ADM já pode editar a apresentação das dinâmicas e jogos, cadastrar perguntas extras do Quiz, editar as 50 Dicas e administrar os 14 desafios rotativos. As versões originais permanecem preservadas como base de recuperação.</p>
     </div> : section === 'notices' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">COMUNICAÇÃO COM A EQUIPE</span><h2>Publicar comunicado</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Os comunicados publicados aparecem na página inicial dos membros conectados.</p>

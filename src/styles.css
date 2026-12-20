@@ -712,3 +712,22 @@ body {
 .home-announcement p{font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;color:var(--foreground)}
 .home-announcement small{font-size:9px;color:var(--muted-foreground)}
 @media(max-width:380px){.admin-announcement-footer{align-items:stretch;flex-direction:column}.admin-announcement-footer .primary-button{justify-content:center}}
+
+
+/* Biblioteca pesquisável da Central ADM */
+.admin-content-metrics{margin:14px 0 18px}
+.admin-content-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 20px}
+.admin-content-links a{display:flex;align-items:center;gap:7px;min-width:0;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--accent-ink);font-size:10px;font-weight:700;text-decoration:none}
+.admin-content-links a svg:last-child{margin-left:auto;flex-shrink:0;color:var(--muted-foreground)}
+.admin-content-search{display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--muted-foreground)}
+.admin-content-search input{width:100%;min-width:0;height:43px;border:0;outline:0;background:transparent;color:var(--foreground);font:inherit;font-size:12px}
+.admin-content-filters{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}
+.admin-content-filters button{padding:8px 11px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--muted-foreground);font-size:10px;font-weight:700}
+.admin-content-filters button.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.admin-content-result-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:15px 0 9px}
+.admin-content-result-head strong{font-size:11px}.admin-content-result-head small{font-size:9px;color:var(--muted-foreground)}
+.admin-content-list{display:grid;gap:8px}
+.admin-content-item{padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--card)}
+.admin-content-item div{display:grid;gap:5px}.admin-content-item span{font-size:9px;color:var(--accent-ink);font-weight:800}
+.admin-content-item strong{font-size:11px;line-height:1.45}.admin-content-item p{font-size:10px;line-height:1.55;color:var(--muted-foreground);margin:0}
+@media(max-width:380px){.admin-content-links{grid-template-columns:1fr}.admin-content-metrics{gap:6px}}

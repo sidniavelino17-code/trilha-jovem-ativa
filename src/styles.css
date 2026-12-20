@@ -484,3 +484,19 @@ body {
 .admin-state,.locked-material { display: flex; flex-direction: column; align-items: center; gap: 13px; text-align: center; padding: 38px 8px; color: var(--muted-foreground); font-size: 12px; }
 .locked-material h1 { color: var(--foreground); font-size: 22px; }.locked-material p { max-width: 320px; }.locked-material svg { color: var(--accent-ink); }
 .locked-material .primary-button,.locked-material .secondary-button { width: 100%; max-width: 300px; }
+
+
+/* Quiz de conhecimentos: visual alinhado à identidade original do aplicativo. */
+.quiz-options { display:grid; gap:10px; margin-top:18px; }
+.quiz-option { width:100%; min-height:50px; display:flex; align-items:center; gap:11px; padding:12px 14px; border:1px solid var(--border); border-radius:13px; background:var(--card); color:var(--foreground); text-align:left; font:inherit; font-size:14px; }
+.quiz-option > span { width:28px; height:28px; flex:0 0 28px; display:grid; place-items:center; border-radius:9px; background:var(--accent-soft); color:var(--accent-ink); font-weight:800; }
+.quiz-option:disabled { opacity:1; cursor:default; }
+.quiz-option.correct { border-color:#25a879; background:rgba(20,145,100,.12); }
+.quiz-option.correct > span { background:#167d5c; color:#fff; }
+.quiz-option.incorrect { border-color:#cf5968; background:rgba(180,48,67,.1); }
+.quiz-option.incorrect > span { background:#913c50; color:#fff; }
+.quiz-feedback { display:grid; gap:9px; margin-top:17px; padding:15px; border:1px solid var(--border); border-radius:14px; background:var(--card); color:var(--foreground); }
+.quiz-feedback strong { color:var(--accent-ink); font-size:14px; }
+.quiz-feedback p { color:var(--muted-foreground); font-size:13px; line-height:1.6; }
+.quiz-feedback > span { display:flex; align-items:center; gap:7px; color:var(--accent-ink); font-size:11px; }
+.quiz-feedback .primary-button { margin-top:5px; }

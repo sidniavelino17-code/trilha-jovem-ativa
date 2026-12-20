@@ -13,6 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { AppShell } from "@/components/app/shell";
 import { ProgressProvider } from "@/lib/progress";
+import { AccountProvider } from "@/lib/account";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -135,7 +136,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <><LaunchSplash /><ProgressProvider><a href="#conteudo" className="skip-link">Pular para o conteúdo</a><AppShell><Outlet /></AppShell></ProgressProvider></> breaks all child routes. */}
+      {/* Required: nested routes render here. Removing <><LaunchSplash /><AccountProvider><ProgressProvider><a href="#conteudo" className="skip-link">Pular para o conteúdo</a><AppShell><Outlet /></AppShell></ProgressProvider></AccountProvider></> breaks all child routes. */}
       <ProgressProvider><a href="#conteudo" className="skip-link">Pular para o conteúdo</a><AppShell><Outlet /></AppShell></ProgressProvider>
     </QueryClientProvider>
   );

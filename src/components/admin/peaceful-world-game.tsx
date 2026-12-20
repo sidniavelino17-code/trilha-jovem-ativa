@@ -39,9 +39,9 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   }
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
   // Caminho da Praça do Descanso: ligação suave com a trilha central.
-  if (x >= 29 && x <= 31 && y >= 35 && y <= 39) return 'path';
-  if (x >= 26 && x <= 34 && y >= 40 && y <= 45) return 'plaza';
+  if (x >= 29 && x <= 31 && y >= 33 && y <= 39) return 'path';
   if ((x === 27 && y === 41) || (x === 33 && y === 41) || (x === 27 && y === 44) || (x === 33 && y === 44)) return 'tree';
+  if (x >= 26 && x <= 34 && y >= 40 && y <= 45) return 'plaza';
   // Caminho da Cachoeira Serena: conecta a trilha do lago à ponte de madeira.
   if (x >= 58 && x <= 59 && y >= 27 && y <= 30) return 'path';
   if (x >= 59 && x <= 63 && y === 31) return 'bridge';
@@ -235,7 +235,7 @@ export function PeacefulWorldGame() {
       const samples = [[px - 8, py + 5], [px + 8, py + 5], [px - 8, py + 25], [px + 8, py + 25]];
       return samples.some(([x, y]) => {
         const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), type = tileAt(tx, ty, region.current), k = keyOf(tx, ty);
-        return type === 'water' || type === 'waterfall' || type === 'wall' || (type === 'tree' && !choppedTrees.current.has(k)) || (tx >= 29 && tx <= 30 && ty >= 42 && ty <= 42) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
+        return type === 'water' || type === 'waterfall' || type === 'wall' || (type === 'tree' && !choppedTrees.current.has(k)) || ((tx >= 29 && tx <= 30 && ty === 41) || (tx >= 31 && tx <= 32 && ty === 44)) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
       });
     };
 

@@ -33,6 +33,8 @@ export function PeacefulWorldGame() {
   const [flowerCount, setFlowerCount] = useState(0);
   const [woodCount, setWoodCount] = useState(0);
   const [stoneCount, setStoneCount] = useState(0);
+  const woodRef = useRef(0);
+  const stoneRef = useRef(0);
   const [message, setMessage] = useState('');
   const [paused, setPaused] = useState(false);
 
@@ -49,8 +51,8 @@ export function PeacefulWorldGame() {
         if (Array.isArray(parsed.trees)) choppedTrees.current = new Set(parsed.trees);
         if (Array.isArray(parsed.rocks)) minedRocks.current = new Set(parsed.rocks);
         if (Array.isArray(parsed.blocks)) builtBlocks.current = new Set(parsed.blocks);
-        if (typeof parsed.wood === 'number') setWoodCount(parsed.wood);
-        if (typeof parsed.stone === 'number') setStoneCount(parsed.stone);
+        if (typeof parsed.wood === 'number') { woodRef.current = parsed.wood; setWoodCount(parsed.wood); }
+        if (typeof parsed.stone === 'number') { stoneRef.current = parsed.stone; setStoneCount(parsed.stone); }
       }
     } catch {
       // O jogo continua normalmente mesmo se o armazenamento local estiver indisponível.
@@ -79,6 +81,7 @@ export function PeacefulWorldGame() {
     if (!canvas || !ctx) return;
     let frame = 0;
     let last = 0;
+    let lastSave = 0;
 
     const draw = (time: number) => {
       const dt = Math.min((time - (last || time)) / 16.67, 2);
@@ -109,7 +112,7 @@ export function PeacefulWorldGame() {
 
         camera.current += (Math.max(0, Math.min(WORLD_WIDTH - WIDTH, p.x - WIDTH * 0.38)) - camera.current) * 0.09;
 
-        const saveWorld = (nextWood = woodCount, nextStone = stoneCount) => {
+        const saveWorld = (nextWood = woodRef.current, nextStone = stoneRef.current) => {
           try {
             window.localStorage.setItem(SAVE_KEY, JSON.stringify({
               x: p.x, flowers: [...collected.current], trees: [...choppedTrees.current],
@@ -143,11 +146,15 @@ export function PeacefulWorldGame() {
           }
           if (nearestTree >= 0 && nearestTreeDistance <= nearestRockDistance) {
             choppedTrees.current.add(nearestTree);
-            setWoodCount(value => { const next = value + 3; saveWorld(next); return next; });
+            woodRef.current += 3;
+            setWoodCount(woodRef.current);
+            saveWorld();
             setMessage('Você encontrou 3 madeiras!');
           } else if (nearestRock >= 0) {
             minedRocks.current.add(nearestRock);
-            setStoneCount(value => { const next = value + 2; saveWorld(woodCount, next); return next; });
+            stoneRef.current += 2;
+            setStoneCount(stoneRef.current);
+            saveWorld();
             setMessage('Você encontrou 2 pedras!');
           } else {
             setMessage('Aproxime-se de uma árvore ou pedra para coletar.');
@@ -157,9 +164,11 @@ export function PeacefulWorldGame() {
         if (buildPressed.current) {
           buildPressed.current = false;
           const blockX = Math.round((p.x + 52) / 48);
-          if (woodCount >= 3 && !builtBlocks.current.has(blockX)) {
+          if (woodRef.current >= 3 && !builtBlocks.current.has(blockX)) {
             builtBlocks.current.add(blockX);
-            setWoodCount(value => { const next = value - 3; saveWorld(next); return next; });
+            woodRef.current -= 3;
+            setWoodCount(woodRef.current);
+            saveWorld();
             setMessage('Bloco de madeira colocado!');
           } else if (builtBlocks.current.has(blockX)) {
             setMessage('Já existe um bloco nesse lugar.');
@@ -176,6 +185,10 @@ export function PeacefulWorldGame() {
             setFlowerCount(collected.current.size);
             try { window.localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], blocks: [...builtBlocks.current], wood: woodCount, stone: stoneCount })); } catch { /* armazenamento opcional */ }
           }
+        }
+        if (time - lastSave > 3000) {
+          lastSave = time;
+          try { window.localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], blocks: [...builtBlocks.current], wood: woodRef.current, stone: stoneRef.current })); } catch { /* armazenamento opcional */ }
         }
       }
 

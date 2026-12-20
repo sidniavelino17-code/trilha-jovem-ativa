@@ -60,10 +60,10 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia'
+  fullPaths: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia'
-  id: '__root__' | '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia'
+  to: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas'
+  id: '__root__' | '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -91,11 +91,12 @@ declare module '@tanstack/react-router' {
     '/admin': { id: '/admin'; path: '/admin'; fullPath: '/admin'; preLoaderRoute: typeof AdminRouteImport; parentRoute: typeof rootRouteImport }
     '/brincadeiras': { id: '/brincadeiras'; path: '/brincadeiras'; fullPath: '/brincadeiras'; preLoaderRoute: typeof BrincadeirasRouteImport; parentRoute: typeof rootRouteImport }
     '/desafio-do-dia': { id: '/desafio-do-dia'; path: '/desafio-do-dia'; fullPath: '/desafio-do-dia'; preLoaderRoute: typeof DesafioDoDiaRouteImport; parentRoute: typeof rootRouteImport }
+    '/50-dicas': { id: '/50-dicas'; path: '/50-dicas'; fullPath: '/50-dicas'; preLoaderRoute: typeof FiftyDicasRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute, InicioRoute, ProgressoRoute, CategoriaSlugRoute, DinamicaSlugRoute,
-  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute,
+  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute, FiftyDicasRoute,
 }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()
 

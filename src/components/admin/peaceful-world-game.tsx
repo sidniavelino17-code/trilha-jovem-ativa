@@ -24,7 +24,7 @@ const people = [
 function hash(x: number, y: number) { const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453; return n - Math.floor(n); }
 function pathRow(x: number) { return 34 + Math.round(Math.sin(x / 7) * 2); }
 function isHouseTile(x: number, y: number) { return houses.some(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h + 1); }
-type TileType = 'grass' | 'path' | 'water' | 'tree' | 'flower' | 'fruit' | 'rock' | 'cavefloor' | 'wall' | 'crystal';
+type TileType = 'grass' | 'path' | 'water' | 'waterfall' | 'bridge' | 'tree' | 'flower' | 'fruit' | 'rock' | 'cavefloor' | 'wall' | 'crystal';
 function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   if (region === 'caverna') {
     if (x < 0 || y < 0 || x >= 34 || y >= 24) return 'wall';
@@ -36,6 +36,11 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
     return 'cavefloor';
   }
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
+  // Caminho da Cachoeira Serena: conecta a trilha do lago à ponte de madeira.
+  if (x >= 58 && x <= 59 && y >= 27 && y <= 30) return 'path';
+  if (x >= 59 && x <= 63 && y === 31) return 'bridge';
+  if (x >= 60 && x <= 62 && y >= 27 && y <= 34) return 'waterfall';
+  if (x >= 63 && x <= 66 && y >= 32 && y <= 35) return 'path';
   if (x >= 43 && x <= 45 && y >= 10 && y <= 12) return 'path';
   if (x === 48 && y >= 35 && y <= 43) return 'path';
   if (x >= 44 && x <= 52 && y >= 44 && y <= 50) {
@@ -128,7 +133,24 @@ export function PeacefulWorldGame() {
 
     const drawTile = (x: number, y: number, sx: number, sy: number, type: TileType) => {
       const variation = hash(x, y);
-      if (type === 'wall') {
+      if (type === 'waterfall') {
+        ctx.fillStyle = '#4c9fc5'; ctx.fillRect(sx, sy, TILE, TILE);
+        const flow = Math.floor(walkTick / 3 + x * 2 + y) % 8;
+        ctx.fillStyle = '#83d3e5';
+        ctx.fillRect(sx + 4 + flow, sy, 5, TILE);
+        ctx.fillRect(sx + 19 - flow / 2, sy + 3, 4, TILE - 5);
+        ctx.fillStyle = '#d5f3ed';
+        ctx.fillRect(sx + (flow * 3) % 25, sy + (flow * 5) % 27, 3, 4);
+        ctx.fillStyle = '#367fa8'; ctx.fillRect(sx, sy + 28, TILE, 4);
+      } else if (type === 'bridge') {
+        ctx.fillStyle = '#5badd0'; ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = '#9a704b'; ctx.fillRect(sx, sy + 3, TILE, 26);
+        ctx.fillStyle = '#d2a16a';
+        ctx.fillRect(sx + 1, sy + 6, TILE - 2, 4);
+        ctx.fillRect(sx + 1, sy + 15, TILE - 2, 4);
+        ctx.fillRect(sx + 1, sy + 24, TILE - 2, 3);
+        ctx.fillStyle = '#704b37'; ctx.fillRect(sx + 5, sy + 3, 3, 26); ctx.fillRect(sx + 24, sy + 3, 3, 26);
+      } else if (type === 'wall') {
         ctx.fillStyle = '#343342'; ctx.fillRect(sx, sy, TILE, TILE);
         ctx.fillStyle = '#514e61'; ctx.fillRect(sx + 3, sy + 4, 12, 5); ctx.fillRect(sx + 19, sy + 20, 9, 6);
         ctx.fillStyle = '#292936'; ctx.fillRect(sx + 2, sy + 29, 28, 3);
@@ -201,7 +223,7 @@ export function PeacefulWorldGame() {
       const samples = [[px - 8, py + 5], [px + 8, py + 5], [px - 8, py + 25], [px + 8, py + 25]];
       return samples.some(([x, y]) => {
         const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), type = tileAt(tx, ty, region.current), k = keyOf(tx, ty);
-        return type === 'water' || type === 'wall' || (type === 'tree' && !choppedTrees.current.has(k)) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
+        return type === 'water' || type === 'waterfall' || type === 'wall' || (type === 'tree' && !choppedTrees.current.has(k)) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
       });
     };
 
@@ -348,6 +370,15 @@ export function PeacefulWorldGame() {
       ctx.fillStyle = '#282633'; ctx.fillRect(caveX, caveY, 32, 32);
       ctx.fillStyle = '#a5a0f2'; ctx.fillRect(caveX + 12, caveY + 7, 5, 9);
       }
+      if (region.current === 'vila') {
+        const fallsX = 60 * TILE - camera.current.x, fallsY = 27 * TILE - camera.current.y;
+        ctx.fillStyle = '#e7f5ec'; ctx.fillRect(fallsX - 8, fallsY - 18, 82, 12);
+        ctx.fillStyle = '#477b69'; ctx.font = '7px sans-serif'; ctx.fillText('CACHOEIRA SERENA', fallsX - 4, fallsY - 9);
+        const bridgeSignX = 64 * TILE - camera.current.x, bridgeSignY = 30 * TILE - camera.current.y;
+        ctx.fillStyle = '#79553c'; ctx.fillRect(bridgeSignX + 13, bridgeSignY + 12, 5, 17);
+        ctx.fillStyle = '#f1d58c'; ctx.fillRect(bridgeSignX - 1, bridgeSignY + 4, 34, 12);
+        ctx.fillStyle = '#79553c'; ctx.font = '6px sans-serif'; ctx.fillText('PONTE', bridgeSignX + 5, bridgeSignY + 13);
+      }
       const signX = 24 * TILE - camera.current.x, signY = 34 * TILE - camera.current.y;
       ctx.fillStyle = '#79553c'; ctx.fillRect(signX + 13, signY + 12, 5, 17);
       ctx.fillStyle = '#f1d58c'; ctx.fillRect(signX + 3, signY + 4, 25, 12);
@@ -423,6 +454,7 @@ export function PeacefulWorldGame() {
             <p className="text-muted-foreground">• Converse com os moradores da vila e descubra suas histórias.</p>
             <p className="text-muted-foreground">• Visite o Jardim Escondido, a Clareira das Borboletas, o Cantinho das Histórias e o Pomar dos Encontros.</p>
             <p className="text-muted-foreground">• Explore a Caverna Cristalina e procure cristais brilhantes.</p>
+            <p className="text-muted-foreground">• Atravesse a ponte de madeira e conheça a Cachoeira Serena.</p>
           <p className="text-muted-foreground">• Passe pelo Pomar dos Encontros e colha frutas para sua coleção.</p>
             <p className="text-xs text-muted-foreground">Não existe cronômetro nem obrigação de concluir metas. Explore no seu próprio ritmo.</p>
           </div>

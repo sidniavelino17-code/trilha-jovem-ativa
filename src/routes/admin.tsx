@@ -17,6 +17,7 @@ type Member = { id: string; name: string; email: string; created_at: string };
 type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content';
 type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip' | 'challenge' | 'meditation';
 type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica' | 'Desafio' | 'Meditação'; title: string; description: string; detail: string };
+type TipDraft = { tip_id: number; title: string; summary: string; reflection: string; action: string; reference: string };
 type QuizDraft = { question: string; options: [string, string, string, string]; answer: number; category: 'Conhecimentos gerais' | 'Bíblia' | 'Pegadinhas'; difficulty: 'Fácil' | 'Médio' | 'Difícil'; explanation: string; reference: string; reflection: string };
 const emptyQuizDraft: QuizDraft = { question: '', options: ['', '', '', ''], answer: 0, category: 'Conhecimentos gerais', difficulty: 'Fácil', explanation: '', reference: '', reflection: '' };
 const modules = [
@@ -44,6 +45,7 @@ function AdminPage() {
   const [quizEditorOpen, setQuizEditorOpen] = useState(false);
   const [quizEditingId, setQuizEditingId] = useState<string | null>(null);
   const [quizDraft, setQuizDraft] = useState<QuizDraft>(emptyQuizDraft);
+  const [tipDraft, setTipDraft] = useState<TipDraft>({ tip_id: 1, title: '', summary: '', reflection: '', action: '', reference: '' });
   const members = useQuery({ queryKey: ['admin-members'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('profiles').select('id,name,email,created_at').order('created_at', { ascending: false });
     if (error) throw error;
@@ -54,6 +56,11 @@ function AdminPage() {
     const { data, error } = await supabase.from('member_activity_events').select('event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
     if (error) return { events: [], available: false };
     return { events: data ?? [], available: true };
+  }});
+  const tipOverrides = useQuery({ queryKey: ['admin-tip-overrides'], enabled: admin, queryFn: async () => {
+    const { data, error } = await supabase.from('faith_tip_overrides').select('tip_id,title,summary,reflection,action,reference,updated_at').order('tip_id');
+    if (error) throw error;
+    return data ?? [];
   }});
   const customQuizQuestions = useQuery({ queryKey: ['admin-custom-quiz'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('admin_quiz_questions').select('id,question,options,answer,category,difficulty,reference,explanation,reflection,active,created_at').order('created_at', { ascending: false });
@@ -150,6 +157,45 @@ function AdminPage() {
     },
     onError: () => setNotice('Não foi possível remover o comunicado.'),
   });
+  const saveTipOverride = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error('Sessão administrativa não encontrada.');
+      const payload = {
+        tip_id: tipDraft.tip_id,
+        title: tipDraft.title.trim(),
+        summary: tipDraft.summary.trim(),
+        reflection: tipDraft.reflection.trim(),
+        action: tipDraft.action.trim(),
+        reference: tipDraft.reference.trim() || null,
+        updated_by: user.id,
+      };
+      if (payload.title.length < 3 || payload.summary.length < 3 || payload.reflection.length < 3 || payload.action.length < 3) {
+        throw new Error('Preencha título, resumo, reflexão e ação prática.');
+      }
+      const { error } = await supabase.from('faith_tip_overrides').upsert(payload, { onConflict: 'tip_id' });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setNotice('Dica atualizada e publicada para os membros.');
+      await qc.invalidateQueries({ queryKey: ['admin-tip-overrides'] });
+      await qc.invalidateQueries({ queryKey: ['faith-tip-overrides'] });
+    },
+    onError: () => setNotice('Não foi possível salvar. Confira se a atualização do esquema já foi aplicada na base do Lovable Cloud.'),
+  });
+  function selectTipToEdit(id: number) {
+    const original = faithTips.find(tip => tip.id === id);
+    const override = tipOverrides.data?.find(item => item.tip_id === id);
+    if (!original) return;
+    setTipDraft({
+      tip_id: id,
+      title: override?.title ?? original.title,
+      summary: override?.summary ?? original.summary,
+      reflection: override?.reflection ?? original.reflection,
+      action: override?.action ?? original.action,
+      reference: override?.reference ?? original.reference ?? '',
+    });
+    setNotice('');
+  }
   const saveCustomQuizQuestion = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error('Sessão administrativa não encontrada.');
@@ -298,6 +344,28 @@ function AdminPage() {
           {!customQuizQuestions.data?.length && <p className="admin-state">Nenhuma pergunta extra cadastrada ainda.</p>}
         </div>}
       </div>
+      <div className="admin-content-editor">
+        <div className="admin-section-title"><div><span className="eyebrow">EDIÇÃO PUBLICADA</span><h3>Gerenciar 50 Dicas</h3></div></div>
+        <p className="account-muted">Escolha uma das 50 dicas para ajustar o título, resumo, reflexão, ação prática e referência. A alteração aparece também na área 50 Dicas dos membros; o texto original fica preservado no código como base de recuperação.</p>
+        <label className="admin-label" htmlFor="adm-tip-select">Dica para editar</label>
+        <select id="adm-tip-select" className="admin-select" value={tipDraft.tip_id} onChange={e => selectTipToEdit(Number(e.target.value))}>
+          {faithTips.map(item => <option key={item.id} value={item.id}>Dica {String(item.id).padStart(2,'0')} — {item.title}</option>)}
+        </select>
+        <div className="admin-quiz-editor">
+          <label className="admin-label" htmlFor="adm-tip-title">Título</label>
+          <input id="adm-tip-title" className="admin-select" maxLength={160} value={tipDraft.title} onChange={e => setTipDraft({...tipDraft,title:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-tip-summary">Resumo</label>
+          <textarea id="adm-tip-summary" className="admin-select" rows={3} maxLength={900} value={tipDraft.summary} onChange={e => setTipDraft({...tipDraft,summary:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-tip-reflection">Para refletir</label>
+          <textarea id="adm-tip-reflection" className="admin-select" rows={2} maxLength={600} value={tipDraft.reflection} onChange={e => setTipDraft({...tipDraft,reflection:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-tip-action">Coloque em prática</label>
+          <textarea id="adm-tip-action" className="admin-select" rows={2} maxLength={600} value={tipDraft.action} onChange={e => setTipDraft({...tipDraft,action:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-tip-reference">Referência bíblica (opcional)</label>
+          <input id="adm-tip-reference" className="admin-select" maxLength={160} value={tipDraft.reference} onChange={e => setTipDraft({...tipDraft,reference:e.target.value})} placeholder="Ex.: Provérbios 3:6"/>
+          <div className="admin-announcement-footer"><small>{tipOverrides.data?.some(item => item.tip_id === tipDraft.tip_id) ? 'Esta dica já possui uma versão editada' : 'Mostrando o conteúdo original até salvar uma alteração'}</small><button type="button" className="primary-button" disabled={saveTipOverride.isPending} onClick={() => {setNotice('');saveTipOverride.mutate();}}><Save size={15}/>{saveTipOverride.isPending ? 'Salvando...' : 'Salvar alteração'}</button></div>
+        </div>
+        {tipOverrides.isError && <p className="admin-honesty-note">A tabela de edições das dicas ainda aguarda a atualização do esquema na base do Lovable Cloud. O conteúdo original continua disponível aos membros.</p>}
+      </div>
       <div className="admin-content-links">
         <Link to="/brincadeiras"><BookOpenCheck size={15}/> Abrir dinâmicas <ExternalLink size={13}/></Link>
         <Link to="/quiz"><ClipboardList size={15}/> Abrir quiz <ExternalLink size={13}/></Link>
@@ -321,7 +389,7 @@ function AdminPage() {
         {!contentItems.length && <p className="admin-state">Nenhum conteúdo encontrado com essa busca.</p>}
       </div>
       {contentItems.length > 80 && <p className="admin-honesty-note">Mostrando os primeiros 80 resultados. Refine a busca para localizar outros itens. O catálogo completo permanece disponível.</p>}
-      <p className="admin-honesty-note">Nesta etapa, as perguntas extras do Quiz já podem ser cadastradas, editadas e ativadas ou desativadas. As 600 perguntas originais permanecem preservadas. Os outros catálogos continuam em consulta enquanto suas ferramentas de edição são integradas às respectivas telas dos membros.</p>
+      <p className="admin-honesty-note">Nesta etapa, o ADM já pode cadastrar perguntas extras do Quiz e editar as 50 Dicas. As perguntas originais permanecem preservadas, e as alterações das dicas são refletidas na área dos membros.</p>
     </div> : section === 'notices' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">COMUNICAÇÃO COM A EQUIPE</span><h2>Publicar comunicado</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Os comunicados publicados aparecem na página inicial dos membros conectados.</p>

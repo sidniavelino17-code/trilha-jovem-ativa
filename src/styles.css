@@ -681,3 +681,13 @@ body {
 .admin-honesty-note { margin:14px 0 20px; padding:12px; border-radius:11px; background:var(--secondary); color:var(--muted-foreground); font-size:10px; line-height:1.6; }
 .admin-back-overview { white-space:nowrap; }
 @media (max-width:360px) { .admin-metrics { gap:6px; } .admin-metric { padding:10px 7px; } .admin-module-grid { gap:7px; } .admin-module-card { padding:10px; } }
+
+/* Relatórios reais da Central ADM */
+.admin-report-title{margin:1.4rem 0 .8rem;font-size:1rem;color:var(--foreground)}
+.admin-report-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.65rem;align-items:end;min-height:150px;padding:1rem;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.admin-report-bar-item{display:flex;flex-direction:column;align-items:center;gap:.4rem;min-width:0}
+.admin-report-bar-item strong{font-size:.82rem;font-variant-numeric:tabular-nums}
+.admin-report-bar-track{height:92px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:var(--muted);border-radius:8px;overflow:hidden}
+.admin-report-bar-track i{display:block;width:62%;min-height:4px;background:var(--primary);border-radius:7px 7px 2px 2px}
+.admin-report-bar-item small{text-transform:capitalize;color:var(--muted-foreground);font-size:.72rem}
+@media(max-width:420px){.admin-report-bars{gap:.35rem;padding:.7rem}.admin-report-bar-track{height:76px}}

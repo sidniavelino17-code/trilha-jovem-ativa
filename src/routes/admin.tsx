@@ -50,7 +50,17 @@ function AdminPage() {
   }, [grants.data]);
   const currentCategory = useMemo(() => activities.filter(a => a.category === categoryId), [categoryId]);
   const filteredMembers = useMemo(() => (members.data ?? []).filter(m => ((m.name ?? '') + ' ' + (m.email ?? '')).toLocaleLowerCase('pt-BR').includes(memberSearch.trim().toLocaleLowerCase('pt-BR'))), [members.data, memberSearch]);
-  useEffect(() => { if (filteredMembers.length && !filteredMembers.some(m => m.id === memberId)) setMemberId(filteredMembers[0].id); else if (!filteredMembers.length && memberId) setMemberId(''); }, [filteredMembers, memberId]);
+  useEffect(() => {
+    if (filteredMembers.length && !filteredMembers.some(m => m.id === memberId)) {
+      setMemberId(filteredMembers[0].id);
+      setSelected([]);
+      setNotice('');
+    } else if (!filteredMembers.length && memberId) {
+      setMemberId('');
+      setSelected([]);
+      setNotice('');
+    }
+  }, [filteredMembers, memberId]);
   const memberReport = useMemo(() => {
     const rows = members.data ?? [];
     const now = new Date();
@@ -156,6 +166,7 @@ function AdminPage() {
           {!filteredMembers.some(m => m.id === memberId) && <option value="">Selecione um membro</option>}
           {filteredMembers.map(m => <option key={m.id} value={m.id}>{m.name || 'Sem nome'} — {m.email}</option>)}
         </select> : <p className="admin-state">Nenhum membro encontrado para essa busca.</p>}
+        {memberId && filteredMembers.some(m => m.id === memberId) ? <>
         <div className="admin-selection-head"><div><strong>Dinâmicas liberadas</strong><span>{selected.length} de {activities.length} selecionadas</span></div><button type="button" className="text-action" onClick={() => setSelected([])}>Limpar tudo</button></div>
         <label className="admin-label" htmlFor="category-select">Categoria</label>
         <select id="category-select" value={categoryId} onChange={e => setCategoryId(e.target.value)} className="admin-select">
@@ -167,6 +178,8 @@ function AdminPage() {
         </div>
         <button className="primary-button admin-save" disabled={save.isPending || grants.isLoading || !memberId} onClick={() => { setNotice(''); save.mutate(); }}><Save size={17}/>{save.isPending ? 'Salvando...' : 'Salvar liberações'}</button>
         {notice && <p className={save.isError ? 'account-error' : 'account-success'} role="status">{notice}</p>}
+
+        </> : <p className="admin-state">Selecione um membro para visualizar e alterar as permissões.</p>}
       </>}
     </div>}
   </section>;

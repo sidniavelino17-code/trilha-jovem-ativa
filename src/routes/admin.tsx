@@ -45,7 +45,7 @@ function AdminPage() {
     if (error) throw error;
     return data ?? [];
   }});
-  useEffect(() => { if (members.data?.length && !memberId) setMemberId(members.data[0].id); }, [members.data, memberId]);
+  useEffect(() => { if (filteredMembers.length && !filteredMembers.some(m => m.id === memberId)) setMemberId(filteredMembers[0].id); else if (!filteredMembers.length && memberId) setMemberId(''); }, [filteredMembers, memberId]);
   useEffect(() => {
     if (grants.data) setSelected([...new Set(grants.data.flatMap(g => g.scope === 'all' && g.material_id === '*' ? activities.map(a => a.id) : g.scope === 'category' ? activities.filter(a => a.category === g.material_id).map(a => a.id) : g.scope === 'activity' ? [g.material_id] : []))]);
   }, [grants.data]);

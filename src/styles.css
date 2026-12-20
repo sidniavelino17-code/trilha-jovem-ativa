@@ -559,3 +559,42 @@ body {
 /* Navegação inferior com cinco abas, adaptada a telas pequenas. */
 .bottom-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; padding-left:8px; padding-right:8px; }
 .nav-item { min-width:0; width:100%; gap:4px; font-size:9px; text-align:center; }
+
+
+/* 50 Dicas — navegação compacta e leitura confortável no celular. */
+.bottom-nav { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.nav-item { min-width:0; padding-left:1px; padding-right:1px; font-size:8px; white-space:nowrap; }
+.nav-item svg { width:19px; height:19px; }
+.faith-tips-page { padding-bottom:8px; }
+.faith-tips-hero { padding:17px; margin-bottom:16px; border-radius:16px; background:var(--accent-soft); border:1px solid oklch(from var(--accent) l c h / .25); }
+.faith-tips-hero > span { display:flex; align-items:center; gap:7px; color:var(--accent-ink); font-size:10px; font-weight:800; letter-spacing:.5px; }
+.faith-tips-hero h2 { margin:12px 0 7px; color:var(--primary); font-size:19px; line-height:1.35; }
+.faith-tips-hero p { color:var(--muted-foreground); font-size:12px; line-height:1.6; }
+.faith-tips-hero button { margin-top:12px; padding:9px 13px; border:0; border-radius:9px; color:white; background:var(--primary); font-size:11px; font-weight:800; }
+.faith-tips-progress { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; margin:16px 0; }
+.faith-tips-progress > div:first-child { display:grid; gap:2px; }
+.faith-tips-progress strong { color:var(--foreground); font-size:12px; }
+.faith-tips-progress span,.faith-tips-progress small { color:var(--muted-foreground); font-size:9px; }
+.faith-tips-progress-track { height:7px; overflow:hidden; border-radius:20px; background:var(--secondary); }
+.faith-tips-progress-track span { display:block; height:100%; border-radius:20px; background:var(--accent-ink); transition:width .2s ease; }
+.faith-tips-search { display:flex; align-items:center; gap:9px; padding:0 12px; min-height:44px; border:1px solid var(--border); border-radius:11px; background:var(--card); color:var(--muted-foreground); }
+.faith-tips-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--foreground); font:inherit; font-size:12px; }
+.faith-tips-filters { display:flex; gap:7px; overflow-x:auto; padding:12px 0; }
+.faith-tips-filters button { display:flex; align-items:center; gap:5px; flex:0 0 auto; padding:8px 11px; border:1px solid var(--border); border-radius:20px; background:var(--card); color:var(--muted-foreground); font-size:10px; font-weight:700; }
+.faith-tips-filters button.active { border-color:var(--accent-ink); background:var(--accent-soft); color:var(--accent-ink); }
+.faith-tips-list { display:grid; gap:9px; }
+.faith-tip-card { overflow:hidden; border:1px solid var(--border); border-radius:13px; background:var(--card); }
+.faith-tip-main { display:flex; width:100%; align-items:center; gap:11px; padding:13px; border:0; background:transparent; color:inherit; text-align:left; }
+.faith-tip-number { display:grid; place-items:center; width:35px; height:35px; flex:0 0 35px; border-radius:10px; background:var(--accent-soft); color:var(--accent-ink); font-size:11px; font-weight:900; }
+.faith-tip-copy { display:grid; flex:1; min-width:0; gap:4px; }
+.faith-tip-copy strong { color:var(--foreground); font-size:12px; line-height:1.4; }
+.faith-tip-copy small { color:var(--muted-foreground); font-size:10px; line-height:1.5; }
+.faith-tip-copy em { color:var(--accent-ink); font-size:9px; font-style:normal; font-weight:700; }
+.faith-tip-chevron { color:var(--accent-ink); font-size:20px; }
+.faith-tip-detail { display:grid; gap:12px; padding:0 14px 14px 59px; }
+.faith-tip-detail strong { color:var(--foreground); font-size:11px; }
+.faith-tip-detail p { margin-top:4px; color:var(--muted-foreground); font-size:11px; line-height:1.6; }
+.faith-tip-actions { display:flex; flex-wrap:wrap; gap:7px; padding-top:3px; }
+.faith-tip-actions button { display:flex; align-items:center; gap:5px; padding:8px 9px; border:1px solid var(--border); border-radius:9px; background:var(--secondary); color:var(--accent-ink); font-size:9px; font-weight:700; }
+.faith-tips-empty,.faith-tips-note { padding:15px 4px; color:var(--muted-foreground); font-size:10px; line-height:1.6; text-align:center; }
+@media (min-width:520px) { .faith-tips-page { max-width:620px; margin:0 auto; } }

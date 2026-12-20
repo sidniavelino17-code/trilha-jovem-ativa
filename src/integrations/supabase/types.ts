@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_quiz_questions: {
+        Row: { id: string; question: string; options: string[]; answer: number; category: "Conhecimentos gerais" | "Bíblia" | "Pegadinhas"; difficulty: "Fácil" | "Médio" | "Difícil"; reference: string | null; explanation: string; reflection: string | null; active: boolean; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; question: string; options: string[]; answer: number; category: "Conhecimentos gerais" | "Bíblia" | "Pegadinhas"; difficulty: "Fácil" | "Médio" | "Difícil"; reference?: string | null; explanation: string; reflection?: string | null; active?: boolean; created_by: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; question?: string; options?: string[]; answer?: number; category?: "Conhecimentos gerais" | "Bíblia" | "Pegadinhas"; difficulty?: "Fácil" | "Médio" | "Difícil"; reference?: string | null; explanation?: string; reflection?: string | null; active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
       announcements: {
         Row: { id: string; title: string; body: string; published: boolean; created_by: string; created_at: string }
         Insert: { id?: string; title: string; body: string; published?: boolean; created_by: string; created_at?: string }

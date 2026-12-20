@@ -555,3 +555,7 @@ body {
 .home-feature-card > em { display:flex; align-items:center; gap:4px; margin-top:2px; color:var(--accent-ink); font-size:10px; font-style:normal; font-weight:800; }
 .home-feature-soon { opacity:.82; }
 @media (max-width:380px) { .home-feature-grid { grid-template-columns:1fr; } }
+
+/* Navegação inferior com cinco abas, adaptada a telas pequenas. */
+.bottom-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; padding-left:8px; padding-right:8px; }
+.nav-item { min-width:0; width:100%; gap:4px; font-size:9px; text-align:center; }

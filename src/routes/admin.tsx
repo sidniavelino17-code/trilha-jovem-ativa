@@ -13,7 +13,7 @@ type Member = { id: string; name: string; email: string; created_at: string };
 type Section = 'overview' | 'members' | 'reports';
 const modules = [
   { id: 'members', title: 'Membros', description: 'Contas, acessos e permissões', icon: Users, ready: true },
-  { id: 'reports', title: 'Relatórios', description: 'Cadastros e crescimento de membros', icon: ChartNoAxesCombined, ready: true },
+  { id: 'reports', title: 'Relatórios', description: 'Cadastros e participação dos membros', icon: ChartNoAxesCombined, ready: true },
   { id: 'content', title: 'Central de conteúdos', description: 'Quiz, dicas, dinâmicas e Pão Nosso', icon: LibraryBig, ready: false },
   { id: 'notices', title: 'Comunicados', description: 'Avisos para os participantes', icon: Megaphone, ready: false },
   { id: 'security', title: 'Segurança', description: 'Permissões e histórico administrativo', icon: Shield, ready: false },
@@ -32,6 +32,12 @@ function AdminPage() {
     const { data, error } = await supabase.from('profiles').select('id,name,email,created_at').order('created_at', { ascending: false });
     if (error) throw error;
     return (data ?? []) as Member[];
+  }});
+  const activityEvents = useQuery({ queryKey: ['admin-activity-events'], enabled: admin, queryFn: async () => {
+    const since = new Date(); since.setDate(since.getDate() - 30);
+    const { data, error } = await supabase.from('member_activity_events').select('event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
+    if (error) throw error;
+    return data ?? [];
   }});
   const grants = useQuery({ queryKey: ['admin-grants', memberId], enabled: admin && !!memberId, queryFn: async () => {
     const { data, error } = await supabase.from('material_access').select('scope,material_id').eq('user_id', memberId);
@@ -106,17 +112,25 @@ function AdminPage() {
 
     {section === 'reports' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">DADOS REAIS</span><h2>Relatórios de membros</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
-      {members.isLoading ? <p className="admin-state">Carregando dados...</p> : members.error ? <p className="account-error">Não foi possível carregar os relatórios.</p> : <>
+      {members.isLoading || activityEvents.isLoading ? <p className="admin-state">Carregando dados...</p> : members.error || activityEvents.error ? <p className="account-error">Não foi possível carregar os relatórios.</p> : <>
         <div className="admin-metrics admin-report-metrics">
           <article className="admin-metric"><span><Users size={16}/></span><strong>{members.data?.length ?? 0}</strong><small>Total de membros</small></article>
           <article className="admin-metric"><span><ChartNoAxesCombined size={16}/></span><strong>{memberReport.thisMonth}</strong><small>Cadastros neste mês</small></article>
           <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{memberReport.recent}</strong><small>Últimos 30 dias</small></article>
         </div>
+                <h3 className="admin-report-title">Participação nos últimos 30 dias</h3>
+        <div className="admin-metrics admin-report-metrics">
+          <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'dynamic_completed').length ?? 0}</strong><small>Dinâmicas concluídas</small></article>
+          <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'quiz_completed').length ?? 0}</strong><small>Rodadas de quiz</small></article>
+          <article className="admin-metric"><span><LibraryBig size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'tip_read').length ?? 0}</strong><small>Dicas lidas</small></article>
+          <article className="admin-metric"><span><LayoutDashboard size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'daily_challenge_completed').length ?? 0}</strong><small>Desafios concluídos</small></article>
+          <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'pao_nosso_read').length ?? 0}</strong><small>Meditações lidas</small></article>
+        </div>
         <h3 className="admin-report-title">Novos cadastros — últimos 6 meses</h3>
         <div className="admin-report-bars" role="img" aria-label="Quantidade de novos cadastros por mês">
           {memberReport.months.map(month => <div className="admin-report-bar-item" key={month.label}><strong>{month.count}</strong><span className="admin-report-bar-track"><i style={{ height: String(Math.max(5, month.count / memberReport.max * 100)) + '%' }} /></span><small>{month.label}</small></div>)}
         </div>
-        <p className="admin-honesty-note">Este relatório usa a data real de criação das contas. O aplicativo ainda não registra, de forma centralizada, respostas de quiz, leitura das dicas ou participação em desafios; por isso esses indicadores não são estimados nem inventados.</p>
+        <p className="admin-honesty-note">Os dados de participação contam registros enviados ao banco pelos membros autenticados nos últimos 30 dias. Registros antigos salvos apenas no aparelho não são recuperados retroativamente.</p>
       </>}
     </div> : section === 'overview' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">RESUMO</span><h2>Visão geral</h2></div></div>

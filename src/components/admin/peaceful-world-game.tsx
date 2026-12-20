@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 const WIDTH = 960, HEIGHT = 540, TILE = 32, MAP_W = 84, MAP_H = 58;
-const SAVE_KEY = 'trilha-mundo-sereno-gba-v2';
+const SAVE_KEY = 'trilha-mundo-sereno-gba-v3';
+type Region = 'vila' | 'caverna';
 type Direction = 'down' | 'up' | 'left' | 'right';
 type Player = { x: number; y: number; direction: Direction; moving: boolean };
 const houses = [
@@ -19,9 +20,19 @@ const people = [
 function hash(x: number, y: number) { const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453; return n - Math.floor(n); }
 function pathRow(x: number) { return 34 + Math.round(Math.sin(x / 7) * 2); }
 function isHouseTile(x: number, y: number) { return houses.some(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h + 1); }
-type TileType = 'grass' | 'path' | 'water' | 'tree' | 'flower' | 'rock';
-function tileAt(x: number, y: number): TileType {
+type TileType = 'grass' | 'path' | 'water' | 'tree' | 'flower' | 'rock' | 'cavefloor' | 'wall' | 'crystal';
+function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
+  if (region === 'caverna') {
+    if (x < 0 || y < 0 || x >= 34 || y >= 24) return 'wall';
+    if (x <= 1 || y <= 1 || x >= 32 || y >= 22) return 'wall';
+    if (x >= 3 && x <= 5 && y >= 4 && y <= 7) return 'cavefloor';
+    if ((hash(x + 80, y + 90) > 0.965) && !(x >= 3 && x <= 5 && y >= 4 && y <= 7)) return 'wall';
+    if (hash(x + 25, y + 60) > 0.976) return 'crystal';
+    if (hash(x + 41, y + 12) > 0.988) return 'rock';
+    return 'cavefloor';
+  }
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
+  if (x >= 43 && x <= 45 && y >= 10 && y <= 12) return 'path';
   if (x >= 51 && x <= 54 && y === 29) return 'path';
   if (((x - 56) / 8) ** 2 + ((y - 20) / 7) ** 2 < 1) return 'water';
   if (Math.abs(y - pathRow(x)) <= 1 || (x >= 51 && x <= 54 && y >= 20 && y <= 35)) return 'path';
@@ -44,6 +55,8 @@ export function PeacefulWorldGame() {
   const choppedTrees = useRef(new Set<string>());
   const minedRocks = useRef(new Set<string>());
   const interactPressed = useRef(false);
+  const region = useRef<Region>('vila');
+  const [regionLabel, setRegionLabel] = useState('Vila Serena');
   const [flowers, setFlowers] = useState(0);
   const [wood, setWood] = useState(0);
   const [stone, setStone] = useState(0);
@@ -55,6 +68,7 @@ export function PeacefulWorldGame() {
       const saved = localStorage.getItem(SAVE_KEY);
       if (saved) {
         const data = JSON.parse(saved);
+        if (data.region === 'caverna' || data.region === 'vila') { region.current = data.region; setRegionLabel(data.region === 'caverna' ? 'Caverna Cristalina' : 'Vila Serena'); }
         if (typeof data.x === 'number') player.current.x = Math.max(TILE, Math.min((MAP_W - 2) * TILE, data.x));
         if (typeof data.y === 'number') player.current.y = Math.max(TILE, Math.min((MAP_H - 2) * TILE, data.y));
         if (Array.isArray(data.flowers)) { collected.current = new Set(data.flowers); setFlowers(collected.current.size); }
@@ -137,8 +151,8 @@ export function PeacefulWorldGame() {
     const blocked = (px: number, py: number) => {
       const samples = [[px - 8, py + 5], [px + 8, py + 5], [px - 8, py + 25], [px + 8, py + 25]];
       return samples.some(([x, y]) => {
-        const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), type = tileAt(tx, ty), k = keyOf(tx, ty);
-        return type === 'water' || (type === 'tree' && !choppedTrees.current.has(k)) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
+        const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), type = tileAt(tx, ty, region.current), k = keyOf(tx, ty);
+        return type === 'water' || type === 'wall' || (type === 'tree' && !choppedTrees.current.has(k)) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
       });
     };
 
@@ -146,10 +160,22 @@ export function PeacefulWorldGame() {
       const p = player.current;
       const fx = p.x + 8 + (p.direction === 'left' ? -22 : p.direction === 'right' ? 22 : 0);
       const fy = p.y + 16 + (p.direction === 'up' ? -20 : p.direction === 'down' ? 20 : 0);
-      const tx = Math.floor(fx / TILE), ty = Math.floor(fy / TILE), k = keyOf(tx, ty), type = tileAt(tx, ty);
+      const tx = Math.floor(fx / TILE), ty = Math.floor(fy / TILE), k = keyOf(tx, ty), type = tileAt(tx, ty, region.current);
+      if (region.current === 'vila' && Math.hypot(tx - 44, ty - 11) < 3) {
+        region.current = 'caverna'; p.x = 4 * TILE; p.y = 8 * TILE; p.direction = 'down';
+        camera.current = { x: 0, y: 0 }; setRegionLabel('Caverna Cristalina'); setMessage('Você entrou na Caverna Cristalina. Explore com cuidado e procure cristais!'); return;
+      }
+      if (region.current === 'caverna' && tx >= 3 && tx <= 5 && ty >= 4 && ty <= 7) {
+        region.current = 'vila'; p.x = 44 * TILE; p.y = 14 * TILE; p.direction = 'down';
+        camera.current = { x: 0, y: 0 }; setRegionLabel('Vila Serena'); setMessage('Você voltou para a Vila Serena.'); return;
+      }
+      if (type === 'crystal' && !collected.current.has('crystal-' + k)) {
+        collected.current.add('crystal-' + k); setStone(v => v + 1); setMessage('Você encontrou um cristal raro!'); return;
+      }
       if (type === 'tree' && !choppedTrees.current.has(k)) { choppedTrees.current.add(k); setWood(v => v + 3); setMessage('Você coletou 3 madeiras!'); return; }
-      if (type === 'rock' && !minedRocks.current.has(k)) { minedRocks.current.add(k); setStone(v => v + 2); setMessage('Você encontrou 2 pedras!'); return; }
+      if (type === 'rock' && !minedRocks.current.has((region.current === 'caverna' ? 'cave-' : '') + k)) { minedRocks.current.add((region.current === 'caverna' ? 'cave-' : '') + k); setStone(v => v + 2); setMessage('Você encontrou 2 pedras!'); return; }
       if (type === 'flower' && !collected.current.has(k)) { collected.current.add(k); setFlowers(collected.current.size); setMessage('Uma flor bonita para sua coleção!'); return; }
+      if (region.current === 'caverna') { setMessage('A caverna é silenciosa. Procure os cristais brilhantes!'); return; }
       const person = people.find(n => Math.hypot((n.x * TILE + 8) - p.x, (n.y * TILE + 16) - p.y) < 58);
       if (person) { setMessage(person.name + ': “' + person.words + '”'); return; }
       const house = houses.find(h => Math.hypot((h.x + h.w / 2) * TILE - p.x, (h.y + h.h) * TILE - p.y) < 75);
@@ -179,7 +205,7 @@ export function PeacefulWorldGame() {
         camera.current.y += (Math.max(0, Math.min(MAP_H * TILE - HEIGHT, p.y - HEIGHT / 2)) - camera.current.y) * 0.16;
         if (time - lastSave > 2500) {
           lastSave = time;
-          try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, y: p.y, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone })); } catch { /* armazenamento opcional */ }
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, y: p.y, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
         }
       }
 
@@ -187,17 +213,17 @@ export function PeacefulWorldGame() {
       const startX = Math.floor(camera.current.x / TILE), endX = Math.ceil((camera.current.x + WIDTH) / TILE);
       const startY = Math.floor(camera.current.y / TILE), endY = Math.ceil((camera.current.y + HEIGHT) / TILE);
       for (let ty = startY; ty <= endY; ty++) for (let tx = startX; tx <= endX; tx++) {
-        const type = tileAt(tx, ty), k = keyOf(tx, ty), sx = tx * TILE - camera.current.x, sy = ty * TILE - camera.current.y;
+        const type = tileAt(tx, ty, region.current), k = keyOf(tx, ty), sx = tx * TILE - camera.current.x, sy = ty * TILE - camera.current.y;
         const removed = (type === 'tree' && choppedTrees.current.has(k)) || (type === 'rock' && minedRocks.current.has(k)) || (type === 'flower' && collected.current.has(k));
         drawTile(tx, ty, sx, sy, removed ? 'grass' : type);
       }
 
-      for (let i = 0; i < 4; i++) {
+      if (region.current === 'vila') for (let i = 0; i < 4; i++) {
         const bx = (51 + i) * TILE - camera.current.x, by = 29 * TILE - camera.current.y;
         ctx.fillStyle = '#a8794e'; ctx.fillRect(bx, by, TILE, TILE);
         ctx.fillStyle = '#d5aa70'; ctx.fillRect(bx + 2, by + 5, TILE - 4, 5); ctx.fillRect(bx + 2, by + 20, TILE - 4, 5);
       }
-      for (const h of houses) {
+      if (region.current === 'vila') for (const h of houses) {
         const x = h.x * TILE - camera.current.x, y = h.y * TILE - camera.current.y;
         ctx.fillStyle = '#e8d4a7'; ctx.fillRect(x + 4, y + 18, h.w * TILE - 8, h.h * TILE - 4);
         ctx.fillStyle = h.roof; ctx.fillRect(x, y + 5, h.w * TILE, 18); ctx.fillRect(x + 8, y - 2, h.w * TILE - 16, 10);
@@ -205,7 +231,7 @@ export function PeacefulWorldGame() {
         ctx.fillStyle = '#9bcbd4'; ctx.fillRect(x + 12, y + 34, 10, 10); ctx.fillRect(x + h.w * TILE - 22, y + 34, 10, 10);
         ctx.fillStyle = '#fff0c9'; ctx.fillRect(x + 4, y + h.h * TILE - 5, h.w * TILE - 8, 4);
       }
-      for (const n of people) {
+      if (region.current === 'vila') for (const n of people) {
         const near = Math.hypot(n.x * TILE - p.x, n.y * TILE - p.y) < 95;
         drawPerson(n.x * TILE, n.y * TILE, n.color, 'down', false);
         if (near) {
@@ -214,10 +240,16 @@ export function PeacefulWorldGame() {
           ctx.fillStyle = '#5b7754'; ctx.fillRect(nx + 15, ny - 9, 3, 3);
         }
       }
+      if (region.current === 'vila') {
+      const caveX = 44 * TILE - camera.current.x, caveY = 11 * TILE - camera.current.y;
+      ctx.fillStyle = '#514b5d'; ctx.fillRect(caveX - 10, caveY - 7, 52, 45);
+      ctx.fillStyle = '#282633'; ctx.fillRect(caveX, caveY, 32, 32);
+      ctx.fillStyle = '#a5a0f2'; ctx.fillRect(caveX + 12, caveY + 7, 5, 9);
+      }
       const signX = 24 * TILE - camera.current.x, signY = 34 * TILE - camera.current.y;
       ctx.fillStyle = '#79553c'; ctx.fillRect(signX + 13, signY + 12, 5, 17);
       ctx.fillStyle = '#f1d58c'; ctx.fillRect(signX + 3, signY + 4, 25, 12);
-      ctx.fillStyle = '#79553c'; ctx.font = '8px sans-serif'; ctx.fillText('VILA', signX + 7, signY + 13);
+      if (region.current === 'vila') { ctx.fillStyle = '#79553c'; ctx.font = '8px sans-serif'; ctx.fillText('VILA', signX + 7, signY + 13); }
       drawPerson(p.x, p.y, '#4f79ae', p.direction, p.moving);
       if (paused) {
         ctx.fillStyle = 'rgba(25,40,35,0.58)'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -234,8 +266,9 @@ export function PeacefulWorldGame() {
   function release(key: string) { keys.current.delete(key); }
   function resetPosition() {
     player.current = { x: 8 * TILE, y: 34 * TILE, direction: 'down', moving: false };
+    region.current = 'vila'; setRegionLabel('Vila Serena');
     camera.current = { x: 0, y: 0 };
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: player.current.x, y: player.current.y, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone })); } catch { /* armazenamento opcional */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: player.current.x, y: player.current.y, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
     setMessage('Você voltou para a Vila Serena. Seus itens continuam guardados.');
   }
 
@@ -246,6 +279,7 @@ export function PeacefulWorldGame() {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Estúdio de jogos • ADM</p>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">Mundo Sereno</h2>
           <p className="mt-1 text-sm text-muted-foreground">Uma aventura tranquila em um mundo aberto de pixel art.</p>
+          <p className="mt-1 text-xs font-semibold text-primary">Região atual: {regionLabel}</p>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
           <span className="rounded-full border border-border bg-card px-3 py-2">🌼 {flowers}</span>
@@ -273,7 +307,7 @@ export function PeacefulWorldGame() {
         <button type="button" aria-label="Caminhar para a direita" className="rounded-xl border border-border bg-card py-3 text-2xl shadow-sm active:scale-95" onPointerDown={() => press('arrowright')} onPointerUp={() => release('arrowright')} onPointerLeave={() => release('arrowright')} onPointerCancel={() => release('arrowright')}>→</button>
       </div>
       <p className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground" role="status">{message}</p>
-      <p className="text-xs leading-relaxed text-muted-foreground">Explore a vila, atravesse a floresta, visite o lago, converse com moradores e encontre recursos. O progresso é salvo neste aparelho ou navegador. O jogo continua exclusivo do ADM.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">Explore a vila, atravesse a floresta, visite o lago, descubra a Caverna Cristalina, converse com moradores e encontre recursos. O progresso é salvo neste aparelho ou navegador. O jogo continua exclusivo do ADM.</p>
     </section>
   );
 }

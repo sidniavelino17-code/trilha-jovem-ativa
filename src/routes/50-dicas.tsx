@@ -42,7 +42,7 @@ function FaithTipsPage() {
     const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id].sort((a,b) => a-b);
     setter(next);
     if (key === READ_KEY && !current.includes(id) && next.includes(id)) void recordMemberActivity('tip_read', String(id));
-    try { localStorage.setItem(key, JSON.stringify(next)); catch { /* Mantém o estado durante esta sessão. */ }
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Mantém o estado durante esta sessão. */ }
   }
 
   const todayTip = faithTips[todayId - 1];

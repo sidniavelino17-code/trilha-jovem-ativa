@@ -22,6 +22,7 @@ function Home() {
       <span><strong>Desafio do dia</strong><small>Uma reflexão bíblica e uma missão prática para hoje.</small></span>
       <ChevronRightIcon />
     </Link>
+    <Link to="/pao-nosso" className="pao-home-card"><span><BookOpen size={22} /></span><div><strong>Pão Nosso</strong><small>365 Dias com a Palavra · Uma meditação por dia.</small></div><ArrowRight size={19} /></Link>
     <section className="home-verse-card">
       <span className="home-verse-icon"><BookOpen size={19} aria-hidden="true" /></span>
       <div><span className="small-label">PALAVRA PARA HOJE</span><p>Há um tempo certo para cada propósito e cada etapa da vida.</p><strong>Eclesiastes 3:1</strong></div>

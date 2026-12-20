@@ -109,7 +109,7 @@ export function PeacefulWorldGame() {
   const [animalCare, setAnimalCare] = useState(0);
   const [milk, setMilk] = useState(0);
   const [eggs, setEggs] = useState(0);
-  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
+  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; dating?: boolean; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
   const [selectedPerson, setSelectedPerson] = useState('Lia');
 
   useEffect(() => {
@@ -131,23 +131,25 @@ export function PeacefulWorldGame() {
     catch { /* Salvamento local opcional. */ }
   }, [farmStage, animalCare, milk, eggs, relationships]);
 
-  const relationship = relationships[selectedPerson] ?? { points: 0, stage: 'Conhecidos', engaged: false, married: false, affection: 0, notes: 0, outings: 0 };
+  const relationship = relationships[selectedPerson] ?? { points: 0, stage: 'Conhecidos', dating: false, engaged: false, married: false, affection: 0, notes: 0, outings: 0 };
   const personDetails = selectedPerson === 'Lia'
     ? { role: 'Artista da vila', story: 'Lia cresceu desenhando as paisagens da Vila Serena e sonha em organizar uma exposição.', favorite: 'Flores do Jardim Escondido', activity: 'visitar o mirante e desenhar a paisagem' }
     : { role: 'Cuidador do pomar', story: 'Ravi aprendeu a cuidar das árvores com os avós e quer recuperar o pomar antigo.', favorite: 'Frutas do pomar', activity: 'cuidar das árvores e observar a cachoeira' };
-  function addRelationship(points: number, action: 'talk' | 'gift' | 'date' | 'compliment' | 'letter' | 'support' | 'engage' | 'wedding') {
-    if (action === 'engage' && (relationship.points < 80 || relationship.engaged || relationship.married)) return;
+  function addRelationship(points: number, action: 'talk' | 'gift' | 'date' | 'compliment' | 'letter' | 'support' | 'dating' | 'engage' | 'wedding') {
+    if (action === 'dating' && (relationship.points < 50 || relationship.dating || relationship.married)) return;
+    if (action === 'engage' && (relationship.points < 80 || !relationship.dating || relationship.engaged || relationship.married)) return;
     if (action === 'wedding' && (!relationship.engaged || relationship.married)) return;
     setRelationships(current => {
-      const person = current[selectedPerson] ?? { points: 0, stage: 'Conhecidos', engaged: false, married: false, affection: 0, notes: 0, outings: 0 };
+      const person = current[selectedPerson] ?? { points: 0, stage: 'Conhecidos', dating: false, engaged: false, married: false, affection: 0, notes: 0, outings: 0 };
       const nextPoints = Math.min(100, person.points + points);
+      const dating = action === 'dating' ? true : Boolean(person.dating);
       const engaged = action === 'engage' ? true : Boolean(person.engaged);
       const married = action === 'wedding' ? true : person.married;
       const affection = (person.affection ?? 0) + (action === 'compliment' || action === 'support' ? 1 : 0);
       const notes = (person.notes ?? 0) + (action === 'letter' ? 1 : 0);
       const outings = (person.outings ?? 0) + (action === 'date' ? 1 : 0);
-      const stage = married ? 'Casados' : engaged ? 'Noivos' : nextPoints >= 50 ? 'Namorando' : nextPoints >= 20 ? 'Amigos próximos' : 'Conhecidos';
-      return { ...current, [selectedPerson]: { points: nextPoints, stage, engaged, married, affection, notes, outings } };
+      const stage = married ? 'Casados' : engaged ? 'Noivos' : dating ? 'Namorando' : nextPoints >= 20 ? 'Amigos próximos' : 'Conhecidos';
+      return { ...current, [selectedPerson]: { points: nextPoints, stage, dating, engaged, married, affection, notes, outings } };
     });
     const messages: Record<string, string> = {
       talk: 'A conversa ajudou vocês a se conhecerem melhor.',
@@ -156,6 +158,7 @@ export function PeacefulWorldGame() {
       compliment: 'Um elogio gentil e respeitoso deixou o encontro mais alegre.',
       letter: 'Seu bilhete foi guardado como uma lembrança especial.',
       support: 'Você ouviu com atenção e ofereceu apoio. Confiança também se constrói nos dias difíceis.',
+      dating: 'Vocês conversaram com sinceridade e decidiram começar a namorar.',
       engage: 'Vocês conversaram sobre o futuro e decidiram ficar noivos.',
       wedding: 'A vila celebrou com vocês. Agora são casados no Mundo Sereno!'
     };
@@ -608,8 +611,8 @@ export function PeacefulWorldGame() {
             <p className="text-sm font-semibold">Etapas do relacionamento</p>
             <p className="text-xs text-muted-foreground">Conhecidos → amizade → namoro → noivado → casamento. Cada etapa é uma decisão conversada entre os personagens.</p>
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={relationship.points < 50 || relationship.engaged || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => setMessage('Vocês conversaram sobre começar a namorar. O relacionamento é registrado quando a confiança chega a 50 pontos.')}>💛 Conversar sobre namoro</button>
-              <button type="button" disabled={relationship.points < 80 || relationship.engaged || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'engage')}>💍 Conversar sobre noivado</button>
+              <button type="button" disabled={relationship.points < 50 || relationship.dating || relationship.engaged || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'dating')}>💛 Conversar sobre namoro</button>
+              <button type="button" disabled={relationship.points < 80 || !relationship.dating || relationship.engaged || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'engage')}>💍 Conversar sobre noivado</button>
               <button type="button" disabled={!relationship.engaged || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'wedding')}>🎉 Celebrar casamento</button>
             </div>
           </div>

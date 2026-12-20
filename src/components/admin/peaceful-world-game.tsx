@@ -581,23 +581,39 @@ export function PeacefulWorldGame() {
       )}
       {socialOpen && (
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3" aria-label="Relacionamentos">
-          <div><h3 className="font-bold text-foreground">Laços da Vila Serena</h3><p className="text-sm text-muted-foreground">Conheça os moradores, converse, ofereça presentes e construa uma relação respeitosa e recíproca.</p></div>
+          <div><h3 className="font-bold text-foreground">Laços da Vila Serena</h3><p className="text-sm text-muted-foreground">Relacionamentos crescem com tempo, respeito, escolhas e reciprocidade. Cada morador tem sua própria história.</p></div>
           <label className="block text-sm font-medium">Personagem</label>
           <select className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" value={selectedPerson} onChange={event => setSelectedPerson(event.target.value)}>
             <option value="Lia">Lia — artista da vila</option><option value="Ravi">Ravi — cuidador do pomar</option>
           </select>
           <div className="rounded-xl bg-muted/60 p-3 space-y-2">
-            <div className="flex items-center justify-between gap-2"><span className="font-semibold">{selectedPerson}</span><span className="text-sm text-muted-foreground">{relationship.stage}</span></div>
+            <div className="flex items-center justify-between gap-2"><span className="font-semibold">{selectedPerson} · {personDetails.role}</span><span className="text-sm text-muted-foreground">{relationship.stage}</span></div>
+            <p className="text-sm text-muted-foreground">{personDetails.story}</p>
+            <p className="text-xs text-muted-foreground">Gosta especialmente de: {personDetails.favorite}.</p>
             <div className="h-2 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-primary transition-all" style={{ width: relationship.points + '%' }} /></div>
-            <p className="text-xs text-muted-foreground">Confiança e carinho: {relationship.points}/100</p>
+            <p className="text-xs text-muted-foreground">Confiança: {relationship.points}/100 · Bilhetes: {relationship.notes ?? 0} · Passeios: {relationship.outings ?? 0} · Gestos gentis: {relationship.affection ?? 0}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(5, 'talk')}>💬 Conversar</button>
-            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(10, 'gift')}>🌼 Oferecer uma flor</button>
-            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(15, 'date')}>🌅 Convidar para passeio</button>
-            <button type="button" disabled={relationship.points < 80 || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'proposal')}>💍 Pedir em casamento</button>
+          <div className="space-y-2">
+            <p className="text-sm font-semibold">Conhecer e demonstrar carinho</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(5, 'talk')}>💬 Conversar</button>
+              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(8, 'compliment')}>🌷 Fazer um elogio gentil</button>
+              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(10, 'gift')}>🎁 Dar um presente</button>
+              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(8, 'letter')}>✉️ Escrever um bilhete</button>
+              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(8, 'support')}>🤝 Oferecer apoio</button>
+              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(12, 'date')}>🌅 Marcar um passeio</button>
+            </div>
           </div>
-          <p className="text-xs text-muted-foreground">Etapas: conhecidos → amizade → namoro → noivado → casamento. O carinho aparece por diálogos, presentes e passeios; sem cenas íntimas. O pedido de casamento só fica disponível com confiança suficiente.</p>
+          <div className="space-y-2">
+            <p className="text-sm font-semibold">Etapas do relacionamento</p>
+            <p className="text-xs text-muted-foreground">Conhecidos → amizade → namoro → noivado → casamento. Cada etapa é uma decisão conversada entre os personagens.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={relationship.points < 50 || relationship.engaged || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => setMessage('Vocês conversaram sobre começar a namorar. O relacionamento é registrado quando a confiança chega a 50 pontos.')}>💛 Conversar sobre namoro</button>
+              <button type="button" disabled={relationship.points < 80 || relationship.engaged || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'engage')}>💍 Conversar sobre noivado</button>
+              <button type="button" disabled={!relationship.engaged || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'wedding')}>🎉 Celebrar casamento</button>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">Romance leve e respeitoso: carinho por palavras, presentes e momentos compartilhados. Convites podem ser recusados na história, e ninguém precisa avançar de etapa. Sem cenas íntimas.</p>
         </div>
       )}
       {journalOpen && (

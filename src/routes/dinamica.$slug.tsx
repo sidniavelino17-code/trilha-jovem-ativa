@@ -29,7 +29,7 @@ function Detail() {
   if (!ready) return <p className="admin-state">Verificando suas liberações...</p>;
   if (!user) return <div className="locked-material"><LockKeyhole size={30}/><h1>Acesse sua conta</h1><p>Entre para conferir quais dinâmicas foram liberadas para você.</p><Link to="/conta" className="primary-button">Entrar ou cadastrar</Link></div>;
   if (!permitted) return <div className="locked-material"><LockKeyhole size={30}/><h1>Dinâmica ainda não liberada</h1><p>O ADM precisa liberar este conteúdo para sua conta.</p><Link to="/inicio" className="secondary-button">Voltar ao início</Link></div>;
-  if (detail.isLoading || !item) return <p className="admin-state">Carregando dinâmica...</p>;
+  if (detail.isLoading) return <p className="admin-state">Carregando dinâmica...</p>;
   if (detail.error || !item) return <div className="locked-material"><h1>Não foi possível confirmar sua liberação</h1><p>Tente novamente. O conteúdo permanece protegido.</p><button className="secondary-button" onClick={() => detail.refetch()}>Tentar novamente</button></div>;
   return <><BackLink category={summary.category}/><div className="detail-heading"><span className="category-pill">{category?.emoji} {category?.name}</span><h1>{item.title}</h1><p>{item.summary}</p><div className="detail-meta"><span><Users size={16} aria-hidden="true"/>{item.people}</span><span><Clock size={16} aria-hidden="true"/>{item.duration}</span></div></div>
     <section className="detail-section"><h2><Target size={19}/>Objetivo</h2><p>{item.objective}</p></section>

@@ -6,6 +6,11 @@ create table if not exists public.activity_overrides (
   summary varchar(900) not null check (char_length(trim(summary)) >= 3),
   people varchar(120) not null check (char_length(trim(people)) >= 2),
   duration varchar(80) not null check (char_length(trim(duration)) >= 2),
+  objective varchar(1600) not null check (char_length(trim(objective)) >= 3),
+  materials varchar(1200) not null check (char_length(trim(materials)) >= 3),
+  free varchar(1200) not null check (char_length(trim(free)) >= 3),
+  steps text[] not null check (cardinality(steps) > 0),
+  tip varchar(1600) not null check (char_length(trim(tip)) >= 3),
   updated_by uuid not null references auth.users(id) on delete restrict,
   updated_at timestamptz not null default now()
 );

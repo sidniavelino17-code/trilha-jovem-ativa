@@ -19,7 +19,7 @@ function AccountPage() {
     setBusy(true); setMessage('');
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      options: { data: { name: name.trim() }, emailRedirectTo: window.location.origin + '/conta' },
+      options: { data: { name: name.trim() } },
     });
     if (error) setMessage('Não foi possível enviar o link agora. Confira o e-mail e tente novamente.');
     else { setSent(true); setMessage('Enviamos um link de acesso para seu e-mail. Abra a mensagem no mesmo aparelho para entrar.'); }

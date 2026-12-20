@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2, Search, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2, Search, ExternalLink, Plus, Pencil, Power } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
 import { activities, categories, metadata } from '@/lib/catalog';
@@ -17,6 +17,8 @@ type Member = { id: string; name: string; email: string; created_at: string };
 type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content';
 type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip' | 'challenge' | 'meditation';
 type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica' | 'Desafio' | 'Meditação'; title: string; description: string; detail: string };
+type QuizDraft = { question: string; options: [string, string, string, string]; answer: number; category: 'Conhecimentos gerais' | 'Bíblia' | 'Pegadinhas'; difficulty: 'Fácil' | 'Médio' | 'Difícil'; explanation: string; reference: string; reflection: string };
+const emptyQuizDraft: QuizDraft = { question: '', options: ['', '', '', ''], answer: 0, category: 'Conhecimentos gerais', difficulty: 'Fácil', explanation: '', reference: '', reflection: '' };
 const modules = [
   { id: 'members', title: 'Membros', description: 'Contas, acessos e permissões', icon: Users, ready: true },
   { id: 'reports', title: 'Relatórios', description: 'Cadastros e participação dos membros', icon: ChartNoAxesCombined, ready: true },
@@ -39,6 +41,9 @@ function AdminPage() {
   const [announcementBody, setAnnouncementBody] = useState('');
   const [contentSearch, setContentSearch] = useState('');
   const [contentFilter, setContentFilter] = useState<ContentFilter>('all');
+  const [quizEditorOpen, setQuizEditorOpen] = useState(false);
+  const [quizEditingId, setQuizEditingId] = useState<string | null>(null);
+  const [quizDraft, setQuizDraft] = useState<QuizDraft>(emptyQuizDraft);
   const members = useQuery({ queryKey: ['admin-members'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('profiles').select('id,name,email,created_at').order('created_at', { ascending: false });
     if (error) throw error;
@@ -49,6 +54,11 @@ function AdminPage() {
     const { data, error } = await supabase.from('member_activity_events').select('event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
     if (error) return { events: [], available: false };
     return { events: data ?? [], available: true };
+  }});
+  const customQuizQuestions = useQuery({ queryKey: ['admin-custom-quiz'], enabled: admin, queryFn: async () => {
+    const { data, error } = await supabase.from('admin_quiz_questions').select('id,question,options,answer,category,difficulty,reference,explanation,reflection,active,created_at').order('created_at', { ascending: false });
+    if (error) throw error;
+    return data ?? [];
   }});
   const announcements = useQuery({ queryKey: ['admin-announcements'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('announcements').select('id,title,body,published,created_at').order('created_at', { ascending: false }).limit(100);
@@ -66,14 +76,17 @@ function AdminPage() {
   const currentCategory = useMemo(() => activities.filter(a => a.category === categoryId), [categoryId]);
   const contentItems = useMemo<AdminContentItem[]>(() => {
     const activityItems: AdminContentItem[] = activities.map(item => ({ id: 'activity-' + item.id, kind: 'Dinâmica', title: item.title, description: item.summary, detail: categories.find(category => category.id === item.category)?.name ?? 'Dinâmica' }));
-    const quizItems: AdminContentItem[] = questionBank.map((item, index) => ({ id: 'quiz-' + index, kind: 'Pergunta', title: item.question, description: item.explanation, detail: item.category + ' · ' + item.difficulty }));
+    const quizItems: AdminContentItem[] = [
+      ...questionBank.map((item, index) => ({ id: 'quiz-' + index, kind: 'Pergunta' as const, title: item.question, description: item.explanation, detail: item.category + ' · ' + item.difficulty + ' · Original' })),
+      ...(customQuizQuestions.data ?? []).map(item => ({ id: 'quiz-custom-' + item.id, kind: 'Pergunta' as const, title: item.question, description: item.explanation, detail: item.category + ' · ' + item.difficulty + (item.active ? ' · ADM ativa' : ' · ADM inativa') })),
+    ];
     const tipItems: AdminContentItem[] = faithTips.map(item => ({ id: 'tip-' + item.id, kind: 'Dica', title: item.title, description: item.summary, detail: item.reference ?? 'Reflexão e prática' }));
     const challengeItems: AdminContentItem[] = dailyChallenges.map((item, index) => ({ id: 'challenge-' + index, kind: 'Desafio', title: item.title, description: item.reflection, detail: item.theme + ' · ' + item.verse }));
     const meditationItems: AdminContentItem[] = dailyMeditations.map(item => ({ id: 'meditation-' + item.day, kind: 'Meditação', title: item.title, description: item.message, detail: `Dia ${item.day} · ${item.scripture}` }));
     const all = [...activityItems, ...quizItems, ...tipItems, ...challengeItems, ...meditationItems];
     const term = contentSearch.trim().toLocaleLowerCase('pt-BR');
     return all.filter(item => (contentFilter === 'all' || (contentFilter === 'activity' && item.kind === 'Dinâmica') || (contentFilter === 'quiz' && item.kind === 'Pergunta') || (contentFilter === 'tip' && item.kind === 'Dica') || (contentFilter === 'challenge' && item.kind === 'Desafio') || (contentFilter === 'meditation' && item.kind === 'Meditação')) && (!term || `${item.title} ${item.description} ${item.detail}`.toLocaleLowerCase('pt-BR').includes(term)));
-  }, [contentFilter, contentSearch]);
+  }, [contentFilter, contentSearch, customQuizQuestions.data]);
   const filteredMembers = useMemo(() => (members.data ?? []).filter(m => ((m.name ?? '') + ' ' + (m.email ?? '')).toLocaleLowerCase('pt-BR').includes(memberSearch.trim().toLocaleLowerCase('pt-BR'))), [members.data, memberSearch]);
   useEffect(() => {
     if (filteredMembers.length && !filteredMembers.some(m => m.id === memberId)) {
@@ -137,6 +150,71 @@ function AdminPage() {
     },
     onError: () => setNotice('Não foi possível remover o comunicado.'),
   });
+  const saveCustomQuizQuestion = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error('Sessão administrativa não encontrada.');
+      const options = quizDraft.options.map(option => option.trim());
+      if (quizDraft.question.trim().length < 8 || options.some(option => !option) || quizDraft.explanation.trim().length < 3) {
+        throw new Error('Preencha a pergunta, as quatro alternativas e a explicação.');
+      }
+      const payload = {
+        question: quizDraft.question.trim(),
+        options,
+        answer: quizDraft.answer,
+        category: quizDraft.category,
+        difficulty: quizDraft.difficulty,
+        explanation: quizDraft.explanation.trim(),
+        reference: quizDraft.reference.trim() || null,
+        reflection: quizDraft.reflection.trim() || null,
+      };
+      const result = quizEditingId
+        ? await supabase.from('admin_quiz_questions').update(payload).eq('id', quizEditingId)
+        : await supabase.from('admin_quiz_questions').insert({ ...payload, created_by: user.id, active: true });
+      if (result.error) throw result.error;
+    },
+    onSuccess: async () => {
+      setQuizDraft(emptyQuizDraft);
+      setQuizEditingId(null);
+      setQuizEditorOpen(false);
+      setNotice('Pergunta salva. Ela já está disponível no Quiz dos membros.');
+      await qc.invalidateQueries({ queryKey: ['admin-custom-quiz'] });
+      await qc.invalidateQueries({ queryKey: ['quiz-custom-questions'] });
+    },
+    onError: () => setNotice('Não foi possível salvar. Confira se a atualização do esquema já foi aplicada na base do Lovable Cloud.'),
+  });
+  const toggleCustomQuizQuestion = useMutation({
+    mutationFn: async (item: { id: string; active: boolean }) => {
+      const { error } = await supabase.from('admin_quiz_questions').update({ active: !item.active }).eq('id', item.id);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setNotice('Status da pergunta atualizado.');
+      await qc.invalidateQueries({ queryKey: ['admin-custom-quiz'] });
+      await qc.invalidateQueries({ queryKey: ['quiz-custom-questions'] });
+    },
+    onError: () => setNotice('Não foi possível alterar o status desta pergunta.'),
+  });
+  function editCustomQuizQuestion(item: NonNullable<typeof customQuizQuestions.data>[number]) {
+    setQuizEditingId(item.id);
+    setQuizDraft({
+      question: item.question,
+      options: item.options as [string, string, string, string],
+      answer: item.answer,
+      category: item.category,
+      difficulty: item.difficulty,
+      explanation: item.explanation,
+      reference: item.reference ?? '',
+      reflection: item.reflection ?? '',
+    });
+    setQuizEditorOpen(true);
+    setNotice('');
+  }
+  function resetQuizEditor() {
+    setQuizDraft(emptyQuizDraft);
+    setQuizEditingId(null);
+    setQuizEditorOpen(false);
+  }
+
   function toggleCategory() {
     const ids = currentCategory.map(a => a.id);
     setSelected(old => categorySelected ? old.filter(id => !ids.includes(id)) : [...new Set([...old, ...ids])]);
@@ -188,10 +266,37 @@ function AdminPage() {
       <p className="account-muted">Consulte os materiais que já estão cadastrados no Trilha Jovem Ativa. Esta primeira etapa é de consulta; a edição e publicação pelo ADM serão conectadas com segurança na próxima etapa.</p>
       <div className="admin-metrics admin-content-metrics">
         <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activities.length}</strong><small>Dinâmicas</small></article>
-        <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{TOTAL_QUESTIONS}</strong><small>Perguntas do quiz</small></article>
+        <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{TOTAL_QUESTIONS + (customQuizQuestions.data?.filter(item => item.active).length ?? 0)}</strong><small>Perguntas do quiz</small></article>
         <article className="admin-metric"><span><LibraryBig size={16}/></span><strong>{faithTips.length}</strong><small>50 Dicas</small></article>
         <article className="admin-metric"><span><LayoutDashboard size={16}/></span><strong>{dailyChallenges.length}</strong><small>Desafios cadastrados</small></article>
         <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{dailyMeditations.length}</strong><small>Meditações do Pão Nosso</small></article>
+      </div>
+      <div className="admin-content-editor">
+        <div className="admin-section-title"><div><span className="eyebrow">CONTEÚDO ADMINISTRÁVEL</span><h3>Perguntas extras do Quiz</h3></div><button type="button" className="admin-back-overview" onClick={() => { setQuizEditorOpen(value => !value); setQuizEditingId(null); setQuizDraft(emptyQuizDraft); }}>{quizEditorOpen ? 'Fechar' : <><Plus size={14}/> Nova pergunta</>}</button></div>
+        <p className="account-muted">Cadastre perguntas extras sem alterar as 600 perguntas originais. As novas perguntas ativas entram automaticamente nas rodadas dos membros.</p>
+        {quizEditorOpen && <div className="admin-quiz-editor">
+          <label className="admin-label" htmlFor="adm-quiz-question">Pergunta</label>
+          <textarea id="adm-quiz-question" className="admin-select" rows={3} maxLength={500} value={quizDraft.question} onChange={e => setQuizDraft({...quizDraft, question:e.target.value})} placeholder="Escreva a pergunta..."/>
+          <div className="admin-quiz-fields">
+            <label><span className="admin-label">Categoria</span><select className="admin-select" value={quizDraft.category} onChange={e => setQuizDraft({...quizDraft, category:e.target.value as QuizDraft['category']})}><option>Conhecimentos gerais</option><option>Bíblia</option><option>Pegadinhas</option></select></label>
+            <label><span className="admin-label">Dificuldade</span><select className="admin-select" value={quizDraft.difficulty} onChange={e => setQuizDraft({...quizDraft, difficulty:e.target.value as QuizDraft['difficulty']})}><option>Fácil</option><option>Médio</option><option>Difícil</option></select></label>
+          </div>
+          <span className="admin-label">Quatro alternativas</span>
+          {quizDraft.options.map((option,index) => <label className="admin-quiz-option-field" key={index}><span>{String.fromCharCode(65+index)}</span><input className="admin-select" maxLength={240} value={option} onChange={e => setQuizDraft({...quizDraft, options:quizDraft.options.map((value,i) => i===index ? e.target.value : value) as QuizDraft['options']})} placeholder={'Alternativa '+String.fromCharCode(65+index)}/></label>)}
+          <label className="admin-label" htmlFor="adm-quiz-answer">Resposta correta</label>
+          <select id="adm-quiz-answer" className="admin-select" value={quizDraft.answer} onChange={e => setQuizDraft({...quizDraft, answer:Number(e.target.value)})}>{quizDraft.options.map((option,index)=><option key={index} value={index}>{String.fromCharCode(65+index)} — {option.trim() || 'Alternativa não preenchida'}</option>)}</select>
+          <label className="admin-label" htmlFor="adm-quiz-explanation">Explicação da resposta</label>
+          <textarea id="adm-quiz-explanation" className="admin-select" rows={3} maxLength={1200} value={quizDraft.explanation} onChange={e => setQuizDraft({...quizDraft, explanation:e.target.value})} placeholder="Explique por que essa é a resposta correta..."/>
+          <label className="admin-label" htmlFor="adm-quiz-reference">Referência (opcional)</label>
+          <input id="adm-quiz-reference" className="admin-select" maxLength={160} value={quizDraft.reference} onChange={e => setQuizDraft({...quizDraft, reference:e.target.value})} placeholder="Ex.: João 3:16"/>
+          <label className="admin-label" htmlFor="adm-quiz-reflection">Reflexão (opcional)</label>
+          <textarea id="adm-quiz-reflection" className="admin-select" rows={2} maxLength={600} value={quizDraft.reflection} onChange={e => setQuizDraft({...quizDraft, reflection:e.target.value})} placeholder="Uma aplicação prática ou reflexão..."/>
+          <div className="admin-announcement-footer"><small>{quizEditingId ? 'Editando pergunta cadastrada pelo ADM' : 'Nova pergunta para o banco do Quiz'}</small><div><button type="button" className="admin-back-overview" onClick={resetQuizEditor}>Cancelar</button><button type="button" className="primary-button" disabled={saveCustomQuizQuestion.isPending} onClick={() => { setNotice(''); saveCustomQuizQuestion.mutate(); }}><Save size={15}/>{saveCustomQuizQuestion.isPending ? 'Salvando...' : 'Salvar pergunta'}</button></div></div>
+        </div>}
+        {customQuizQuestions.isLoading ? <p className="admin-state">Carregando perguntas extras...</p> : customQuizQuestions.error ? <p className="admin-honesty-note">A tabela de perguntas extras ainda aguarda a atualização do esquema na base do Lovable Cloud. O banco original do Quiz continua funcionando normalmente.</p> : <div className="admin-custom-quiz-list">
+          {(customQuizQuestions.data ?? []).map(item => <article className="admin-custom-quiz-item" key={item.id}><div><span>{item.category} · {item.difficulty} · {item.active ? 'Ativa' : 'Inativa'}</span><strong>{item.question}</strong><small>Resposta: {item.options[item.answer]}</small></div><div className="admin-custom-quiz-actions"><button type="button" title="Editar pergunta" aria-label="Editar pergunta" onClick={() => editCustomQuizQuestion(item)}><Pencil size={15}/></button><button type="button" title={item.active ? 'Desativar pergunta' : 'Ativar pergunta'} aria-label={item.active ? 'Desativar pergunta' : 'Ativar pergunta'} disabled={toggleCustomQuizQuestion.isPending} onClick={() => toggleCustomQuizQuestion.mutate({id:item.id,active:item.active})}><Power size={15}/></button></div></article>)}
+          {!customQuizQuestions.data?.length && <p className="admin-state">Nenhuma pergunta extra cadastrada ainda.</p>}
+        </div>}
       </div>
       <div className="admin-content-links">
         <Link to="/brincadeiras"><BookOpenCheck size={15}/> Abrir dinâmicas <ExternalLink size={13}/></Link>
@@ -216,7 +321,7 @@ function AdminPage() {
         {!contentItems.length && <p className="admin-state">Nenhum conteúdo encontrado com essa busca.</p>}
       </div>
       {contentItems.length > 80 && <p className="admin-honesty-note">Mostrando os primeiros 80 resultados. Refine a busca para localizar outros itens. O catálogo completo permanece disponível.</p>}
-      <p className="admin-honesty-note">Pão Nosso está disponível pelo atalho acima; os desafios cadastrados também podem ser pesquisados nesta biblioteca. A edição direta desses materiais ainda não está habilitada: ela exige uma camada de conteúdo administrável e integração com as telas públicas, para que nenhuma alteração fique apenas salva no painel sem aparecer para os membros.</p>
+      <p className="admin-honesty-note">Nesta etapa, as perguntas extras do Quiz já podem ser cadastradas, editadas e ativadas ou desativadas. As 600 perguntas originais permanecem preservadas. Os outros catálogos continuam em consulta enquanto suas ferramentas de edição são integradas às respectivas telas dos membros.</p>
     </div> : section === 'notices' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">COMUNICAÇÃO COM A EQUIPE</span><h2>Publicar comunicado</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Os comunicados publicados aparecem na página inicial dos membros conectados.</p>

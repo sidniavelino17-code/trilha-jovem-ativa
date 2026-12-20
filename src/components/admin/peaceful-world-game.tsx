@@ -370,7 +370,7 @@ export function PeacefulWorldGame() {
     player.current = { x: 8 * TILE, y: 34 * TILE, direction: 'down', moving: false };
     region.current = 'vila'; setRegionLabel('Vila Serena');
     camera.current = { x: 0, y: 0 };
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: player.current.x, y: player.current.y, flowers: [...collected.current], crystals: [...crystals.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: player.current.x, y: player.current.y, flowers: [...collected.current], crystals: [...crystals.current], fruits: [...fruitCollected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
     setMessage('Você voltou para a Vila Serena. Seus itens continuam guardados.');
   }
 

@@ -26,10 +26,14 @@ function FaithTipsPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'saved' | 'unread'>('all');
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [todayId, setTodayId] = useState(1);
 
   useEffect(() => {
     setRead(readIds(READ_KEY));
     setSaved(readIds(SAVED_KEY));
+    const now = new Date();
+    const localDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    setTodayId(Math.floor(localDay / 86400000) % faithTips.length + 1);
     setReady(true);
   }, []);
 
@@ -39,7 +43,7 @@ function FaithTipsPage() {
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Mantém o estado durante esta sessão. */ }
   }
 
-  const todayTip = faithTips[(Math.floor(Date.now() / 86400000) % faithTips.length)];
+  const todayTip = faithTips[todayId - 1];
   const visibleTips = useMemo(() => faithTips.filter(tip => {
     const matches = !query.trim() || `${tip.title} ${tip.summary} ${tip.reference ?? ''}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR'));
     return matches && (filter === 'all' || (filter === 'saved' ? saved.includes(tip.id) : !read.includes(tip.id)));

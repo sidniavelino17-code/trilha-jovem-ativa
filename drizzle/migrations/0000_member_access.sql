@@ -1,0 +1,24 @@
+create type public.app_role as enum ('admin', 'user');
+create table public.profiles (id uuid primary key references auth.users(id) on delete cascade, name text not null default '', email text not null, created_at timestamptz not null default now());
+grant select on public.profiles to authenticated; grant all on public.profiles to service_role;
+alter table public.profiles enable row level security;
+create table public.user_roles (user_id uuid references auth.users(id) on delete cascade not null, role public.app_role not null, primary key(user_id, role));
+grant select on public.user_roles to authenticated; grant all on public.user_roles to service_role;
+alter table public.user_roles enable row level security;
+create function public.has_role(_user_id uuid, _role public.app_role) returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.user_roles where user_id=_user_id and role=_role) $$;
+revoke all on function public.has_role(uuid, public.app_role) from public, anon; grant execute on function public.has_role(uuid, public.app_role) to authenticated, service_role;
+create policy roles_read on public.user_roles for select to authenticated using(user_id=(select auth.uid()) or (select public.has_role((select auth.uid()), 'admin')));
+create policy profiles_read on public.profiles for select to authenticated using(id=(select auth.uid()) or (select public.has_role((select auth.uid()), 'admin')));
+create table public.material_access (user_id uuid references public.profiles(id) on delete cascade not null, scope text not null check(scope in ('all','category','activity')), material_id text not null, primary key(user_id,scope,material_id), check(scope <> 'all' or material_id='*'));
+grant select, insert, delete on public.material_access to authenticated; grant all on public.material_access to service_role;
+alter table public.material_access enable row level security;
+create policy access_read on public.material_access for select to authenticated using(user_id=(select auth.uid()) or (select public.has_role((select auth.uid()), 'admin')));
+create policy access_insert on public.material_access for insert to authenticated with check((select public.has_role((select auth.uid()), 'admin')));
+create policy access_delete on public.material_access for delete to authenticated using((select public.has_role((select auth.uid()), 'admin')));
+create function public.handle_member() returns trigger language plpgsql security definer set search_path=public as $$ begin
+insert into public.profiles(id,name,email) values(new.id,left(coalesce(new.raw_user_meta_data->>'name',''),100),new.email) on conflict(id) do update set email=excluded.email;
+if new.email_confirmed_at is not null and lower(new.email)='sidniavelino17@gmail.com' then insert into public.user_roles(user_id,role) values(new.id,'admin') on conflict do nothing; end if;
+return new; end $$;
+revoke all on function public.handle_member() from public, anon, authenticated;
+create trigger member_signup after insert on auth.users for each row execute function public.handle_member();
+create trigger member_confirmation after update of email_confirmed_at,email on auth.users for each row execute function public.handle_member();

@@ -31,4 +31,6 @@ use the editor.
 
 ## App architecture
 - Keep the activity catalogue in a typed client-safe module and use TanStack file routes for each screen, so direct links and device back navigation work.
-- Device completion is intentionally local-only, with validated IDs and a shared React provider; do not introduce accounts or remote synchronization without a new requirement.
+- Device completion remains local-only with validated IDs and a shared provider; accounts and individual permissions use Lovable Cloud.
+- Keep only activity summaries client-safe; full instructions are server-only and every retrieval verifies the caller and current permissions.
+- Admin roles live in user_roles; assign the owner only after verified-email confirmation, and enforce access edits server-side and with RLS.

@@ -1,4 +1,5 @@
-# Versão mínima
-- [x] Escrever 36 dinâmicas específicas em 12 categorias.
-- [x] Criar boas-vindas, início, categorias, detalhes e progresso com URLs próprias.
-- [x] Verificar busca, conclusão, persistência, navegação e visual no celular.
+# Contas e permissões
+- [ ] Criar contas com nome e e-mail, confirmação e recuperação de senha.
+- [ ] Configurar o ADM sidniavelino17@gmail.com após confirmação do cadastro.
+- [ ] Bloquear conteúdos e liberar/revogar tudo, categorias ou dinâmicas por membro.
+- [ ] Conferir segurança, navegação e telas.

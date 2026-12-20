@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { activities, categories, searchActivities, completionLabel, validCompleted, toggleCompleted } from '@/lib/catalog';
+import { categories, searchActivities, completionLabel, validCompleted, toggleCompleted } from '@/lib/catalog';
+import { activities } from '@/lib/catalog-content.server';
 
 describe('Acervo e progresso', () => {
   it('tem 488 dinâmicas com IDs únicos e quantidades iguais às dos PDFs', () => {

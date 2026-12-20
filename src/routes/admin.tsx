@@ -45,12 +45,12 @@ function AdminPage() {
     if (error) throw error;
     return data ?? [];
   }});
-  useEffect(() => { if (filteredMembers.length && !filteredMembers.some(m => m.id === memberId)) setMemberId(filteredMembers[0].id); else if (!filteredMembers.length && memberId) setMemberId(''); }, [filteredMembers, memberId]);
   useEffect(() => {
     if (grants.data) setSelected([...new Set(grants.data.flatMap(g => g.scope === 'all' && g.material_id === '*' ? activities.map(a => a.id) : g.scope === 'category' ? activities.filter(a => a.category === g.material_id).map(a => a.id) : g.scope === 'activity' ? [g.material_id] : []))]);
   }, [grants.data]);
   const currentCategory = useMemo(() => activities.filter(a => a.category === categoryId), [categoryId]);
   const filteredMembers = useMemo(() => (members.data ?? []).filter(m => ((m.name ?? '') + ' ' + (m.email ?? '')).toLocaleLowerCase('pt-BR').includes(memberSearch.trim().toLocaleLowerCase('pt-BR'))), [members.data, memberSearch]);
+  useEffect(() => { if (filteredMembers.length && !filteredMembers.some(m => m.id === memberId)) setMemberId(filteredMembers[0].id); else if (!filteredMembers.length && memberId) setMemberId(''); }, [filteredMembers, memberId]);
   const memberReport = useMemo(() => {
     const rows = members.data ?? [];
     const now = new Date();

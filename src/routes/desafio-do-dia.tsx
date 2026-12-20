@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCircle2, Heart, Sparkles, Target } from "lucide-react";
 import { metadata } from "@/lib/catalog";
-import { dailyChallenges, getDailyChallenge, getLocalDayKey } from "@/lib/daily-challenge";
+import { getDailyChallenge, getLocalDayKey } from "@/lib/daily-challenge";
 
 const STORAGE_KEY = "trilha-jovem:desafio-do-dia:v1";
 

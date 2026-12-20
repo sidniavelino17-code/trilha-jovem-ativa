@@ -35,7 +35,7 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
   if (x >= 43 && x <= 45 && y >= 10 && y <= 12) return 'path';
   if (x >= 51 && x <= 54 && y === 29) return 'path';
-  if (x >= 66 && x <= 76 && y >= 10 && y <= 12) return 'path';
+  if ((x >= 66 && x <= 76 && y >= 10 && y <= 12) || (x === 70 && y >= 13 && y <= 34)) return 'path';
   if (x >= 77 && x <= 80 && y >= 9 && y <= 15) {
     if ((x === 78 && y === 11) || (x === 79 && y === 13) || (x === 77 && y === 14) || (x === 80 && y === 10)) return 'flower';
     return 'grass';

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, Check, Search, Sparkles } from 'lucide-react';
 import { metadata } from '@/lib/catalog';
 import { faithTips } from '@/lib/faith-tips';
+import { recordMemberActivity } from '@/lib/member-activity';
 
 const READ_KEY = 'trilha-jovem:faith-tips:read:v1';
 const SAVED_KEY = 'trilha-jovem:faith-tips:saved:v1';
@@ -40,6 +41,7 @@ function FaithTipsPage() {
   function updateIds(key: string, setter: (ids: number[]) => void, current: number[], id: number) {
     const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id].sort((a,b) => a-b);
     setter(next);
+    if (key === READ_KEY && !current.includes(id) && next.includes(id)) void recordMemberActivity('tip_read', String(id));
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Mantém o estado durante esta sessão. */ }
   }
 

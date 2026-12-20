@@ -4,6 +4,7 @@ import { BookOpen, CheckCircle2, CircleHelp, RotateCcw, Trophy, XCircle, Sparkle
 import { metadata } from "@/lib/catalog";
 import { BackLink } from "@/components/app/shell";
 import { questionBank, TOTAL_QUESTIONS, type QuizQuestion } from "@/lib/quiz-questions";
+import { recordMemberActivity } from "@/lib/member-activity";
 
 const QUESTIONS_PER_ROUND = 10;
 
@@ -48,6 +49,7 @@ function BibleQuiz() {
   }
 
   function next() {
+    if (index === round.length - 1) void recordMemberActivity("quiz_completed", String(score) + "/" + String(round.length));
     setIndex((value) => value + 1);
     setSelected(null);
   }

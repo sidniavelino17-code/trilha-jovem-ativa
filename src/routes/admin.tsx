@@ -1,26 +1,51 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ShieldCheck, Save, Users } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
 import { activities, categories, metadata } from '@/lib/catalog';
 import { savePermissions } from '@/lib/access.functions';
 
-export const Route = createFileRoute('/admin')({ head: () => metadata('Painel do ADM', 'Gerencie o acesso dos membros e as dinâmicas liberadas.'), component: AdminPage });
+export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
 
 type Member = { id: string; name: string; email: string; created_at: string };
+type Section = 'overview' | 'members' | 'reports' | 'notices';
+const modules = [
+  { id: 'members', title: 'Membros', description: 'Contas, acessos e permissões', icon: Users, ready: true },
+  { id: 'reports', title: 'Relatórios', description: 'Cadastros e participação dos membros', icon: ChartNoAxesCombined, ready: true },
+  { id: 'content', title: 'Central de conteúdos', description: 'Quiz, dicas, dinâmicas e Pão Nosso', icon: LibraryBig, ready: false },
+  { id: 'notices', title: 'Comunicados', description: 'Avisos para os participantes', icon: Megaphone, ready: true },
+  { id: 'security', title: 'Segurança', description: 'Permissões e histórico administrativo', icon: Shield, ready: false },
+  { id: 'overview', title: 'Visão geral', description: 'Resumo da plataforma', icon: LayoutDashboard, ready: true },
+] as const;
+
 function AdminPage() {
   const { user, ready, admin } = useAccount();
   const qc = useQueryClient();
+  const [section, setSection] = useState<Section>('overview');
   const [memberId, setMemberId] = useState('');
+  const [memberSearch, setMemberSearch] = useState('');
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? '');
   const [selected, setSelected] = useState<string[]>([]);
   const [notice, setNotice] = useState('');
+  const [announcementTitle, setAnnouncementTitle] = useState('');
+  const [announcementBody, setAnnouncementBody] = useState('');
   const members = useQuery({ queryKey: ['admin-members'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('profiles').select('id,name,email,created_at').order('created_at', { ascending: false });
     if (error) throw error;
     return (data ?? []) as Member[];
+  }});
+  const activityEvents = useQuery({ queryKey: ['admin-activity-events'], enabled: admin, queryFn: async () => {
+    const since = new Date(); since.setDate(since.getDate() - 30);
+    const { data, error } = await supabase.from('member_activity_events').select('event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
+    if (error) return { events: [], available: false };
+    return { events: data ?? [], available: true };
+  }});
+  const announcements = useQuery({ queryKey: ['admin-announcements'], enabled: admin, queryFn: async () => {
+    const { data, error } = await supabase.from('announcements').select('id,title,body,published,created_at').order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data ?? [];
   }});
   const grants = useQuery({ queryKey: ['admin-grants', memberId], enabled: admin && !!memberId, queryFn: async () => {
     const { data, error } = await supabase.from('material_access').select('scope,material_id').eq('user_id', memberId);
@@ -28,47 +53,184 @@ function AdminPage() {
     return data ?? [];
   }});
   useEffect(() => {
-    if (members.data?.length && !memberId) setMemberId(members.data[0].id);
-  }, [members.data, memberId]);
-  useEffect(() => {
     if (grants.data) setSelected([...new Set(grants.data.flatMap(g => g.scope === 'all' && g.material_id === '*' ? activities.map(a => a.id) : g.scope === 'category' ? activities.filter(a => a.category === g.material_id).map(a => a.id) : g.scope === 'activity' ? [g.material_id] : []))]);
   }, [grants.data]);
   const currentCategory = useMemo(() => activities.filter(a => a.category === categoryId), [categoryId]);
+  const filteredMembers = useMemo(() => (members.data ?? []).filter(m => ((m.name ?? '') + ' ' + (m.email ?? '')).toLocaleLowerCase('pt-BR').includes(memberSearch.trim().toLocaleLowerCase('pt-BR'))), [members.data, memberSearch]);
+  useEffect(() => {
+    if (filteredMembers.length && !filteredMembers.some(m => m.id === memberId)) {
+      setMemberId(filteredMembers[0].id);
+      setSelected([]);
+      setNotice('');
+    } else if (!filteredMembers.length && memberId) {
+      setMemberId('');
+      setSelected([]);
+      setNotice('');
+    }
+  }, [filteredMembers, memberId]);
+  const memberReport = useMemo(() => {
+    const rows = members.data ?? [];
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const last30 = new Date(now);
+    last30.setDate(now.getDate() - 30);
+    const thisMonth = rows.filter(m => new Date(m.created_at) >= startOfMonth).length;
+    const recent = rows.filter(m => new Date(m.created_at) >= last30).length;
+    const months = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1);
+      const next = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+      return { label: date.toLocaleDateString('pt-BR', { month: 'short' }), count: rows.filter(m => { const created = new Date(m.created_at); return created >= date && created < next; }).length };
+    });
+    return { thisMonth, recent, months, max: Math.max(1, ...months.map(m => m.count)) };
+  }, [members.data]);
   const categorySelected = currentCategory.length > 0 && currentCategory.every(a => selected.includes(a.id));
-  function toggleCategory() {
-    const ids = currentCategory.map(a => a.id);
-    setSelected(old => categorySelected ? old.filter(id => !ids.includes(id)) : [...new Set([...old, ...ids])]);
-  }
-  function toggleActivity(id: string) { setSelected(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]); }
   const save = useMutation({ mutationFn: () => savePermissions({ data: { userId: memberId, ids: selected } }), onSuccess: async () => {
     setNotice('Permissões atualizadas com sucesso.');
     await qc.invalidateQueries({ queryKey: ['admin-grants', memberId] });
     await qc.invalidateQueries({ queryKey: ['account-access'] });
   }, onError: () => setNotice('Não foi possível salvar. Confira sua conexão e tente novamente.') });
+  const createAnnouncement = useMutation({
+    mutationFn: async () => {
+      if (!user || !announcementTitle.trim() || !announcementBody.trim()) throw new Error('Preencha o título e a mensagem.');
+      const { error } = await supabase.from('announcements').insert({
+        title: announcementTitle.trim(),
+        body: announcementBody.trim(),
+        published: true,
+        created_by: user.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setAnnouncementTitle('');
+      setAnnouncementBody('');
+      setNotice('Comunicado publicado para os membros.');
+      await qc.invalidateQueries({ queryKey: ['admin-announcements'] });
+    },
+    onError: () => setNotice('Não foi possível publicar. A base do Lovable Cloud precisa estar atualizada e sua conexão ativa.'),
+  });
+  const deleteAnnouncement = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('announcements').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setNotice('Comunicado removido.');
+      await qc.invalidateQueries({ queryKey: ['admin-announcements'] });
+    },
+    onError: () => setNotice('Não foi possível remover o comunicado.'),
+  });
+  function toggleCategory() {
+    const ids = currentCategory.map(a => a.id);
+    setSelected(old => categorySelected ? old.filter(id => !ids.includes(id)) : [...new Set([...old, ...ids])]);
+  }
+  function toggleActivity(id: string) { setSelected(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]); }
+  function exportMembers() {
+    const rows = filteredMembers.map(m => [m.name ?? '', m.email ?? '', new Date(m.created_at).toLocaleDateString('pt-BR')]);
+    const csv = [['Nome', 'E-mail', 'Cadastro'], ...rows].map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a'); link.href = url; link.download = 'membros-trilha-jovem-ativa.csv'; link.click(); URL.revokeObjectURL(url);
+  }
+
   if (!ready) return <div className="admin-state">Verificando acesso...</div>;
-  if (!user) return <div className="admin-state"><ShieldCheck size={30}/><h1>Área do ADM</h1><p>Entre na sua conta para continuar.</p><Link className="primary-button" to="/conta">Entrar</Link></div>;
+  if (!user) return <div className="admin-state"><ShieldCheck size={30}/><h1>Central ADM</h1><p>Entre na sua conta para continuar.</p><Link className="primary-button" to="/conta">Entrar</Link></div>;
   if (!admin) return <div className="admin-state"><ShieldCheck size={30}/><h1>Acesso restrito</h1><p>Esta área está disponível somente para o administrador.</p><Link className="secondary-button" to="/inicio">Voltar ao início</Link></div>;
-  return <section className="admin-page">
+
+  return <section className="admin-page admin-hub">
     <Link to="/conta" className="back-link"><ArrowLeft size={15}/> Minha conta</Link>
-    <span className="eyebrow">GESTÃO DE ACESSO</span><h1>Painel do ADM</h1>
-    <p className="account-muted">Escolha um membro e marque as dinâmicas que ele poderá abrir. As alterações substituem as liberações anteriores.</p>
-    <div className="admin-summary"><Users size={18}/><strong>{members.data?.length ?? 0}</strong><span>membros cadastrados</span></div>
-    {members.isLoading ? <p className="admin-state">Carregando membros...</p> : members.error ? <p className="account-error">Não foi possível carregar os membros.</p> : !members.data?.length ? <p className="admin-state">Ainda não há membros cadastrados.</p> : <>
-      <label className="admin-label" htmlFor="member-select">Membro</label>
-      <select id="member-select" value={memberId} onChange={e => { setMemberId(e.target.value); setNotice(''); }} className="admin-select">
-        {members.data.map(m => <option key={m.id} value={m.id}>{m.name || 'Sem nome'} — {m.email}</option>)}
-      </select>
-      <div className="admin-selection-head"><div><strong>Dinâmicas liberadas</strong><span>{selected.length} de {activities.length} selecionadas</span></div><button type="button" className="text-action" onClick={() => setSelected([])}>Limpar tudo</button></div>
-      <label className="admin-label" htmlFor="category-select">Categoria</label>
-      <select id="category-select" value={categoryId} onChange={e => setCategoryId(e.target.value)} className="admin-select">
-        {categories.map(c => <option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}
-      </select>
-      <label className="admin-category-toggle"><input type="checkbox" checked={categorySelected} onChange={toggleCategory}/> <span><strong>Selecionar toda esta categoria</strong><small>{currentCategory.length} dinâmicas</small></span></label>
-      <div className="admin-activity-list">
-        {currentCategory.map(a => <label className="admin-activity" key={a.id}><input type="checkbox" checked={selected.includes(a.id)} onChange={() => toggleActivity(a.id)}/><span>{a.title}</span></label>)}
-      </div>
-      <button className="primary-button admin-save" disabled={save.isPending || grants.isLoading} onClick={() => { setNotice(''); save.mutate(); }}><Save size={17}/>{save.isPending ? 'Salvando...' : 'Salvar liberações'}</button>
-      {notice && <p className={save.isError ? 'account-error' : 'account-success'} role="status">{notice}</p>}
-    </>}
+    <div className="admin-hub-heading"><span className="eyebrow">FJU • GESTÃO</span><span className="admin-secure"><ShieldCheck size={14}/> Área protegida</span></div>
+    <h1>Central ADM</h1>
+    <p className="account-muted">Tudo o que você precisa para acompanhar e administrar o Trilha Jovem Ativa.</p>
+
+    <div className="admin-welcome">
+      <div className="admin-welcome-icon"><LayoutDashboard size={22}/></div>
+      <div><strong>Painel de controle</strong><span>Gerencie membros e acompanhe a estrutura do aplicativo.</span></div>
+    </div>
+
+    <div className="admin-metrics">
+      <article className="admin-metric"><span><Users size={16}/></span><strong>{members.data?.length ?? '—'}</strong><small>Membros cadastrados</small></article>
+      <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activities.length}</strong><small>Dinâmicas disponíveis</small></article>
+      <article className="admin-metric"><span><LibraryBig size={16}/></span><strong>{categories.length}</strong><small>Categorias</small></article>
+    </div>
+
+    <div className="admin-section-title"><div><span className="eyebrow">ÁREAS ADMINISTRATIVAS</span><h2>O que deseja gerenciar?</h2></div></div>
+    <div className="admin-module-grid">
+      {modules.map(item => {
+        const Icon = item.icon;
+        const active = item.id === 'overview' || item.id === 'members' || item.id === 'reports' || item.id === 'notices';
+        return <button type="button" key={item.id} className={`admin-module-card ${active ? 'is-ready' : 'is-planned'} `} onClick={() => active && setSection(item.id as Section)} disabled={!active}>
+          <span className="admin-module-icon"><Icon size={19}/></span>
+          <span className="admin-module-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
+          {active ? <ChevronRight size={17}/> : <span className="admin-coming"><LockKeyhole size={11}/> Em breve</span>}
+        </button>;
+      })}
+    </div>
+
+    {section === 'notices' ? <div className="admin-overview-panel">
+      <div className="admin-section-title"><div><span className="eyebrow">COMUNICAÇÃO COM A EQUIPE</span><h2>Publicar comunicado</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
+      <p className="account-muted">Os comunicados publicados aparecem na página inicial dos membros conectados.</p>
+      <label className="admin-label" htmlFor="announcement-title">Título</label>
+      <input id="announcement-title" className="admin-select" maxLength={100} value={announcementTitle} onChange={e => setAnnouncementTitle(e.target.value)} placeholder="Ex.: Aviso sobre o próximo encontro"/>
+      <label className="admin-label" htmlFor="announcement-body">Mensagem</label>
+      <textarea id="announcement-body" className="admin-select admin-announcement-textarea" maxLength={1200} rows={5} value={announcementBody} onChange={e => setAnnouncementBody(e.target.value)} placeholder="Escreva aqui o comunicado para os membros..."/>
+      <div className="admin-announcement-footer"><small>{announcementBody.length}/1200 caracteres</small><button type="button" className="primary-button" disabled={!announcementTitle.trim() || !announcementBody.trim() || createAnnouncement.isPending} onClick={() => { setNotice(''); createAnnouncement.mutate(); }}><Send size={15}/>{createAnnouncement.isPending ? 'Publicando...' : 'Publicar comunicado'}</button></div>
+      {notice && <p className={createAnnouncement.isError || deleteAnnouncement.isError ? 'account-error' : 'account-success'} role="status">{notice}</p>}
+      <h3 className="admin-report-title">Comunicados cadastrados</h3>
+      {announcements.isLoading ? <p className="admin-state">Carregando comunicados...</p> : announcements.error ? <p className="admin-honesty-note">A tabela de comunicados ainda aguarda a atualização do esquema na base do Lovable Cloud. Nenhum aviso será simulado.</p> : !announcements.data?.length ? <p className="admin-state">Nenhum comunicado publicado ainda.</p> : <div className="admin-announcement-list">
+        {announcements.data.map(item => <article className="admin-announcement-item" key={item.id}><div><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString('pt-BR')}</small></div><button type="button" aria-label={'Remover comunicado: ' + item.title} title="Remover comunicado" disabled={deleteAnnouncement.isPending} onClick={() => { if (window.confirm('Deseja remover este comunicado?')) deleteAnnouncement.mutate(item.id); }}><Trash2 size={16}/></button></article>)}
+      </div>}
+    </div> : section === 'reports' ? <div className="admin-overview-panel">
+      <div className="admin-section-title"><div><span className="eyebrow">DADOS REAIS</span><h2>Relatórios de membros</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
+      {members.isLoading || activityEvents.isLoading ? <p className="admin-state">Carregando dados...</p> : members.error || activityEvents.error ? <p className="account-error">Não foi possível carregar os relatórios.</p> : <>
+        <div className="admin-metrics admin-report-metrics">
+          <article className="admin-metric"><span><Users size={16}/></span><strong>{members.data?.length ?? 0}</strong><small>Total de membros</small></article>
+          <article className="admin-metric"><span><ChartNoAxesCombined size={16}/></span><strong>{memberReport.thisMonth}</strong><small>Cadastros neste mês</small></article>
+          <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{memberReport.recent}</strong><small>Últimos 30 dias</small></article>
+        </div>
+                <h3 className="admin-report-title">Participação nos últimos 30 dias</h3>
+        {!activityEvents.data?.available && <p className="admin-honesty-note">O acompanhamento central de participação está preparado no código, mas ainda aguarda a atualização do esquema na base do Lovable Cloud. Até lá, estes indicadores aparecem zerados; os dados de cadastro acima continuam sendo consultados normalmente.</p>}
+        <div className="admin-metrics admin-report-metrics">
+          <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'dynamic_completed').length ?? 0}</strong><small>Dinâmicas concluídas</small></article>
+          <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'quiz_completed').length ?? 0}</strong><small>Rodadas de quiz</small></article>
+          <article className="admin-metric"><span><LibraryBig size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'tip_read').length ?? 0}</strong><small>Dicas lidas</small></article>
+          <article className="admin-metric"><span><LayoutDashboard size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'daily_challenge_completed').length ?? 0}</strong><small>Desafios concluídos</small></article>
+          <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'pao_nosso_read').length ?? 0}</strong><small>Meditações lidas</small></article>
+        </div>
+        <h3 className="admin-report-title">Novos cadastros — últimos 6 meses</h3>
+        <div className="admin-report-bars" role="img" aria-label="Quantidade de novos cadastros por mês">
+          {memberReport.months.map(month => <div className="admin-report-bar-item" key={month.label}><strong>{month.count}</strong><span className="admin-report-bar-track"><i style={{ height: String(Math.max(5, month.count / memberReport.max * 100)) + '%' }} /></span><small>{month.label}</small></div>)}
+        </div>
+        <p className="admin-honesty-note">Os dados de participação contam registros enviados ao banco pelos membros autenticados nos últimos 30 dias. Registros antigos salvos apenas no aparelho não são recuperados retroativamente.</p>
+      </>}
+    </div> : section === 'overview' ? <div className="admin-overview-panel">
+      <div className="admin-section-title"><div><span className="eyebrow">RESUMO</span><h2>Visão geral</h2></div></div>
+      <div className="admin-overview-row"><span><Users size={17}/></span><div><strong>Gerenciamento de membros</strong><small>Consulte contas e configure quais dinâmicas cada pessoa pode acessar.</small></div><button type="button" onClick={() => setSection('members')}>Abrir</button></div>
+      <div className="admin-overview-row"><span><ClipboardList size={17}/></span><div><strong>Catálogo de atividades</strong><small>{activities.length} dinâmicas organizadas em {categories.length} categorias.</small></div></div>
+      <p className="admin-honesty-note">Os indicadores acima vêm dos dados atuais do aplicativo. Relatórios de participação, comunicados, edição de conteúdos e auditoria serão ativados nas próximas etapas, após integrar os respectivos registros com segurança.</p>
+    </div> : <div className="admin-members-panel">
+      <div className="admin-section-title"><div><span className="eyebrow">CONTAS E PERMISSÕES</span><h2>Gerenciar membros</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
+      <p className="account-muted">Escolha um membro e marque as dinâmicas que ele poderá abrir. As alterações substituem as liberações anteriores.</p>
+      {members.isLoading ? <p className="admin-state">Carregando membros...</p> : members.error ? <p className="account-error">Não foi possível carregar os membros.</p> : !members.data?.length ? <p className="admin-state">Ainda não há membros cadastrados.</p> : <>
+        <div className="admin-member-tools"><label className="admin-label" htmlFor="member-search">Buscar membro</label><input id="member-search" className="admin-select" type="search" placeholder="Nome ou e-mail" value={memberSearch} onChange={e => setMemberSearch(e.target.value)}/><button type="button" className="admin-back-overview" onClick={exportMembers}>Exportar lista CSV</button></div>
+        <label className="admin-label" htmlFor="member-select">Membro ({filteredMembers.length} de {members.data.length})</label>
+        {filteredMembers.length ? <select id="member-select" value={filteredMembers.some(m => m.id === memberId) ? memberId : ''} onChange={e => { setMemberId(e.target.value); setNotice(''); }} className="admin-select">
+          {!filteredMembers.some(m => m.id === memberId) && <option value="">Selecione um membro</option>}
+          {filteredMembers.map(m => <option key={m.id} value={m.id}>{m.name || 'Sem nome'} — {m.email}</option>)}
+        </select> : <p className="admin-state">Nenhum membro encontrado para essa busca.</p>}
+        {memberId && filteredMembers.some(m => m.id === memberId) ? <>
+        <div className="admin-selection-head"><div><strong>Dinâmicas liberadas</strong><span>{selected.length} de {activities.length} selecionadas</span></div><button type="button" className="text-action" onClick={() => setSelected([])}>Limpar tudo</button></div>
+        <label className="admin-label" htmlFor="category-select">Categoria</label>
+        <select id="category-select" value={categoryId} onChange={e => setCategoryId(e.target.value)} className="admin-select">
+          {categories.map(c => <option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}
+        </select>
+        <label className="admin-category-toggle"><input type="checkbox" checked={categorySelected} onChange={toggleCategory}/> <span><strong>Selecionar toda esta categoria</strong><small>{currentCategory.length} dinâmicas</small></span></label>
+        <div className="admin-activity-list">
+          {currentCategory.map(a => <label className="admin-activity" key={a.id}><input type="checkbox" checked={selected.includes(a.id)} onChange={() => toggleActivity(a.id)}/><span>{a.title}</span></label>)}
+        </div>
+        <button className="primary-button admin-save" disabled={save.isPending || grants.isLoading || !memberId} onClick={() => { setNotice(''); save.mutate(); }}><Save size={17}/>{save.isPending ? 'Salvando...' : 'Salvar liberações'}</button>
+        {notice && <p className={save.isError ? 'account-error' : 'account-success'} role="status">{notice}</p>}
+
+        </> : <p className="admin-state">Selecione um membro para visualizar e alterar as permissões.</p>}
+      </>}
+    </div>}
   </section>;
 }

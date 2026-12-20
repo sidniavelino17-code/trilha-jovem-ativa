@@ -16,6 +16,7 @@ const people = [
   { x: 76, y: 43, name: 'Observadora das Borboletas', color: '#c58bb8', words: 'Esta clareira é um refúgio para as borboletas. Caminhe devagar e aproveite a tranquilidade deste lugar.' },
   { x: 57, y: 25, name: 'Guardião do Lago', color: '#719bb5', words: 'Este é o Mirante do Lago. Faça uma pausa, observe a água e aproveite a calma da Vila Serena.' },
   { x: 65, y: 34, name: 'Guardiã da Cachoeira', color: '#78aeb0', words: 'A água segue seu caminho com tranquilidade. Atravesse a ponte de madeira, escute o som da cachoeira e aproveite este cantinho especial.' },
+  { x: 31, y: 43, name: 'Cuidador da Praça', color: '#8b9d6b', words: 'Esta praça foi feita para descansar. Sente um pouquinho, observe as árvores e aproveite a tranquilidade.' },
   { x: 37, y: 28, name: 'Contadora de Histórias', color: '#b98a69', words: 'Gosto de contar histórias neste cantinho. Cada pessoa que passa por aqui leva uma lembrança boa para casa.' },
   { x: 16, y: 29, name: 'Morador', color: '#d58a65', words: 'Que bom encontrar você! Explore cada cantinho deste mundo.' },
   { x: 25, y: 34, name: 'Exploradora', color: '#8b79b8', words: 'Dizem que existe um lago tranquilo depois da floresta.' },
@@ -25,7 +26,7 @@ const people = [
 function hash(x: number, y: number) { const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453; return n - Math.floor(n); }
 function pathRow(x: number) { return 34 + Math.round(Math.sin(x / 7) * 2); }
 function isHouseTile(x: number, y: number) { return houses.some(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h + 1); }
-type TileType = 'grass' | 'path' | 'water' | 'waterfall' | 'bridge' | 'tree' | 'flower' | 'fruit' | 'rock' | 'cavefloor' | 'wall' | 'crystal';
+type TileType = 'grass' | 'path' | 'plaza' | 'water' | 'waterfall' | 'bridge' | 'tree' | 'flower' | 'fruit' | 'rock' | 'cavefloor' | 'wall' | 'crystal';
 function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   if (region === 'caverna') {
     if (x < 0 || y < 0 || x >= 34 || y >= 24) return 'wall';
@@ -37,6 +38,10 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
     return 'cavefloor';
   }
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
+  // Caminho da Praça do Descanso: ligação suave com a trilha central.
+  if (x >= 29 && x <= 31 && y >= 35 && y <= 39) return 'path';
+  if (x >= 26 && x <= 34 && y >= 40 && y <= 45) return 'plaza';
+  if ((x === 27 && y === 41) || (x === 33 && y === 41) || (x === 27 && y === 44) || (x === 33 && y === 44)) return 'tree';
   // Caminho da Cachoeira Serena: conecta a trilha do lago à ponte de madeira.
   if (x >= 58 && x <= 59 && y >= 27 && y <= 30) return 'path';
   if (x >= 59 && x <= 63 && y === 31) return 'bridge';
@@ -134,7 +139,13 @@ export function PeacefulWorldGame() {
 
     const drawTile = (x: number, y: number, sx: number, sy: number, type: TileType) => {
       const variation = hash(x, y);
-      if (type === 'waterfall') {
+      if (type === 'plaza') {
+        ctx.fillStyle = variation > 0.5 ? '#c9c5a8' : '#c2bea1'; ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = '#b1ae94';
+        if (variation > 0.35) ctx.fillRect(sx + 5, sy + 7, 5, 2);
+        if (variation > 0.65) ctx.fillRect(sx + 20, sy + 22, 4, 3);
+        ctx.fillStyle = '#d9d4b8'; ctx.fillRect(sx + 14, sy + 13, 3, 3);
+      } else if (type === 'waterfall') {
         ctx.fillStyle = '#4c9fc5'; ctx.fillRect(sx, sy, TILE, TILE);
         const flow = Math.floor(walkTick / 3 + x * 2 + y) % 8;
         ctx.fillStyle = '#83d3e5';
@@ -224,7 +235,7 @@ export function PeacefulWorldGame() {
       const samples = [[px - 8, py + 5], [px + 8, py + 5], [px - 8, py + 25], [px + 8, py + 25]];
       return samples.some(([x, y]) => {
         const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), type = tileAt(tx, ty, region.current), k = keyOf(tx, ty);
-        return type === 'water' || type === 'waterfall' || type === 'wall' || (type === 'tree' && !choppedTrees.current.has(k)) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
+        return type === 'water' || type === 'waterfall' || type === 'wall' || (type === 'tree' && !choppedTrees.current.has(k)) || (tx >= 29 && tx <= 30 && ty >= 42 && ty <= 42) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
       });
     };
 
@@ -294,6 +305,23 @@ export function PeacefulWorldGame() {
       }
 
       if (region.current === 'vila') {
+        const squareX = 26 * TILE - camera.current.x, squareY = 40 * TILE - camera.current.y;
+        ctx.fillStyle = '#f0e5c4'; ctx.fillRect(squareX + 10, squareY - 18, 142, 13);
+        ctx.fillStyle = '#687b56'; ctx.font = '8px sans-serif'; ctx.fillText('PRACA DO DESCANSO', squareX + 16, squareY - 8);
+        // Dois bancos de madeira com encosto, voltados para o centro da praça.
+        for (const [bx, by] of [[29, 41], [31, 44]] as [number, number][]) {
+          const px = bx * TILE - camera.current.x, py = by * TILE - camera.current.y;
+          ctx.fillStyle = '#765039'; ctx.fillRect(px + 4, py + 8, 24, 5);
+          ctx.fillStyle = '#bd8a58'; ctx.fillRect(px + 4, py + 3, 24, 5);
+          ctx.fillStyle = '#65452f'; ctx.fillRect(px + 7, py + 13, 3, 8); ctx.fillRect(px + 22, py + 13, 3, 8);
+        }
+        // Canteiro central com pequenas flores decorativas.
+        const gardenPulse = Math.sin(walkTick / 12) * 1.5;
+        ctx.fillStyle = '#8aaf70'; ctx.fillRect(squareX + 76, squareY + 48, 34, 22);
+        for (const [fx, fy, color] of [[82, 53, '#f3a5a7'], [94, 59, '#f7d56c'], [104, 52, '#d4b4e9']] as [number, number, string][]) {
+          ctx.fillStyle = '#43864e'; ctx.fillRect(squareX + fx - 76, squareY + fy - 48, 2, 10);
+          ctx.fillStyle = color; ctx.fillRect(squareX + fx - 76 + gardenPulse, squareY + fy - 48, 5, 5);
+        }
         const dockX = 54 * TILE - camera.current.x, dockY = 25 * TILE - camera.current.y;
         ctx.fillStyle = '#9a704b';
         ctx.fillRect(dockX, dockY, 5 * TILE, 3 * TILE);

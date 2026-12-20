@@ -1,16 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { BookOpen, CheckCircle2, CircleHelp, RotateCcw, Trophy, XCircle, Sparkles } from "lucide-react";
 import { metadata } from "@/lib/catalog";
 import { BackLink } from "@/components/app/shell";
 import { questionBank, TOTAL_QUESTIONS, type QuizQuestion } from "@/lib/quiz-questions";
 import { recordMemberActivity } from "@/lib/member-activity";
+import { supabase } from "@/integrations/supabase/client";
 
 const QUESTIONS_PER_ROUND = 10;
 
-function drawRound(): QuizQuestion[] {
+function drawRound(bank: QuizQuestion[] = questionBank): QuizQuestion[] {
   const pick = (category: QuizQuestion["category"], amount: number) => {
-    const pool = questionBank.filter((item) => item.category === category);
+    const pool = bank.filter((item) => item.category === category);
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -26,7 +28,7 @@ function drawRound(): QuizQuestion[] {
     const j = Math.floor(Math.random() * (i + 1));
     [selected[i], selected[j]] = [selected[j], selected[i]];
   }
-  return selected.slice(0, Math.min(QUESTIONS_PER_ROUND, questionBank.length));
+  return selected.slice(0, Math.min(QUESTIONS_PER_ROUND, bank.length));
 }
 
 export const Route = createFileRoute("/quiz")({
@@ -35,7 +37,28 @@ export const Route = createFileRoute("/quiz")({
 });
 
 function BibleQuiz() {
-  const [round, setRound] = useState<QuizQuestion[]>(drawRound);
+  const customQuestions = useQuery({
+    queryKey: ["quiz-custom-questions"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("admin_quiz_questions").select("id,question,options,answer,category,difficulty,reference,explanation,reflection").eq("active", true);
+      if (error) return [] as QuizQuestion[];
+      return (data ?? []).map((item) => ({
+        question: item.question,
+        options: item.options as [string, string, string, string],
+        answer: item.answer,
+        category: item.category,
+        difficulty: item.difficulty,
+        reference: item.reference ?? undefined,
+        explanation: item.explanation,
+        reflection: item.reflection ?? undefined,
+      } satisfies QuizQuestion));
+    },
+  });
+  const allQuestions = useMemo(() => [...questionBank, ...(customQuestions.data ?? [])], [customQuestions.data]);
+  const [round, setRound] = useState<QuizQuestion[]>(() => drawRound(questionBank));
+  useEffect(() => {
+    if (customQuestions.data?.length) setRound(drawRound(allQuestions));
+  }, [customQuestions.data, allQuestions]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -55,15 +78,15 @@ function BibleQuiz() {
   }
 
   function restart() {
-    setRound(drawRound());
+    setRound(drawRound(allQuestions));
     setIndex(0);
     setSelected(null);
     setScore(0);
   }
 
-  const generalCount = questionBank.filter((item) => item.category === "Conhecimentos gerais").length;
-  const bibleCount = questionBank.filter((item) => item.category === "Bíblia").length;
-  const trickCount = questionBank.filter((item) => item.category === "Pegadinhas").length;
+  const generalCount = allQuestions.filter((item) => item.category === "Conhecimentos gerais").length;
+  const bibleCount = allQuestions.filter((item) => item.category === "Bíblia").length;
+  const trickCount = allQuestions.filter((item) => item.category === "Pegadinhas").length;
 
   return (
     <>
@@ -125,7 +148,7 @@ function BibleQuiz() {
         )}
       </section>
       <div className="page-footnote">
-        <p><strong>Banco atual: {TOTAL_QUESTIONS} perguntas</strong></p>
+        <p><strong>Banco atual: {TOTAL_QUESTIONS + (customQuestions.data?.length ?? 0)} perguntas</strong></p>
         <p>{generalCount} de conhecimentos gerais · {bibleCount} bíblicas · {trickCount} pegadinhas</p>
         <p>Cada rodada mistura 4 perguntas gerais, 3 bíblicas e 3 pegadinhas, em ordem aleatória. O banco será ampliado em novos lotes.</p>
       </div>

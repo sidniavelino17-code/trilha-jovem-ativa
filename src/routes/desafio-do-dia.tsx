@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookOpen, CheckCircle2, Heart, Sparkles, Target } from "lucide-react";
 import { metadata } from "@/lib/catalog";
-import { getDailyChallenge, getLocalDayKey } from "@/lib/daily-challenge";
+import { dailyChallenges, getDailyChallenge, getLocalDayKey } from "@/lib/daily-challenge";
+import { supabase } from "@/integrations/supabase/client";
 import { recordMemberActivity } from "@/lib/member-activity";
 
 const STORAGE_KEY = "trilha-jovem:desafio-do-dia:v1";
@@ -16,7 +18,19 @@ function DailyChallengePage() {
   const [dayKey, setDayKey] = useState("");
   const [completed, setCompleted] = useState(false);
   const today = dayKey ? new Date(`${dayKey}T12:00:00`) : new Date();
-  const challenge = getDailyChallenge(today);
+  const challengeOverrides = useQuery({ queryKey: ["daily-challenge-overrides"], queryFn: async () => {
+    const { data, error } = await supabase.from("daily_challenge_overrides").select("challenge_id,title,theme,verse,reflection,action,prayer");
+    if (error) return [];
+    return data ?? [];
+  }});
+  const challenge = useMemo(() => {
+    const base = getDailyChallenge(today);
+    const start = new Date(today.getFullYear(), 0, 0);
+    const day = Math.floor((today.getTime() - start.getTime()) / 86400000);
+    const challengeId = ((day - 1) % dailyChallenges.length) + 1;
+    const override = challengeOverrides.data?.find(item => item.challenge_id === challengeId);
+    return override ? { ...base, ...override } : base;
+  }, [today, challengeOverrides.data]);
 
   useEffect(() => {
     const key = getLocalDayKey(new Date());

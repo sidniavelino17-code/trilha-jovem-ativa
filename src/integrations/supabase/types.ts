@@ -14,10 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_overrides: {
+        Row: { activity_id: string; title: string; summary: string; people: string; duration: string; objective: string; materials: string; free: string; steps: string[]; tip: string; updated_by: string; updated_at: string }
+        Insert: { activity_id: string; title: string; summary: string; people: string; duration: string; objective: string; materials: string; free: string; steps: string[]; tip: string; updated_by: string; updated_at?: string }
+        Update: { activity_id?: string; title?: string; summary?: string; people?: string; duration?: string; objective?: string; materials?: string; free?: string; steps?: string[]; tip?: string; updated_by?: string; updated_at?: string }
+        Relationships: []
+      }
+      daily_challenge_overrides: {
+        Row: { challenge_id: number; title: string; theme: string; verse: string; reflection: string; action: string; prayer: string; updated_by: string; updated_at: string }
+        Insert: { challenge_id: number; title: string; theme: string; verse: string; reflection: string; action: string; prayer: string; updated_by: string; updated_at?: string }
+        Update: { challenge_id?: number; title?: string; theme?: string; verse?: string; reflection?: string; action?: string; prayer?: string; updated_by?: string; updated_at?: string }
+        Relationships: []
+      }
+      faith_tip_overrides: {
+        Row: { tip_id: number; title: string; summary: string; reflection: string; action: string; reference: string | null; updated_by: string; updated_at: string }
+        Insert: { tip_id: number; title: string; summary: string; reflection: string; action: string; reference?: string | null; updated_by: string; updated_at?: string }
+        Update: { tip_id?: number; title?: string; summary?: string; reflection?: string; action?: string; reference?: string | null; updated_by?: string; updated_at?: string }
+        Relationships: []
+      }
+      admin_quiz_questions: {
+        Row: { id: string; question: string; options: string[]; answer: number; category: "Conhecimentos gerais" | "Bíblia" | "Pegadinhas"; difficulty: "Fácil" | "Médio" | "Difícil"; reference: string | null; explanation: string; reflection: string | null; active: boolean; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; question: string; options: string[]; answer: number; category: "Conhecimentos gerais" | "Bíblia" | "Pegadinhas"; difficulty: "Fácil" | "Médio" | "Difícil"; reference?: string | null; explanation: string; reflection?: string | null; active?: boolean; created_by: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; question?: string; options?: string[]; answer?: number; category?: "Conhecimentos gerais" | "Bíblia" | "Pegadinhas"; difficulty?: "Fácil" | "Médio" | "Difícil"; reference?: string | null; explanation?: string; reflection?: string | null; active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
       announcements: {
         Row: { id: string; title: string; body: string; published: boolean; created_by: string; created_at: string }
         Insert: { id?: string; title: string; body: string; published?: boolean; created_by: string; created_at?: string }
         Update: { id?: string; title?: string; body?: string; published?: boolean; created_by?: string; created_at?: string }
+        Relationships: []
+      }
+      admin_change_logs: {
+        Row: { id: number; actor_id: string; action: "insert" | "update" | "delete"; entity_type: string; entity_id: string; label: string; created_at: string }
+        Insert: { id?: number; actor_id: string; action: "insert" | "update" | "delete"; entity_type: string; entity_id: string; label: string; created_at?: string }
+        Update: { id?: number; actor_id?: string; action?: "insert" | "update" | "delete"; entity_type?: string; entity_id?: string; label?: string; created_at?: string }
         Relationships: []
       }
       member_activity_events: {

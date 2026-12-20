@@ -1,9 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Bookmark, Check, Search, Sparkles } from 'lucide-react';
 import { metadata } from '@/lib/catalog';
 import { faithTips } from '@/lib/faith-tips';
 import { recordMemberActivity } from '@/lib/member-activity';
+import { supabase } from '@/integrations/supabase/client';
 
 const READ_KEY = 'trilha-jovem:faith-tips:read:v1';
 const SAVED_KEY = 'trilha-jovem:faith-tips:saved:v1';
@@ -28,6 +30,15 @@ function FaithTipsPage() {
   const [filter, setFilter] = useState<'all' | 'saved' | 'unread'>('all');
   const [expanded, setExpanded] = useState<number | null>(null);
   const [todayId, setTodayId] = useState(1);
+  const tipOverrides = useQuery({ queryKey: ['faith-tip-overrides'], queryFn: async () => {
+    const { data, error } = await supabase.from('faith_tip_overrides').select('tip_id,title,summary,reflection,action,reference');
+    if (error) return [];
+    return data ?? [];
+  }});
+  const tips = useMemo(() => faithTips.map(tip => {
+    const override = tipOverrides.data?.find(item => item.tip_id === tip.id);
+    return override ? { ...tip, ...override, id: tip.id } : tip;
+  }), [tipOverrides.data]);
 
   useEffect(() => {
     setRead(readIds(READ_KEY));
@@ -45,11 +56,11 @@ function FaithTipsPage() {
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Mantém o estado durante esta sessão. */ }
   }
 
-  const todayTip = faithTips[todayId - 1];
-  const visibleTips = useMemo(() => faithTips.filter(tip => {
+  const todayTip = tips[todayId - 1] ?? faithTips[todayId - 1];
+  const visibleTips = useMemo(() => tips.filter(tip => {
     const matches = !query.trim() || `${tip.title} ${tip.summary} ${tip.reference ?? ''}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR'));
     return matches && (filter === 'all' || (filter === 'saved' ? saved.includes(tip.id) : !read.includes(tip.id)));
-  }), [query, filter, saved, read]);
+  }), [tips, query, filter, saved, read]);
 
   return <div className="faith-tips-page">
     <div className="page-heading home-heading">

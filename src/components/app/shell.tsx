@@ -1,22 +1,25 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search } from 'lucide-react';
+import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, UserRound } from 'lucide-react';
 import { type ReactNode } from 'react';
-import { categories, completionLabel, type Activity } from '@/lib/catalog';
+import type { ActivitySummary } from '@/lib/catalog';
+import { categories, completionLabel } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
+import { useAccount } from '@/lib/account';
 export function AppShell({ children }: { children: ReactNode }) {
  const path = useRouterState({ select: s => s.location.pathname });
  const welcome = path === '/';
  const { warning, ready } = useProgress();
+ const { user, admin } = useAccount();
  return <div className="app-frame" data-testid="app-frame" data-ready={ready}>
   {!welcome && <header className="brand-header"><Link to="/" className="brand-link" aria-label="Dinâmicas para Cultos de Jovens — boas-vindas"><span className="brand-mark" aria-hidden="true"><BookOpen size={29} strokeWidth={2.1} /></span><span><strong>Dinâmicas para<br />Cultos de Jovens</strong><span className="brand-subtitle">Atividades para encontros, cultos<br className="mobile-break" /> e grupos de jovens</span></span></Link><span className="header-spark" aria-hidden="true">✧</span></header>}
   <main id="conteudo" className={welcome ? 'welcome-main' : 'page-main'}>{children}{warning && <p className="storage-warning" role="status">{warning}</p>}</main>
-  {!welcome && <nav className="bottom-nav" aria-label="Navegação principal"><Link to="/inicio" className={path !== '/progresso' ? 'nav-item active' : 'nav-item'}><House size={21} aria-hidden="true" />Início</Link><Link to="/progresso" className={path === '/progresso' ? 'nav-item active' : 'nav-item'}><ChartNoAxesCombined size={21} aria-hidden="true" />Meu progresso</Link></nav>}
+  {!welcome && <nav className="bottom-nav" aria-label="Navegação principal"><Link to="/inicio" className={path === '/inicio' || path.startsWith('/categoria') || path.startsWith('/dinamica') ? 'nav-item active' : 'nav-item'}><House size={21} aria-hidden="true" />Início</Link><Link to="/progresso" className={path === '/progresso' ? 'nav-item active' : 'nav-item'}><ChartNoAxesCombined size={21} aria-hidden="true" />Meu progresso</Link><Link to="/conta" className={path === '/conta' || path === '/admin' ? 'nav-item active' : 'nav-item'}><UserRound size={21} aria-hidden="true" />{admin ? 'ADM' : user ? 'Conta' : 'Entrar'}</Link></nav>}
  </div>;
 }
 export function BackLink({ category }: { category?: string }) {
  return category ? <Link className="back-link" to="/categoria/$slug" params={{ slug: category }}>← Voltar à categoria</Link> : <Link className="back-link" to="/inicio">← Voltar ao início</Link>;
 }
-export function ActivityCard({ item }: { item: Activity }) {
+export function ActivityCard({ item }: { item: ActivitySummary }) {
  const { completed } = useProgress(); const done = completed.includes(item.id);
  return <Link to="/dinamica/$slug" params={{ slug: item.id }} className={`activity-card ${done ? 'done' : ''}`}><div className="activity-card-top"><span className="small-label">{categories.find(c => c.id === item.category)?.name}</span>{done && <span className="done-label"><Check size={12} aria-hidden="true" />Concluída</span>}</div><div className="activity-card-title"><h3>{item.title}</h3><ChevronRight size={18} aria-hidden="true" /></div><p>{item.summary}</p><span className="activity-meta">{item.people} <span>·</span> {item.duration}</span></Link>;
 }

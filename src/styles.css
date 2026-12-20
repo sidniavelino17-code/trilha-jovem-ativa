@@ -444,3 +444,43 @@ body {
 .fju-launch-splash img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
 @keyframes fju-splash-in { from { opacity:0; } to { opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .fju-launch-splash { animation:none; } }
+
+
+/* Lovable Cloud member access */
+.bottom-nav { gap: 0; justify-content: space-around; }
+.nav-item { min-width: 76px; }
+.account-page,.admin-page { max-width: 440px; margin: 0 auto; }
+.account-page h1,.admin-page h1 { font-size: 28px; margin: 8px 0 10px; }
+.account-icon { width: 62px; height: 62px; display: grid; place-items: center; margin: 18px auto 18px; border-radius: 18px; background: var(--accent-soft); color: var(--accent-ink); }
+.account-page { text-align: center; }
+.account-page .back-link,.admin-page .back-link { display: flex; align-items: center; gap: 6px; width: fit-content; }
+.account-muted { color: var(--muted-foreground); font-size: 12px; margin: 10px 0 22px; }
+.account-form { display: grid; gap: 9px; text-align: left; margin-top: 22px; }
+.account-form label,.admin-label { font-size: 11px; font-weight: 800; color: var(--foreground); margin-top: 9px; }
+.account-form input,.admin-select { width: 100%; min-height: 48px; border: 1px solid var(--border); border-radius: 11px; background: var(--card); color: var(--foreground); padding: 0 13px; font: inherit; margin-bottom: 8px; }
+.account-form .primary-button { margin-top: 10px; }
+.account-success,.account-error { font-size: 11px; padding: 12px; border-radius: 10px; margin-top: 14px; }
+.account-success { color: var(--success); background: var(--success-soft); }
+.account-error { color: var(--destructive); background: var(--warm); }
+.account-footnote { color: var(--muted-foreground); font-size: 10px; margin-top: 24px; }
+.account-card { display: grid; gap: 7px; border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin: 22px 0; text-align: left; }
+.account-card strong { font-size: 14px; }.account-card span { color: var(--muted-foreground); font-size: 11px; overflow-wrap: anywhere; }
+.account-role { display: flex; align-items: center; gap: 6px; color: var(--accent-ink) !important; font-weight: 700; }
+.account-logout { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 12px auto 0; }
+.admin-page { text-align: left; }.admin-page > .eyebrow { margin-top: 14px; }
+.admin-summary { display: flex; align-items: center; gap: 9px; border: 1px solid var(--border); background: var(--secondary); border-radius: 12px; padding: 14px; margin: 18px 0 22px; color: var(--accent-ink); }
+.admin-summary strong { font: 800 21px 'Manrope',sans-serif; }.admin-summary span { color: var(--muted-foreground); font-size: 11px; }
+.admin-select { margin: 8px 0 18px; }
+.admin-selection-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 10px; }
+.admin-selection-head > div { display: grid; gap: 3px; }.admin-selection-head strong { font-size: 13px; }.admin-selection-head span { color: var(--muted-foreground); font-size: 10px; }
+.text-action { border: 0; background: transparent; color: var(--accent-ink); font-size: 10px; font-weight: 700; padding: 8px 0; }
+.admin-category-toggle,.admin-activity { display: flex; align-items: center; gap: 11px; border: 1px solid var(--border); border-radius: 11px; padding: 13px; margin: 8px 0; cursor: pointer; }
+.admin-category-toggle { background: var(--accent-soft); border-color: oklch(from var(--accent) l c h / .3); }
+.admin-category-toggle input,.admin-activity input { width: 18px; height: 18px; accent-color: var(--accent-ink); flex-shrink: 0; }
+.admin-category-toggle span { display: grid; gap: 3px; }.admin-category-toggle strong { font-size: 11px; }.admin-category-toggle small { color: var(--muted-foreground); font-size: 10px; }
+.admin-activity-list { display: grid; gap: 0; max-height: 48vh; overflow-y: auto; padding: 3px 1px; }
+.admin-activity { margin: 4px 0; font-size: 11px; background: var(--card); }
+.admin-save { margin-top: 18px; }
+.admin-state,.locked-material { display: flex; flex-direction: column; align-items: center; gap: 13px; text-align: center; padding: 38px 8px; color: var(--muted-foreground); font-size: 12px; }
+.locked-material h1 { color: var(--foreground); font-size: 22px; }.locked-material p { max-width: 320px; }.locked-material svg { color: var(--accent-ink); }
+.locked-material .primary-button,.locked-material .secondary-button { width: 100%; max-width: 300px; }

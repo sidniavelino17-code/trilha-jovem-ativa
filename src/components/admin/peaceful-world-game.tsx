@@ -14,6 +14,7 @@ const houses = [
 const people = [
   { x: 77, y: 12, name: 'Cuidadora do Jardim', color: '#7cae78', words: 'Você encontrou o Jardim Escondido! As flores daqui são especiais. Leve algumas para sua coleção.' },
   { x: 76, y: 43, name: 'Observadora das Borboletas', color: '#c58bb8', words: 'Esta clareira é um refúgio para as borboletas. Caminhe devagar e aproveite a tranquilidade deste lugar.' },
+  { x: 57, y: 25, name: 'Guardião do Lago', color: '#719bb5', words: 'Este é o Mirante do Lago. Faça uma pausa, observe a água e aproveite a calma da Vila Serena.' },
   { x: 16, y: 29, name: 'Morador', color: '#d58a65', words: 'Que bom encontrar você! Explore cada cantinho deste mundo.' },
   { x: 25, y: 34, name: 'Exploradora', color: '#8b79b8', words: 'Dizem que existe um lago tranquilo depois da floresta.' },
   { x: 55, y: 20, name: 'Viajante', color: '#d2a64e', words: 'A natureza guarda pequenas surpresas para quem observa.' },
@@ -36,6 +37,7 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
   if (x >= 43 && x <= 45 && y >= 10 && y <= 12) return 'path';
   if (x >= 51 && x <= 54 && y === 29) return 'path';
+  if (x >= 54 && x <= 58 && y >= 25 && y <= 27) return 'path';
   if ((x >= 66 && x <= 76 && y >= 10 && y <= 12) || (x === 70 && y >= 13 && y <= 42) || (x >= 70 && x <= 79 && y === 42)) return 'path';
   if (x >= 77 && x <= 80 && y >= 9 && y <= 15) {
     if ((x === 78 && y === 11) || (x === 79 && y === 13) || (x === 77 && y === 14) || (x === 80 && y === 10)) return 'flower';
@@ -249,6 +251,23 @@ export function PeacefulWorldGame() {
         drawTile(tx, ty, sx, sy, removed ? 'grass' : type);
       }
 
+      if (region.current === 'vila') {
+        const dockX = 54 * TILE - camera.current.x, dockY = 25 * TILE - camera.current.y;
+        ctx.fillStyle = '#9a704b';
+        ctx.fillRect(dockX, dockY, 5 * TILE, 3 * TILE);
+        ctx.fillStyle = '#c39462';
+        for (let row = 0; row < 3; row++) {
+          ctx.fillRect(dockX + 2, dockY + row * TILE + 4, 5 * TILE - 4, 3);
+          ctx.fillStyle = '#80583d';
+          ctx.fillRect(dockX + 5, dockY + row * TILE + 10, 2, 16);
+          ctx.fillStyle = '#c39462';
+        }
+        ctx.fillStyle = '#fff0c9';
+        ctx.fillRect(dockX + 22, dockY - 12, 116, 12);
+        ctx.fillStyle = '#557b50';
+        ctx.font = '8px sans-serif';
+        ctx.fillText('MIRANTE DO LAGO', dockX + 26, dockY - 3);
+      }
       if (region.current === 'vila') for (let i = 0; i < 4; i++) {
         const bx = (51 + i) * TILE - camera.current.x, by = 29 * TILE - camera.current.y;
         ctx.fillStyle = '#a8794e'; ctx.fillRect(bx, by, TILE, TILE);

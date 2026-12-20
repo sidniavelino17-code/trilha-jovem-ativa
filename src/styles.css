@@ -500,3 +500,11 @@ body {
 .quiz-feedback p { color:var(--muted-foreground); font-size:13px; line-height:1.6; }
 .quiz-feedback > span { display:flex; align-items:center; gap:7px; color:var(--accent-ink); font-size:11px; }
 .quiz-feedback .primary-button { margin-top:5px; }
+
+
+/* Remove completamente o widget de marca do Lovable em todas as páginas. */
+#lovable-badge {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

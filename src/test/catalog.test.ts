@@ -3,16 +3,16 @@ import { categories, searchActivities, completionLabel, validCompleted, toggleCo
 import { activities } from '@/lib/catalog-content.server';
 
 describe('Acervo e progresso', () => {
-  it('tem 488 dinâmicas com IDs únicos e quantidades iguais às dos PDFs', () => {
-    expect(activities).toHaveLength(488);
+  it('tem 530 dinâmicas com IDs únicos e quantidades iguais às dos PDFs', () => {
+    expect(activities).toHaveLength(530);
     expect(categories).toHaveLength(12);
-    expect(new Set(activities.map(a => a.id)).size).toBe(488);
+    expect(new Set(activities.map(a => a.id)).size).toBe(530);
     expect(activities.filter(a => a.category === 'quebra-gelo')).toHaveLength(45);
     for (const id of ['integracao', 'descontracao', 'reflexao', 'jogos-e-desafios', 'comunhao', 'fe-e-proposito', 'com-a-biblia', 'conversas-e-conexoes', 'pequenos-grupos-e-celulas']) {
       expect(activities.filter(a => a.category === id)).toHaveLength(45);
     }
     expect(activities.filter(a => a.category === 'momentos-de-avivamento')).toHaveLength(35);
-    expect(activities.filter(a => a.category === 'eventos-especiais')).toHaveLength(3);
+    expect(activities.filter(a => a.category === 'eventos-especiais')).toHaveLength(45);
     for (const id of ['conversas-e-conexoes', 'momentos-de-avivamento', 'pequenos-grupos-e-celulas']) {
       expect(activities.filter(a => a.category === id).every(a => a.steps.length >= 4 && a.tip.length > 10)).toBe(true);
     }
@@ -24,7 +24,7 @@ describe('Acervo e progresso', () => {
     expect(icebreakers.every(a => a.steps.length >= 4 && a.tip.length > 10)).toBe(true);
   });
   it('busca por nome e categoria sem diferenciar acentos', () => {
-    expect(searchActivities('integracao')).toHaveLength(45);
+    expect(searchActivities('integracao', 'integracao')).toHaveLength(45);
     expect(searchActivities('  NOME + GESTO  ').map(a => a.id)).toEqual(['nome-gesto']);
     expect(searchActivities('teia de conexao', 'quebra-gelo')).toHaveLength(1);
     expect(searchActivities('zzzz-inexistente')).toHaveLength(0);

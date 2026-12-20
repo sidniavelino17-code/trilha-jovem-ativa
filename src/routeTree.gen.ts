@@ -16,6 +16,7 @@ import { Route as ContaRouteImport } from './routes/conta'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BrincadeirasRouteImport } from './routes/brincadeiras'
 import { Route as DesafioDoDiaRouteImport } from './routes/desafio-do-dia'
+import { Route as FiftyDicasRouteImport } from './routes/50-dicas'
 
 const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
 const InicioRoute = InicioRouteImport.update({ id: '/inicio', path: '/inicio', getParentRoute: () => rootRouteImport } as any)
@@ -27,6 +28,7 @@ const ContaRoute = ContaRouteImport.update({ id: '/conta', path: '/conta', getPa
 const AdminRoute = AdminRouteImport.update({ id: '/admin', path: '/admin', getParentRoute: () => rootRouteImport } as any)
 const BrincadeirasRoute = BrincadeirasRouteImport.update({ id: '/brincadeiras', path: '/brincadeiras', getParentRoute: () => rootRouteImport } as any)
 const DesafioDoDiaRoute = DesafioDoDiaRouteImport.update({ id: '/desafio-do-dia', path: '/desafio-do-dia', getParentRoute: () => rootRouteImport } as any)
+const FiftyDicasRoute = FiftyDicasRouteImport.update({ id: '/50-dicas', path: '/50-dicas', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -39,6 +41,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/brincadeiras': typeof BrincadeirasRoute
   '/desafio-do-dia': typeof DesafioDoDiaRoute
+  '/50-dicas': typeof FiftyDicasRoute
 }
 export interface FileRoutesByTo extends FileRoutesByFullPath {}
 export interface FileRoutesById {
@@ -53,6 +56,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/brincadeiras': typeof BrincadeirasRoute
   '/desafio-do-dia': typeof DesafioDoDiaRoute
+  '/50-dicas': typeof FiftyDicasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -73,6 +77,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   BrincadeirasRoute: typeof BrincadeirasRoute
   DesafioDoDiaRoute: typeof DesafioDoDiaRoute
+  FiftyDicasRoute: typeof FiftyDicasRoute
 }
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {

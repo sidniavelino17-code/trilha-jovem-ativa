@@ -13,6 +13,7 @@ const houses = [
 ];
 const people = [
   { x: 77, y: 12, name: 'Cuidadora do Jardim', color: '#7cae78', words: 'Você encontrou o Jardim Escondido! As flores daqui são especiais. Leve algumas para sua coleção.' },
+  { x: 76, y: 43, name: 'Observadora das Borboletas', color: '#c58bb8', words: 'Esta clareira é um refúgio para as borboletas. Caminhe devagar e aproveite a tranquilidade deste lugar.' },
   { x: 16, y: 29, name: 'Morador', color: '#d58a65', words: 'Que bom encontrar você! Explore cada cantinho deste mundo.' },
   { x: 25, y: 34, name: 'Exploradora', color: '#8b79b8', words: 'Dizem que existe um lago tranquilo depois da floresta.' },
   { x: 55, y: 20, name: 'Viajante', color: '#d2a64e', words: 'A natureza guarda pequenas surpresas para quem observa.' },
@@ -35,9 +36,13 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
   if (x >= 43 && x <= 45 && y >= 10 && y <= 12) return 'path';
   if (x >= 51 && x <= 54 && y === 29) return 'path';
-  if ((x >= 66 && x <= 76 && y >= 10 && y <= 12) || (x === 70 && y >= 13 && y <= 34)) return 'path';
+  if ((x >= 66 && x <= 76 && y >= 10 && y <= 12) || (x === 70 && y >= 13 && y <= 42) || (x >= 70 && x <= 79 && y === 42)) return 'path';
   if (x >= 77 && x <= 80 && y >= 9 && y <= 15) {
     if ((x === 78 && y === 11) || (x === 79 && y === 13) || (x === 77 && y === 14) || (x === 80 && y === 10)) return 'flower';
+    return 'grass';
+  }
+  if (x >= 73 && x <= 80 && y >= 39 && y <= 46) {
+    if ((x === 75 && y === 40) || (x === 78 && y === 41) || (x === 77 && y === 44) || (x === 80 && y === 45)) return 'flower';
     return 'grass';
   }
   if (((x - 56) / 8) ** 2 + ((y - 20) / 7) ** 2 < 1) return 'water';
@@ -267,6 +272,16 @@ export function PeacefulWorldGame() {
         }
       }
       if (region.current === 'vila') {
+        const gladeX = 77 * TILE - camera.current.x, gladeY = 39 * TILE - camera.current.y;
+        ctx.fillStyle = '#79553c'; ctx.fillRect(gladeX + 13, gladeY + 13, 5, 18);
+        ctx.fillStyle = '#f3e4b8'; ctx.fillRect(gladeX - 2, gladeY + 3, 34, 14);
+        ctx.fillStyle = '#6b7950'; ctx.font = '6px sans-serif'; ctx.fillText('BORBOLETAS', gladeX, gladeY + 13);
+        const flutter = Math.sin(walkTick / 9) * 4;
+        for (const [bx, by, color] of [[74, 40, '#e8a4d5'], [79, 43, '#f2d17b'], [75, 45, '#a9c9ee']] as [number, number, string][]) {
+          const fx = bx * TILE - camera.current.x + flutter, fy = by * TILE - camera.current.y + Math.cos(walkTick / 11 + bx) * 3;
+          ctx.fillStyle = color; ctx.fillRect(fx + 5, fy + 7, 5, 4); ctx.fillRect(fx + 13, fy + 7, 5, 4);
+          ctx.fillStyle = '#59443b'; ctx.fillRect(fx + 10, fy + 6, 3, 8);
+        }
         const gardenX = 78 * TILE - camera.current.x, gardenY = 9 * TILE - camera.current.y;
         ctx.fillStyle = '#79553c'; ctx.fillRect(gardenX + 13, gardenY + 13, 5, 18);
         ctx.fillStyle = '#e8d4a7'; ctx.fillRect(gardenX + 2, gardenY + 3, 28, 14);

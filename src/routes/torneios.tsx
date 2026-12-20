@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, BookOpen, Brain, CheckCircle2, Clock3, RotateCcw, Sparkles, Trophy, XCircle } from 'lucide-react';
@@ -98,7 +98,7 @@ function Tournaments() {
       setSelected(null);
       return;
     }
-    const finalScore = score + (selected === current.answer ? 1 : 0);
+    const finalScore = score;
     const result: TournamentResult = {
       id: String(Date.now()),
       category,

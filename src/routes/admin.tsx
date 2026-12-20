@@ -25,6 +25,7 @@ function AdminPage() {
   const qc = useQueryClient();
   const [section, setSection] = useState<Section>('overview');
   const [memberId, setMemberId] = useState('');
+  const [memberSearch, setMemberSearch] = useState('');
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? '');
   const [selected, setSelected] = useState<string[]>([]);
   const [notice, setNotice] = useState('');
@@ -49,6 +50,7 @@ function AdminPage() {
     if (grants.data) setSelected([...new Set(grants.data.flatMap(g => g.scope === 'all' && g.material_id === '*' ? activities.map(a => a.id) : g.scope === 'category' ? activities.filter(a => a.category === g.material_id).map(a => a.id) : g.scope === 'activity' ? [g.material_id] : []))]);
   }, [grants.data]);
   const currentCategory = useMemo(() => activities.filter(a => a.category === categoryId), [categoryId]);
+  const filteredMembers = useMemo(() => (members.data ?? []).filter(m => ((m.name ?? '') + ' ' + (m.email ?? '')).toLocaleLowerCase('pt-BR').includes(memberSearch.trim().toLocaleLowerCase('pt-BR'))), [members.data, memberSearch]);
   const memberReport = useMemo(() => {
     const rows = members.data ?? [];
     const now = new Date();
@@ -75,6 +77,12 @@ function AdminPage() {
     setSelected(old => categorySelected ? old.filter(id => !ids.includes(id)) : [...new Set([...old, ...ids])]);
   }
   function toggleActivity(id: string) { setSelected(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]); }
+  function exportMembers() {
+    const rows = filteredMembers.map(m => [m.name ?? '', m.email ?? '', new Date(m.created_at).toLocaleDateString('pt-BR')]);
+    const csv = [['Nome', 'E-mail', 'Cadastro'], ...rows].map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a'); link.href = url; link.download = 'membros-trilha-jovem-ativa.csv'; link.click(); URL.revokeObjectURL(url);
+  }
 
   if (!ready) return <div className="admin-state">Verificando acesso...</div>;
   if (!user) return <div className="admin-state"><ShieldCheck size={30}/><h1>Central ADM</h1><p>Entre na sua conta para continuar.</p><Link className="primary-button" to="/conta">Entrar</Link></div>;
@@ -142,10 +150,12 @@ function AdminPage() {
       <div className="admin-section-title"><div><span className="eyebrow">CONTAS E PERMISSÕES</span><h2>Gerenciar membros</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Escolha um membro e marque as dinâmicas que ele poderá abrir. As alterações substituem as liberações anteriores.</p>
       {members.isLoading ? <p className="admin-state">Carregando membros...</p> : members.error ? <p className="account-error">Não foi possível carregar os membros.</p> : !members.data?.length ? <p className="admin-state">Ainda não há membros cadastrados.</p> : <>
-        <label className="admin-label" htmlFor="member-select">Membro ({members.data.length})</label>
-        <select id="member-select" value={memberId} onChange={e => { setMemberId(e.target.value); setNotice(''); }} className="admin-select">
-          {members.data.map(m => <option key={m.id} value={m.id}>{m.name || 'Sem nome'} — {m.email}</option>)}
-        </select>
+        <div className="admin-member-tools"><label className="admin-label" htmlFor="member-search">Buscar membro</label><input id="member-search" className="admin-select" type="search" placeholder="Nome ou e-mail" value={memberSearch} onChange={e => setMemberSearch(e.target.value)}/><button type="button" className="admin-back-overview" onClick={exportMembers}>Exportar lista CSV</button></div>
+        <label className="admin-label" htmlFor="member-select">Membro ({filteredMembers.length} de {members.data.length})</label>
+        {filteredMembers.length ? <select id="member-select" value={filteredMembers.some(m => m.id === memberId) ? memberId : ''} onChange={e => { setMemberId(e.target.value); setNotice(''); }} className="admin-select">
+          {!filteredMembers.some(m => m.id === memberId) && <option value="">Selecione um membro</option>}
+          {filteredMembers.map(m => <option key={m.id} value={m.id}>{m.name || 'Sem nome'} — {m.email}</option>)}
+        </select> : <p className="admin-state">Nenhum membro encontrado para essa busca.</p>}
         <div className="admin-selection-head"><div><strong>Dinâmicas liberadas</strong><span>{selected.length} de {activities.length} selecionadas</span></div><button type="button" className="text-action" onClick={() => setSelected([])}>Limpar tudo</button></div>
         <label className="admin-label" htmlFor="category-select">Categoria</label>
         <select id="category-select" value={categoryId} onChange={e => setCategoryId(e.target.value)} className="admin-select">

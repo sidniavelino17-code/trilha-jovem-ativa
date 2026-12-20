@@ -2,7 +2,7 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, UserRound } from 'lucide-react';
 import { type ReactNode } from 'react';
 import type { ActivitySummary } from '@/lib/catalog';
-import { categories, completionLabel, } from '@/lib/catalog';
+import { categories, completionLabel } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
 import { useAccount } from '@/lib/account';
 export function AppShell({ children }: { children: ReactNode }) {

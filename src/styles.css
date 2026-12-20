@@ -731,3 +731,24 @@ body {
 .admin-content-item div{display:grid;gap:5px}.admin-content-item span{font-size:9px;color:var(--accent-ink);font-weight:800}
 .admin-content-item strong{font-size:11px;line-height:1.45}.admin-content-item p{font-size:10px;line-height:1.55;color:var(--muted-foreground);margin:0}
 @media(max-width:380px){.admin-content-links{grid-template-columns:1fr}.admin-content-metrics{gap:6px}}
+
+
+/* Editor de perguntas extras da Central ADM */
+.admin-content-editor{margin:18px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.admin-content-editor>.admin-section-title{align-items:center}
+.admin-quiz-editor{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.admin-quiz-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.admin-quiz-fields label{min-width:0}
+.admin-quiz-option-field{display:flex;align-items:center;gap:8px}
+.admin-quiz-option-field>span{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:11px;font-weight:800}
+.admin-quiz-option-field input{min-width:0}
+.admin-announcement-footer>div{display:flex;gap:8px;align-items:center}
+.admin-custom-quiz-list{display:grid;gap:8px;margin-top:12px}
+.admin-custom-quiz-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid var(--border);border-radius:11px}
+.admin-custom-quiz-item>div:first-child{display:grid;gap:5px;min-width:0}
+.admin-custom-quiz-item span,.admin-custom-quiz-item small{font-size:9px;color:var(--muted-foreground)}
+.admin-custom-quiz-item strong{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.admin-custom-quiz-actions{display:flex;gap:5px;flex-shrink:0}
+.admin-custom-quiz-actions button{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:9px;background:var(--background);color:var(--foreground)}
+.admin-announcement-footer>div .primary-button{white-space:nowrap}
+@media(max-width:380px){.admin-quiz-fields{grid-template-columns:1fr}.admin-announcement-footer>div{width:100%;flex-wrap:wrap}.admin-announcement-footer>div .primary-button{flex:1;justify-content:center}}

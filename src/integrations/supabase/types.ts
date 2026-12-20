@@ -44,6 +44,12 @@ export type Database = {
         Update: { id?: string; title?: string; body?: string; published?: boolean; created_by?: string; created_at?: string }
         Relationships: []
       }
+      admin_change_logs: {
+        Row: { id: number; actor_id: string; action: "insert" | "update" | "delete"; entity_type: string; entity_id: string; label: string; created_at: string }
+        Insert: { id?: number; actor_id: string; action: "insert" | "update" | "delete"; entity_type: string; entity_id: string; label: string; created_at?: string }
+        Update: { id?: number; actor_id?: string; action?: "insert" | "update" | "delete"; entity_type?: string; entity_id?: string; label?: string; created_at?: string }
+        Relationships: []
+      }
       member_activity_events: {
         Row: { id: number; user_id: string; event_type: string; reference_id: string; created_at: string }
         Insert: { id?: number; user_id: string; event_type: string; reference_id?: string; created_at?: string }

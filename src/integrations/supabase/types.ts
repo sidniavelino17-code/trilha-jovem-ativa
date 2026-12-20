@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      member_activity_events: {
+        Row: { id: number; user_id: string; event_type: string; reference_id: string; created_at: string }
+        Insert: { id?: number; user_id: string; event_type: string; reference_id?: string; created_at?: string }
+        Update: { id?: number; user_id?: string; event_type?: string; reference_id?: string; created_at?: string }
+        Relationships: []
+      }
       material_access: {
         Row: {
           material_id: string

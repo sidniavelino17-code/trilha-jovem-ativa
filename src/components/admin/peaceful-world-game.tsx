@@ -109,7 +109,7 @@ export function PeacefulWorldGame() {
   const [animalCare, setAnimalCare] = useState(0);
   const [milk, setMilk] = useState(0);
   const [eggs, setEggs] = useState(0);
-  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; married: boolean }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
+  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
   const [selectedPerson, setSelectedPerson] = useState('Lia');
 
   useEffect(() => {
@@ -131,17 +131,35 @@ export function PeacefulWorldGame() {
     catch { /* Salvamento local opcional. */ }
   }, [farmStage, animalCare, milk, eggs, relationships]);
 
-  const relationship = relationships[selectedPerson] ?? { points: 0, stage: 'Conhecidos', married: false };
-  function addRelationship(points: number, action: 'talk' | 'gift' | 'date' | 'proposal') {
-    if (action === 'proposal' && relationship.points < 80) return;
+  const relationship = relationships[selectedPerson] ?? { points: 0, stage: 'Conhecidos', engaged: false, married: false, affection: 0, notes: 0, outings: 0 };
+  const personDetails = selectedPerson === 'Lia'
+    ? { role: 'Artista da vila', story: 'Lia cresceu desenhando as paisagens da Vila Serena e sonha em organizar uma exposição.', favorite: 'Flores do Jardim Escondido', activity: 'visitar o mirante e desenhar a paisagem' }
+    : { role: 'Cuidador do pomar', story: 'Ravi aprendeu a cuidar das árvores com os avós e quer recuperar o pomar antigo.', favorite: 'Frutas do pomar', activity: 'cuidar das árvores e observar a cachoeira' };
+  function addRelationship(points: number, action: 'talk' | 'gift' | 'date' | 'compliment' | 'letter' | 'support' | 'engage' | 'wedding') {
+    if (action === 'engage' && (relationship.points < 80 || relationship.engaged || relationship.married)) return;
+    if (action === 'wedding' && (!relationship.engaged || relationship.married)) return;
     setRelationships(current => {
-      const person = current[selectedPerson] ?? { points: 0, stage: 'Conhecidos', married: false };
+      const person = current[selectedPerson] ?? { points: 0, stage: 'Conhecidos', engaged: false, married: false, affection: 0, notes: 0, outings: 0 };
       const nextPoints = Math.min(100, person.points + points);
-      const married = action === 'proposal' ? true : person.married;
-      const stage = married ? 'Casados' : nextPoints >= 80 ? 'Noivos' : nextPoints >= 50 ? 'Namorando' : nextPoints >= 20 ? 'Amigos próximos' : 'Conhecidos';
-      return { ...current, [selectedPerson]: { points: nextPoints, stage, married } };
+      const engaged = action === 'engage' ? true : Boolean(person.engaged);
+      const married = action === 'wedding' ? true : person.married;
+      const affection = (person.affection ?? 0) + (action === 'compliment' || action === 'support' ? 1 : 0);
+      const notes = (person.notes ?? 0) + (action === 'letter' ? 1 : 0);
+      const outings = (person.outings ?? 0) + (action === 'date' ? 1 : 0);
+      const stage = married ? 'Casados' : engaged ? 'Noivos' : nextPoints >= 50 ? 'Namorando' : nextPoints >= 20 ? 'Amigos próximos' : 'Conhecidos';
+      return { ...current, [selectedPerson]: { points: nextPoints, stage, engaged, married, affection, notes, outings } };
     });
-    setMessage(action === 'proposal' ? 'Uma cerimônia especial! Vocês agora são casados no Mundo Sereno.' : action === 'date' ? 'Vocês passearam juntos e tiveram uma conversa especial.' : action === 'gift' ? 'O presente foi recebido com alegria. A amizade ficou mais forte!' : 'Uma boa conversa ajuda a construir confiança.');
+    const messages: Record<string, string> = {
+      talk: 'A conversa ajudou vocês a se conhecerem melhor.',
+      gift: 'O presente foi recebido com alegria. ' + personDetails.favorite + ' é uma das coisas favoritas de ' + selectedPerson + '!',
+      date: 'O passeio para ' + personDetails.activity + ' virou uma boa lembrança compartilhada.',
+      compliment: 'Um elogio gentil e respeitoso deixou o encontro mais alegre.',
+      letter: 'Seu bilhete foi guardado como uma lembrança especial.',
+      support: 'Você ouviu com atenção e ofereceu apoio. Confiança também se constrói nos dias difíceis.',
+      engage: 'Vocês conversaram sobre o futuro e decidiram ficar noivos.',
+      wedding: 'A vila celebrou com vocês. Agora são casados no Mundo Sereno!'
+    };
+    setMessage(messages[action]);
   }
   function advanceCrop() {
     if (farmStage === 'empty') { setFarmStage('planted'); setMessage('Você preparou a terra e plantou sementes.'); }

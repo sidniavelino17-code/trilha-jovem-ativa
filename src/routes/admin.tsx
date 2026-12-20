@@ -603,7 +603,7 @@ function AdminPage() {
         {adminLogs.data.map(log => {
           const actor = members.data?.find(member => member.id === log.actor_id);
           const actionLabel = log.action === 'insert' ? 'Criou' : log.action === 'update' ? 'Editou' : 'Removeu';
-          const entityLabel = log.entity_type === 'announcements' ? 'comunicado' : log.entity_type === 'admin_quiz_questions' ? 'pergunta do Quiz' : log.entity_type === 'faith_tip_overrides' ? '50 Dicas' : log.entity_type === 'daily_challenge_overrides' ? 'Desafio do Dia' : log.entity_type === 'activity_overrides' ? 'dinâmica ou brincadeira' : 'conteúdo';
+          const entityLabel = log.entity_type === 'announcements' ? 'comunicado' : log.entity_type === 'admin_quiz_questions' ? 'pergunta do Quiz' : log.entity_type === 'faith_tip_overrides' ? '50 Dicas' : log.entity_type === 'daily_challenge_overrides' ? 'Desafio do Dia' : log.entity_type === 'activity_overrides' ? 'dinâmica ou brincadeira' : log.entity_type === 'material_access' ? 'permissões de acesso de ' + (members.data?.find(member => member.id === log.entity_id)?.name || 'um membro') : 'conteúdo';
           return <article className="admin-announcement-item" key={log.id}><div><strong>{actionLabel} {entityLabel}: {log.label}</strong><p>{actor?.name || actor?.email || 'Administrador'} · {new Date(log.created_at).toLocaleString('pt-BR')}</p><small>{'Registro #' + log.id + ' · ID: ' + log.entity_id}</small></div></article>;
         })}
       </div>}

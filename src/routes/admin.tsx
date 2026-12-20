@@ -31,7 +31,7 @@ function AdminPage() {
     if (members.data?.length && !memberId) setMemberId(members.data[0].id);
   }, [members.data, memberId]);
   useEffect(() => {
-    if (grants.data) setSelected(grants.data.filter(g => g.scope === 'activity').map(g => g.material_id));
+    if (grants.data) setSelected([...new Set(grants.data.flatMap(g => g.scope === 'all' && g.material_id === '*' ? activities.map(a => a.id) : g.scope === 'category' ? activities.filter(a => a.category === g.material_id).map(a => a.id) : g.scope === 'activity' ? [g.material_id] : []))]);
   }, [grants.data]);
   const currentCategory = useMemo(() => activities.filter(a => a.category === categoryId), [categoryId]);
   const categorySelected = currentCategory.length > 0 && currentCategory.every(a => selected.includes(a.id));

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCircle2, Heart, Sparkles, Target } from "lucide-react";
 import { metadata } from "@/lib/catalog";
 import { getDailyChallenge, getLocalDayKey } from "@/lib/daily-challenge";
+import { recordMemberActivity } from "@/lib/member-activity";
 
 const STORAGE_KEY = "trilha-jovem:desafio-do-dia:v1";
 
@@ -32,6 +33,7 @@ function DailyChallengePage() {
     if (!dayKey) return;
     const next = !completed;
     setCompleted(next);
+    if (next) void recordMemberActivity("daily_challenge_completed", dayKey);
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
       const days = Array.isArray(saved) ? saved.filter((item): item is string => typeof item === "string") : [];

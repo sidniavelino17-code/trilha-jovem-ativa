@@ -1,6 +1,7 @@
 import { quebraGeloActivities } from './quebra-gelo';
 import { pdfActivities } from './pdf-activities';
 import { extendedPdfActivities } from './extended-pdf-activities';
+import { eventSpecialActivities } from './eventos-especiais';
 
 export type Activity = { id: string; category: string; title: string; summary: string; objective: string; people: string; duration: string; materials: string; free: string; steps: string[]; tip: string };
 export const categories = [
@@ -57,7 +58,7 @@ const existingActivities: Activity[] = [
  a('eventos-especiais','mural-das-memorias','Mural das memórias','O encontro contado por quem participou.','Celebrar vivências e recolher ideias para os próximos eventos.','6 a 40 pessoas','20 min','Papéis, canetas e um mural ou mesa.','Compartilhe as frases numa roda, sem montar mural.', ['Crie três áreas: “Uma lembrança”, “Algo que aprendi” e “Uma ideia para o próximo”.','Cada participante escreve uma contribuição para uma ou mais áreas; não precisa colocar nome.','Disponha os papéis e convide todos a ler, sem fotografar informações pessoais sem autorização.','O líder lê três contribuições voluntariamente selecionadas e anota as sugestões possíveis para a próxima programação.'], 'Acolha sugestões críticas com respeito e não divulgue nomes ou fotografias sem consentimento.'),
 ];
 const pdfCategoryIds = new Set(['integracao', 'descontracao', 'reflexao', 'jogos-e-desafios', 'comunhao', 'fe-e-proposito', 'com-a-biblia', 'conversas-e-conexoes', 'momentos-de-avivamento', 'pequenos-grupos-e-celulas']);
-export const activities: Activity[] = [...quebraGeloActivities, ...pdfActivities, ...extendedPdfActivities, ...existingActivities.filter(item => item.category !== 'quebra-gelo' && !pdfCategoryIds.has(item.category))];
+export const activities: Activity[] = [...quebraGeloActivities, ...pdfActivities, ...extendedPdfActivities, ...eventSpecialActivities, ...existingActivities.filter(item => item.category !== 'quebra-gelo' && item.category !== 'eventos-especiais' && !pdfCategoryIds.has(item.category))];
 
 export const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
 export function searchActivities(query: string, category?: string) { const q = normalize(query); return activities.filter(item => (!category || item.category === category) && normalize(`${item.title} ${categories.find(c => c.id === item.category)?.name ?? ''}`).includes(q)); }

@@ -3896,28 +3896,364 @@ export const activities: ActivitySummary[] = [
     "duration": "20 minutos"
   },
   {
-    "id": "capsula-do-encontro",
-    "category": "eventos-especiais",
-    "title": "Cápsula do encontro",
-    "summary": "Uma lembrança para abrir no futuro.",
-    "people": "6 a 40 pessoas",
-    "duration": "20 min"
+      "id": "pdf-eventos-01",
+      "category": "eventos-especiais",
+      "title": "A Cápsula do Tempo",
+      "summary": "Guardar lembranças do momento atual para, no futuro, o grupo perceber quanto amadureceu.",
+      "people": "Qualquer quantidade",
+      "duration": "cerca de 20 minutos"
   },
   {
-    "id": "gincana-da-solidariedade",
-    "category": "eventos-especiais",
-    "title": "Gincana da solidariedade",
-    "summary": "Um desafio em que todos podem contribuir.",
-    "people": "8 a 40 pessoas",
-    "duration": "30 min"
+      "id": "pdf-eventos-02",
+      "category": "eventos-especiais",
+      "title": "A Galeria dos Momentos Marcantes",
+      "summary": "Valorizar a trajetória do grupo e ajudar quem chegou há pouco tempo a conhecer essa história por meio de imagens.",
+      "people": "10 ou mais",
+      "duration": "20 a 30 minutos"
   },
   {
-    "id": "mural-das-memorias",
-    "category": "eventos-especiais",
-    "title": "Mural das memórias",
-    "summary": "O encontro contado por quem participou.",
-    "people": "6 a 40 pessoas",
-    "duration": "20 min"
+      "id": "pdf-eventos-03",
+      "category": "eventos-especiais",
+      "title": "O Tapete Vermelho das Boas-Vindas",
+      "summary": "Fazer com que cada convidado se sinta esperado e valorizado logo ao chegar.",
+      "people": "Qualquer quantidade",
+      "duration": "cerca de 15 minutos durante a recepção"
+  },
+  {
+      "id": "pdf-eventos-04",
+      "category": "eventos-especiais",
+      "title": "A Tocha do Bastão (Passagem de Bastão)",
+      "summary": "Reconhecer quem encerra um ciclo e, ao mesmo tempo, enviar quem assumirá a próxima etapa.",
+      "people": "Mínimo de 6 na parte da frente",
+      "duration": "cerca de 15 minutos"
+  },
+  {
+      "id": "pdf-eventos-05",
+      "category": "eventos-especiais",
+      "title": "A Árvore dos Sonhos Coletivos",
+      "summary": "Reunir as expectativas dos participantes e construir visão de futuro compartilhada.",
+      "people": "Qualquer quantidade",
+      "duration": "cerca de 20 minutos"
+  },
+  {
+      "id": "pdf-eventos-06",
+      "category": "eventos-especiais",
+      "title": "O Flash Mob de Integração",
+      "summary": "Surpreender o público com ação animada que quebre a rotina e celebre a vida em conjunto.",
+      "people": "Pelo menos 10 preparadas, além do público",
+      "duration": "5 a 10 minutos"
+  },
+  {
+      "id": "pdf-eventos-07",
+      "category": "eventos-especiais",
+      "title": "A Mosaico da Unidade",
+      "summary": "Mostrar como a contribuição de cada pessoa é necessária para formar resultado coletivo bonito.",
+      "people": "15 ou mais",
+      "duration": "cerca de 20 minutos"
+  },
+  {
+      "id": "pdf-eventos-08",
+      "category": "eventos-especiais",
+      "title": "O Correio Elegante da Gratidão",
+      "summary": "Estimular demonstrações de carinho e reconhecimento entre os participantes.",
+      "people": "Qualquer quantidade",
+      "duration": "durante todo o evento, com cerca de 15 minutos para a\n  entrega final"
+  },
+  {
+      "id": "pdf-eventos-09",
+      "category": "eventos-especiais",
+      "title": "Desafio das Nações / Tribos (Dinâmica de Equipes)",
+      "summary": "Fortalecer a colaboração e o sentimento de pertencimento, especialmente em eventos maiores.",
+      "people": "Mínimo de 20, em 3 ou 4 equipes",
+      "duration": "cerca de 30 minutos"
+  },
+  {
+      "id": "pdf-eventos-10",
+      "category": "eventos-especiais",
+      "title": "A Ceia da Fraternidade (ou Partilha do Pão)",
+      "summary": "Encerrar o evento com momento de comunhão, igualdade e serviço mútuo.",
+      "people": "Qualquer quantidade, em roda ou ao redor de mesas",
+      "duration": "cerca de 20 minutos"
+  },
+  {
+      "id": "pdf-eventos-11",
+      "category": "eventos-especiais",
+      "title": "O Quiz Show do Evento",
+      "summary": "Revisar o conteúdo apresentado de forma divertida, estimulando a interação do público.",
+      "people": "10 ou mais",
+      "duration": "cerca de 20 minutos"
+  },
+  {
+      "id": "pdf-eventos-12",
+      "category": "eventos-especiais",
+      "title": "A Cápsula dos Testemunhos Relâmpago",
+      "summary": "Abrir espaço para que participantes contem, de forma breve, como o evento os impactou.",
+      "people": "10 ou mais",
+      "duration": "15 a 20 minutos"
+  },
+  {
+      "id": "pdf-eventos-13",
+      "category": "eventos-especiais",
+      "title": "A Dança das Cadeiras da Integração",
+      "summary": "Diminuir a formalidade e aproximar pessoas de grupos diferentes.",
+      "people": "Mínimo de 15",
+      "duration": "cerca de 15 minutos"
+  },
+  {
+      "id": "pdf-eventos-14",
+      "category": "eventos-especiais",
+      "title": "A Oração das Mãos Estendidas (Bênção Coletiva)",
+      "summary": "Encerrar de maneira solene, reforçando a unidade e o compromisso do grupo.",
+      "people": "Qualquer quantidade",
+      "duration": "10 a 15 minutos"
+  },
+  {
+      "id": "pdf-eventos-15",
+      "category": "eventos-especiais",
+      "title": "O Painel de Recados e Memes",
+      "summary": "Oferecer espaço leve de expressão e humor durante os intervalos.",
+      "people": "Qualquer quantidade",
+      "duration": "ao longo dos intervalos do evento"
+  },
+  {
+      "id": "pdf-eventos-16",
+      "category": "eventos-especiais",
+      "title": "O Amigo Secreto Relâmpago",
+      "summary": "Promover, em clima de surpresa e acolhimento, troca rápida de lembranças adequada a encerramentos e retiros.",
+      "people": "10 ou mais",
+      "duration": "cerca de 20 minutos"
+  },
+  {
+      "id": "pdf-eventos-17",
+      "category": "eventos-especiais",
+      "title": "O Desafio da Foto Temática em Grupo",
+      "summary": "Envolver as equipes na produção de fotos criativas que virem lembrança do evento.",
+      "people": "Mínimo de 6 por equipe",
+      "duration": "15 minutos, aproveitando o intervalo"
+  },
+  {
+      "id": "pdf-eventos-18",
+      "category": "eventos-especiais",
+      "title": "O Cordão da Aliança",
+      "summary": "Simbolizar a união entre redes, células ou subgrupos num grande encontro.",
+      "people": "Representantes de cada subgrupo",
+      "duration": "cerca de 15 minutos"
+  },
+  {
+      "id": "pdf-eventos-19",
+      "category": "eventos-especiais",
+      "title": "A Ciranda das Nações / Comunidades",
+      "summary": "Celebrar a diversidade cultural presente em grandes encontros.",
+      "people": "20 ou mais",
+      "duration": "15 a 20 minutos"
+  },
+  {
+      "id": "pdf-eventos-20",
+      "category": "eventos-especiais",
+      "title": "O Lançamento dos Balões da Esperança",
+      "summary": "Encerrar um encontro ao ar livre com gesto coletivo de propósito e envio.",
+      "people": "Qualquer quantidade, em área aberta",
+      "duration": "cerca de 15 minutos"
+  },
+  {
+      "id": "pdf-eventos-21",
+      "category": "eventos-especiais",
+      "title": "Caça ao Tesouro Bíblica",
+      "summary": "Fazer as equipes percorrerem pontos do local seguindo pistas ligadas à Bíblia.",
+      "people": "8 ou mais",
+      "duration": "cerca de 30 minutos"
+  },
+  {
+      "id": "pdf-eventos-22",
+      "category": "eventos-especiais",
+      "title": "Noite Temática de Cores",
+      "summary": "Organizar as equipes por cores para cumprir tarefas temáticas.",
+      "people": "8 ou mais",
+      "duration": "cerca de 25 minutos"
+  },
+  {
+      "id": "pdf-eventos-23",
+      "category": "eventos-especiais",
+      "title": "Desafio de Aniversário",
+      "summary": "Marcar o aniversário do grupo com atividade comemorativa em equipe.",
+      "people": "6 ou mais",
+      "duration": "cerca de 15 minutos"
+  },
+  {
+      "id": "pdf-eventos-24",
+      "category": "eventos-especiais",
+      "title": "Culto ao Ar Livre",
+      "summary": "Realizar momento de culto externo voltado à comunidade.",
+      "people": "6 ou mais",
+      "duration": "cerca de 30 minutos"
+  },
+  {
+      "id": "pdf-eventos-25",
+      "category": "eventos-especiais",
+      "title": "Gincana de Equipes",
+      "summary": "Movimentar o encontro com provas variadas entre equipes.",
+      "people": "8 ou mais",
+      "duration": "cerca de 40 minutos"
+  },
+  {
+      "id": "pdf-eventos-26",
+      "category": "eventos-especiais",
+      "title": "Noite de Talentos",
+      "summary": "Abrir espaço para os participantes apresentarem seus talentos.",
+      "people": "6 ou mais",
+      "duration": "cerca de 40 minutos"
+  },
+  {
+      "id": "pdf-eventos-27",
+      "category": "eventos-especiais",
+      "title": "Jantar de Perguntas",
+      "summary": "Estimular conversa e aproximação durante refeição compartilhada, guiada por perguntas.",
+      "people": "6 ou mais",
+      "duration": "cerca de 30 minutos"
+  },
+  {
+      "id": "pdf-eventos-28",
+      "category": "eventos-especiais",
+      "title": "Evento de Boas-vindas",
+      "summary": "Acolher quem está chegando e facilitar sua integração ao grupo.",
+      "people": "8 ou mais",
+      "duration": "cerca de 30 minutos"
+  },
+  {
+      "id": "pdf-eventos-29",
+      "category": "eventos-especiais",
+      "title": "Desafio das Estações",
+      "summary": "Fazer as equipes circularem por estações com tarefas diferentes.",
+      "people": "8 ou mais",
+      "duration": "cerca de 35 minutos"
+  },
+  {
+      "id": "pdf-eventos-30",
+      "category": "eventos-especiais",
+      "title": "Noite do Testemunho",
+      "summary": "Criar momento para compartilhar testemunhos com tempo controlado.",
+      "people": "6 ou mais",
+      "duration": "cerca de 30 minutos"
+  },
+  {
+      "id": "pdf-eventos-31",
+      "category": "eventos-especiais",
+      "title": "Festival de Jogos",
+      "summary": "Promover sequência de brincadeiras breves valendo pontos.",
+      "people": "8 ou mais",
+      "duration": "40 minutos"
+  },
+  {
+      "id": "pdf-eventos-32",
+      "category": "eventos-especiais",
+      "title": "Momento de Reconhecimento",
+      "summary": "Valorizar publicamente gestos de ajuda, acolhida e envolvimento.",
+      "people": "6 ou mais",
+      "duration": "15 minutos"
+  },
+  {
+      "id": "pdf-eventos-33",
+      "category": "eventos-especiais",
+      "title": "Acampamento em Miniatura",
+      "summary": "Recriar, em estações no próprio local ou nas proximidades, vivências típicas de um acampamento.",
+      "people": "8 ou mais",
+      "duration": "45 minutos"
+  },
+  {
+      "id": "pdf-eventos-34",
+      "category": "eventos-especiais",
+      "title": "Noite do Amigo",
+      "summary": "Receber convidados com propostas que aproximem as pessoas e estimulem boas conversas.",
+      "people": "8 ou mais",
+      "duration": "30 minutos"
+  },
+  {
+      "id": "pdf-eventos-35",
+      "category": "eventos-especiais",
+      "title": "Desafio Fotográfico",
+      "summary": "Fazer os times produzirem imagens originais a partir de uma lista durante o evento.",
+      "people": "8 ou mais",
+      "duration": "25 minutos"
+  },
+  {
+      "id": "pdf-eventos-36",
+      "category": "eventos-especiais",
+      "title": "Quiz do Ministério",
+      "summary": "Gerar interação com perguntas sobre histórias e fatos do próprio grupo.",
+      "people": "8 ou mais",
+      "duration": "20 minutos"
+  },
+  {
+      "id": "pdf-eventos-37",
+      "category": "eventos-especiais",
+      "title": "Celebração de Conquistas",
+      "summary": "Revisitar progressos do semestre e registrar metas para a etapa seguinte.",
+      "people": "6 ou mais",
+      "duration": "25 minutos"
+  },
+  {
+      "id": "pdf-eventos-38",
+      "category": "eventos-especiais",
+      "title": "Noite das Nações",
+      "summary": "Cada equipe apresenta um país ou cultura pesquisando também sua comida típica.",
+      "people": "8 ou mais",
+      "duration": "40 minutos"
+  },
+  {
+      "id": "pdf-eventos-39",
+      "category": "eventos-especiais",
+      "title": "Circuito de Serviço",
+      "summary": "Passar por estações realizando pequenas tarefas de ajuda na igreja.",
+      "people": "8 ou mais",
+      "duration": "30 minutos"
+  },
+  {
+      "id": "pdf-eventos-40",
+      "category": "eventos-especiais",
+      "title": "Festival de Versículos",
+      "summary": "Memorizar trechos bíblicos e apresentá-los de maneiras criativas em equipe.",
+      "people": "8 ou mais",
+      "duration": "30 minutos"
+  },
+  {
+      "id": "pdf-eventos-41",
+      "category": "eventos-especiais",
+      "title": "Encerramento do Semestre",
+      "summary": "Marcar o fechamento do período com lembranças, gratidão e compromisso.",
+      "people": "6 ou mais",
+      "duration": "30 minutos"
+  },
+  {
+      "id": "pdf-eventos-42",
+      "category": "eventos-especiais",
+      "title": "Noite de Perguntas",
+      "summary": "Líderes respondem a dúvidas recolhidas previamente do grupo.",
+      "people": "6 ou mais",
+      "duration": "30 minutos"
+  },
+  {
+      "id": "pdf-eventos-43",
+      "category": "eventos-especiais",
+      "title": "Recepção dos Novos",
+      "summary": "Acolher quem está chegando conduzindo essas pessoas por atividades curtas.",
+      "people": "8 ou mais",
+      "duration": "25 minutos"
+  },
+  {
+      "id": "pdf-eventos-44",
+      "category": "eventos-especiais",
+      "title": "Desafio de Equipe no Evento",
+      "summary": "Cumprir uma missão ampla dividida em fases.",
+      "people": "8 ou mais",
+      "duration": "35 minutos"
+  },
+  {
+      "id": "pdf-eventos-45",
+      "category": "eventos-especiais",
+      "title": "Grande Final Cooperativa",
+      "summary": "Todo o grupo colabora para concluir uma sequência final de tarefas.",
+      "people": "10 ou mais",
+      "duration": "30 minutos"
   }
 ];
 export const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();

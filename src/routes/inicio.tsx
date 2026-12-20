@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowRight, Sparkles, Gamepad2, Brain, ChartNoAxesCombined, BookOpen, HeartHandshake } from 'lucide-react';
+import { ArrowRight, Sparkles, Gamepad2, Brain, ChartNoAxesCombined, BookOpen, HeartHandshake, Lightbulb } from 'lucide-react';
 import { activities, categories, metadata } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
 import { ProgressNote } from '@/components/app/shell';
@@ -29,6 +29,7 @@ function Home() {
     <div className="section-heading"><h2>SEU ESPAÇO DE CRESCIMENTO</h2></div>
     <div className="home-feature-grid">
       <Link to="/brincadeiras" className="home-feature-card"><span><Gamepad2 size={21} /></span><strong>Brincadeiras</strong><small>{activities.length} atividades em {categories.length} categorias</small><em>Explorar <ArrowRight size={14} /></em></Link>
+      <Link to="/50-dicas" className="home-feature-card"><span><Lightbulb size={21} /></span><strong>50 Dicas</strong><small>Reflexões e atitudes práticas para fortalecer a fé.</small><em>Fortalecer a fé <ArrowRight size={14} /></em></Link>
       <Link to="/quiz" className="home-feature-card"><span><Brain size={21} /></span><strong>Quiz</strong><small>Perguntas bíblicas, gerais e pegadinhas.</small><em>Jogar agora <ArrowRight size={14} /></em></Link>
       <Link to="/progresso" className="home-feature-card"><span><ChartNoAxesCombined size={21} /></span><strong>Meu progresso</strong><small>{completed.length} atividades concluídas até agora.</small><em>Acompanhar <ArrowRight size={14} /></em></Link>
       <div className="home-feature-card home-feature-soon"><span><HeartHandshake size={21} /></span><strong>Assistente IA</strong><small>Um espaço de apoio para ideias e preparação de encontros.</small><em>Em preparação</em></div>

@@ -14,7 +14,7 @@ import { dailyMeditations } from '@/lib/pao-nosso-content';
 export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
 
 type Member = { id: string; name: string; email: string; created_at: string };
-type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content';
+type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content' | 'security';
 type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip' | 'challenge' | 'meditation';
 type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica' | 'Desafio' | 'Meditação'; title: string; description: string; detail: string };
 type ChallengeDraft = { challenge_id: number; title: string; theme: string; verse: string; reflection: string; action: string; prayer: string };
@@ -26,7 +26,7 @@ const modules = [
   { id: 'reports', title: 'Relatórios', description: 'Cadastros e participação dos membros', icon: ChartNoAxesCombined, ready: true },
   { id: 'content', title: 'Central de conteúdos', description: 'Consulte e organize os materiais do aplicativo', icon: LibraryBig, ready: true },
   { id: 'notices', title: 'Comunicados', description: 'Avisos para os participantes', icon: Megaphone, ready: true },
-  { id: 'security', title: 'Segurança', description: 'Permissões e histórico administrativo', icon: Shield, ready: false },
+  { id: 'security', title: 'Segurança', description: 'Histórico de alterações e proteção administrativa', icon: Shield, ready: true },
   { id: 'overview', title: 'Visão geral', description: 'Resumo da plataforma', icon: LayoutDashboard, ready: true },
 ] as const;
 
@@ -84,6 +84,11 @@ function AdminPage() {
   }});
   const announcements = useQuery({ queryKey: ['admin-announcements'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('announcements').select('id,title,body,published,created_at').order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data ?? [];
+  }});
+  const adminLogs = useQuery({ queryKey: ['admin-change-logs'], enabled: admin, queryFn: async () => {
+    const { data, error } = await supabase.from('admin_change_logs').select('id,actor_id,action,entity_type,entity_id,label,created_at').order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     return data ?? [];
   }});
@@ -420,7 +425,7 @@ function AdminPage() {
 
     {section === 'content' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">BIBLIOTECA DO APLICATIVO</span><h2>Central de conteúdos</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
-      <p className="account-muted">Consulte os materiais que já estão cadastrados no Trilha Jovem Ativa. Esta primeira etapa é de consulta; a edição e publicação pelo ADM serão conectadas com segurança na próxima etapa.</p>
+      <p className="account-muted">Consulte, edite e publique conteúdos do aplicativo. As versões originais continuam preservadas como base de recuperação.</p>
       <div className="admin-metrics admin-content-metrics">
         <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activities.length}</strong><small>Dinâmicas</small></article>
         <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{TOTAL_QUESTIONS + (customQuizQuestions.data?.filter(item => item.active).length ?? 0)}</strong><small>Perguntas do quiz</small></article>
@@ -591,11 +596,23 @@ function AdminPage() {
         </div>
         <p className="admin-honesty-note">Os dados de participação contam registros enviados ao banco pelos membros autenticados nos últimos 30 dias. Registros antigos salvos apenas no aparelho não são recuperados retroativamente.</p>
       </>}
+    </div> : section === 'security' ? <div className="admin-overview-panel">
+      <div className="admin-section-title"><div><span className="eyebrow">PROTEÇÃO E RASTREABILIDADE</span><h2>Segurança e histórico</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
+      <p className="account-muted">Registro automático de quem alterou conteúdos, comunicados e perguntas. O histórico é visível somente para administradores e não pode ser editado pelos membros.</p>
+      {adminLogs.isLoading ? <p className="admin-state">Carregando histórico...</p> : adminLogs.error ? <p className="admin-honesty-note">O histórico está preparado no código, mas a tabela de auditoria ainda aguarda a atualização do esquema na base do Lovable Cloud. Nenhuma alteração será inventada.</p> : !adminLogs.data?.length ? <p className="admin-state">Nenhuma alteração administrativa registrada ainda. As próximas alterações serão anotadas automaticamente.</p> : <div className="admin-announcement-list">
+        {adminLogs.data.map(log => {
+          const actor = members.data?.find(member => member.id === log.actor_id);
+          const actionLabel = log.action === 'insert' ? 'Criou' : log.action === 'update' ? 'Editou' : 'Removeu';
+          const entityLabel = log.entity_type === 'announcements' ? 'comunicado' : log.entity_type === 'admin_quiz_questions' ? 'pergunta do Quiz' : log.entity_type === 'faith_tip_overrides' ? '50 Dicas' : log.entity_type === 'daily_challenge_overrides' ? 'Desafio do Dia' : log.entity_type === 'activity_overrides' ? 'dinâmica ou brincadeira' : 'conteúdo';
+          return <article className="admin-announcement-item" key={log.id}><div><strong>{actionLabel} {entityLabel}: {log.label}</strong><p>{actor?.name || actor?.email || 'Administrador'} · {new Date(log.created_at).toLocaleString('pt-BR')}</p><small>{'Registro #' + log.id + ' · ID: ' + log.entity_id}</small></div></article>;
+        })}
+      </div>}
+      <p className="admin-honesty-note">O histórico registra alterações feitas após a instalação da atualização 0008. Ele não recupera ações antigas que ainda não eram auditadas.</p>
     </div> : section === 'overview' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">RESUMO</span><h2>Visão geral</h2></div></div>
       <div className="admin-overview-row"><span><Users size={17}/></span><div><strong>Gerenciamento de membros</strong><small>Consulte contas e configure quais dinâmicas cada pessoa pode acessar.</small></div><button type="button" onClick={() => setSection('members')}>Abrir</button></div>
       <div className="admin-overview-row"><span><ClipboardList size={17}/></span><div><strong>Catálogo de atividades</strong><small>{activities.length} dinâmicas organizadas em {categories.length} categorias.</small></div></div>
-      <p className="admin-honesty-note">Os indicadores acima vêm dos dados atuais do aplicativo. Relatórios de participação, comunicados, edição de conteúdos e auditoria serão ativados nas próximas etapas, após integrar os respectivos registros com segurança.</p>
+      <p className="admin-honesty-note">Os números de membros e atividades são consultados do aplicativo. A participação detalhada depende dos registros enviados pelos membros; o histórico administrativo fica na área Segurança.</p>
     </div> : <div className="admin-members-panel">
       <div className="admin-section-title"><div><span className="eyebrow">CONTAS E PERMISSÕES</span><h2>Gerenciar membros</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Escolha um membro e marque as dinâmicas que ele poderá abrir. As alterações substituem as liberações anteriores.</p>

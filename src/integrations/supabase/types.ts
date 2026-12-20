@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      faith_tip_overrides: {
+        Row: { tip_id: number; title: string; summary: string; reflection: string; action: string; reference: string | null; updated_by: string; updated_at: string }
+        Insert: { tip_id: number; title: string; summary: string; reflection: string; action: string; reference?: string | null; updated_by: string; updated_at?: string }
+        Update: { tip_id?: number; title?: string; summary?: string; reflection?: string; action?: string; reference?: string | null; updated_by?: string; updated_at?: string }
+        Relationships: []
+      }
       admin_quiz_questions: {
         Row: { id: string; question: string; options: string[]; answer: number; category: "Conhecimentos gerais" | "Bíblia" | "Pegadinhas"; difficulty: "Fácil" | "Médio" | "Difícil"; reference: string | null; explanation: string; reflection: string | null; active: boolean; created_by: string; created_at: string; updated_at: string }
         Insert: { id?: string; question: string; options: string[]; answer: number; category: "Conhecimentos gerais" | "Bíblia" | "Pegadinhas"; difficulty: "Fácil" | "Médio" | "Difícil"; reference?: string | null; explanation: string; reflection?: string | null; active?: boolean; created_by: string; created_at?: string; updated_at?: string }

@@ -109,7 +109,7 @@ export function PeacefulWorldGame() {
   const [animalCare, setAnimalCare] = useState(0);
   const [milk, setMilk] = useState(0);
   const [eggs, setEggs] = useState(0);
-  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; dating?: boolean; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
+  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; dating?: boolean; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number; homeStyle?: string; homeVisits?: number; celebrations?: number; plans?: number }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
   const [selectedPerson, setSelectedPerson] = useState('Lia');
 
   useEffect(() => {
@@ -135,10 +135,13 @@ export function PeacefulWorldGame() {
   const personDetails = selectedPerson === 'Lia'
     ? { role: 'Artista da vila', story: 'Lia cresceu desenhando as paisagens da Vila Serena e sonha em organizar uma exposição.', favorite: 'Flores do Jardim Escondido', activity: 'visitar o mirante e desenhar a paisagem' }
     : { role: 'Cuidador do pomar', story: 'Ravi aprendeu a cuidar das árvores com os avós e quer recuperar o pomar antigo.', favorite: 'Frutas do pomar', activity: 'cuidar das árvores e observar a cachoeira' };
-  function addRelationship(points: number, action: 'talk' | 'gift' | 'date' | 'compliment' | 'letter' | 'support' | 'dating' | 'engage' | 'wedding') {
+  function addRelationship(points: number, action: 'talk' | 'gift' | 'date' | 'compliment' | 'letter' | 'support' | 'dating' | 'engage' | 'wedding' | 'home' | 'celebrate' | 'plan') {
     if (action === 'dating' && (relationship.points < 50 || relationship.dating || relationship.married)) return;
     if (action === 'engage' && (relationship.points < 80 || !relationship.dating || relationship.engaged || relationship.married)) return;
     if (action === 'wedding' && (!relationship.engaged || relationship.married)) return;
+    if (action === 'home' && !relationship.married) return;
+    if (action === 'celebrate' && !relationship.married) return;
+    if (action === 'plan' && !relationship.engaged && !relationship.married) return;
     setRelationships(current => {
       const person = current[selectedPerson] ?? { points: 0, stage: 'Conhecidos', dating: false, engaged: false, married: false, affection: 0, notes: 0, outings: 0 };
       const nextPoints = Math.min(100, person.points + points);
@@ -148,8 +151,11 @@ export function PeacefulWorldGame() {
       const affection = (person.affection ?? 0) + (action === 'compliment' || action === 'support' ? 1 : 0);
       const notes = (person.notes ?? 0) + (action === 'letter' ? 1 : 0);
       const outings = (person.outings ?? 0) + (action === 'date' ? 1 : 0);
+      const homeVisits = (person.homeVisits ?? 0) + (action === 'home' ? 1 : 0);
+      const celebrations = (person.celebrations ?? 0) + (action === 'celebrate' ? 1 : 0);
+      const plans = (person.plans ?? 0) + (action === 'plan' ? 1 : 0);
       const stage = married ? 'Casados' : engaged ? 'Noivos' : dating ? 'Namorando' : nextPoints >= 20 ? 'Amigos próximos' : 'Conhecidos';
-      return { ...current, [selectedPerson]: { points: nextPoints, stage, dating, engaged, married, affection, notes, outings } };
+      return { ...current, [selectedPerson]: { ...person, points: nextPoints, stage, dating, engaged, married, affection, notes, outings, homeVisits, celebrations, plans } };
     });
     const messages: Record<string, string> = {
       talk: 'A conversa ajudou vocês a se conhecerem melhor.',
@@ -160,7 +166,10 @@ export function PeacefulWorldGame() {
       support: 'Você ouviu com atenção e ofereceu apoio. Confiança também se constrói nos dias difíceis.',
       dating: 'Vocês conversaram com sinceridade e decidiram começar a namorar.',
       engage: 'Vocês conversaram sobre o futuro e decidiram ficar noivos.',
-      wedding: 'A vila celebrou com vocês. Agora são casados no Mundo Sereno!'
+      wedding: 'A vila celebrou com vocês. Agora são casados no Mundo Sereno!',
+      home: 'Vocês passaram um tempo cuidando do lar e deixando a casa mais acolhedora.',
+      celebrate: 'Vocês comemoraram uma data especial e guardaram mais uma lembrança feliz.',
+      plan: 'Vocês conversaram sobre sonhos e combinaram um novo plano para o futuro.'
     };
     setMessage(messages[action]);
   }
@@ -616,7 +625,26 @@ export function PeacefulWorldGame() {
               <button type="button" disabled={!relationship.engaged || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'wedding')}>🎉 Celebrar casamento</button>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">Romance leve e respeitoso: carinho por palavras, presentes e momentos compartilhados. Convites podem ser recusados na história, e ninguém precisa avançar de etapa. Sem cenas íntimas.</p>
+          {(relationship.engaged || relationship.married) && (
+            <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-3">
+              <div>
+                <p className="font-semibold text-sm">🏡 Nosso lar e planos para o futuro</p>
+                <p className="text-xs text-muted-foreground">Uma vida compartilhada também é feita de escolhas, cuidado e pequenas tarefas em conjunto.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={!relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'home')}>🪴 Cuidar da casa juntos</button>
+                <button type="button" disabled={!relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'celebrate')}>🎂 Comemorar uma data especial</button>
+                <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm" onClick={() => addRelationship(0, 'plan')}>🌟 Conversar sobre sonhos</button>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.homeVisits ?? 0}</strong><span className="text-muted-foreground">Momentos no lar</span></div>
+                <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.celebrations ?? 0}</strong><span className="text-muted-foreground">Comemorações</span></div>
+                <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.plans ?? 0}</strong><span className="text-muted-foreground">Planos feitos</span></div>
+              </div>
+              {relationship.married && <p className="text-xs text-muted-foreground">A casa de vocês é um espaço de parceria: dividir tarefas, organizar os ambientes, conversar sobre decisões e celebrar as conquistas.</p>}
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">Romance leve e respeitoso: carinho por palavras, presentes, apoio e momentos compartilhados. O relacionamento avança por decisões conversadas e respeita os limites de cada personagem.</p>
         </div>
       )}
       {journalOpen && (

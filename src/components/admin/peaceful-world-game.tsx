@@ -201,8 +201,10 @@ export function PeacefulWorldGame() {
         }
         p.x = Math.max(TILE, Math.min((MAP_W - 2) * TILE, p.x)); p.y = Math.max(TILE, Math.min((MAP_H - 2) * TILE, p.y));
         if (interactPressed.current) { interactPressed.current = false; interact(); }
-        camera.current.x += (Math.max(0, Math.min(MAP_W * TILE - WIDTH, p.x - WIDTH / 2)) - camera.current.x) * 0.16;
-        camera.current.y += (Math.max(0, Math.min(MAP_H * TILE - HEIGHT, p.y - HEIGHT / 2)) - camera.current.y) * 0.16;
+        const regionWidth = region.current === 'caverna' ? 34 * TILE : MAP_W * TILE;
+        const regionHeight = region.current === 'caverna' ? 24 * TILE : MAP_H * TILE;
+        camera.current.x += (Math.max(0, Math.min(Math.max(0, regionWidth - WIDTH), p.x - WIDTH / 2)) - camera.current.x) * 0.16;
+        camera.current.y += (Math.max(0, Math.min(Math.max(0, regionHeight - HEIGHT), p.y - HEIGHT / 2)) - camera.current.y) * 0.16;
         if (time - lastSave > 2500) {
           lastSave = time;
           try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, y: p.y, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
@@ -214,7 +216,7 @@ export function PeacefulWorldGame() {
       const startY = Math.floor(camera.current.y / TILE), endY = Math.ceil((camera.current.y + HEIGHT) / TILE);
       for (let ty = startY; ty <= endY; ty++) for (let tx = startX; tx <= endX; tx++) {
         const type = tileAt(tx, ty, region.current), k = keyOf(tx, ty), sx = tx * TILE - camera.current.x, sy = ty * TILE - camera.current.y;
-        const removed = (type === 'tree' && choppedTrees.current.has(k)) || (type === 'rock' && minedRocks.current.has(k)) || (type === 'flower' && collected.current.has(k));
+        const removed = (type === 'tree' && choppedTrees.current.has(k)) || (type === 'rock' && minedRocks.current.has((region.current === 'caverna' ? 'cave-' : '') + k)) || (type === 'flower' && collected.current.has(k)) || (type === 'crystal' && collected.current.has('crystal-' + k));
         drawTile(tx, ty, sx, sy, removed ? 'grass' : type);
       }
 

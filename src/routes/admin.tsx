@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
 import { activities, categories, metadata } from '@/lib/catalog';
@@ -10,12 +10,12 @@ import { savePermissions } from '@/lib/access.functions';
 export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
 
 type Member = { id: string; name: string; email: string; created_at: string };
-type Section = 'overview' | 'members' | 'reports';
+type Section = 'overview' | 'members' | 'reports' | 'notices';
 const modules = [
   { id: 'members', title: 'Membros', description: 'Contas, acessos e permissões', icon: Users, ready: true },
   { id: 'reports', title: 'Relatórios', description: 'Cadastros e participação dos membros', icon: ChartNoAxesCombined, ready: true },
   { id: 'content', title: 'Central de conteúdos', description: 'Quiz, dicas, dinâmicas e Pão Nosso', icon: LibraryBig, ready: false },
-  { id: 'notices', title: 'Comunicados', description: 'Avisos para os participantes', icon: Megaphone, ready: false },
+  { id: 'notices', title: 'Comunicados', description: 'Avisos para os participantes', icon: Megaphone, ready: true },
   { id: 'security', title: 'Segurança', description: 'Permissões e histórico administrativo', icon: Shield, ready: false },
   { id: 'overview', title: 'Visão geral', description: 'Resumo da plataforma', icon: LayoutDashboard, ready: true },
 ] as const;
@@ -29,6 +29,8 @@ function AdminPage() {
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? '');
   const [selected, setSelected] = useState<string[]>([]);
   const [notice, setNotice] = useState('');
+  const [announcementTitle, setAnnouncementTitle] = useState('');
+  const [announcementBody, setAnnouncementBody] = useState('');
   const members = useQuery({ queryKey: ['admin-members'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('profiles').select('id,name,email,created_at').order('created_at', { ascending: false });
     if (error) throw error;
@@ -39,6 +41,11 @@ function AdminPage() {
     const { data, error } = await supabase.from('member_activity_events').select('event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
     if (error) return { events: [], available: false };
     return { events: data ?? [], available: true };
+  }});
+  const announcements = useQuery({ queryKey: ['admin-announcements'], enabled: admin, queryFn: async () => {
+    const { data, error } = await supabase.from('announcements').select('id,title,body,published,created_at').order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data ?? [];
   }});
   const grants = useQuery({ queryKey: ['admin-grants', memberId], enabled: admin && !!memberId, queryFn: async () => {
     const { data, error } = await supabase.from('material_access').select('scope,material_id').eq('user_id', memberId);
@@ -82,6 +89,36 @@ function AdminPage() {
     await qc.invalidateQueries({ queryKey: ['admin-grants', memberId] });
     await qc.invalidateQueries({ queryKey: ['account-access'] });
   }, onError: () => setNotice('Não foi possível salvar. Confira sua conexão e tente novamente.') });
+  const createAnnouncement = useMutation({
+    mutationFn: async () => {
+      if (!user || !announcementTitle.trim() || !announcementBody.trim()) throw new Error('Preencha o título e a mensagem.');
+      const { error } = await supabase.from('announcements').insert({
+        title: announcementTitle.trim(),
+        body: announcementBody.trim(),
+        published: true,
+        created_by: user.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setAnnouncementTitle('');
+      setAnnouncementBody('');
+      setNotice('Comunicado publicado para os membros.');
+      await qc.invalidateQueries({ queryKey: ['admin-announcements'] });
+    },
+    onError: () => setNotice('Não foi possível publicar. A base do Lovable Cloud precisa estar atualizada e sua conexão ativa.'),
+  });
+  const deleteAnnouncement = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('announcements').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setNotice('Comunicado removido.');
+      await qc.invalidateQueries({ queryKey: ['admin-announcements'] });
+    },
+    onError: () => setNotice('Não foi possível remover o comunicado.'),
+  });
   function toggleCategory() {
     const ids = currentCategory.map(a => a.id);
     setSelected(old => categorySelected ? old.filter(id => !ids.includes(id)) : [...new Set([...old, ...ids])]);
@@ -119,7 +156,7 @@ function AdminPage() {
     <div className="admin-module-grid">
       {modules.map(item => {
         const Icon = item.icon;
-        const active = item.id === 'overview' || item.id === 'members' || item.id === 'reports';
+        const active = item.id === 'overview' || item.id === 'members' || item.id === 'reports' || item.id === 'notices';
         return <button type="button" key={item.id} className={`admin-module-card ${active ? 'is-ready' : 'is-planned'} `} onClick={() => active && setSection(item.id as Section)} disabled={!active}>
           <span className="admin-module-icon"><Icon size={19}/></span>
           <span className="admin-module-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
@@ -128,7 +165,20 @@ function AdminPage() {
       })}
     </div>
 
-    {section === 'reports' ? <div className="admin-overview-panel">
+    {section === 'notices' ? <div className="admin-overview-panel">
+      <div className="admin-section-title"><div><span className="eyebrow">COMUNICAÇÃO COM A EQUIPE</span><h2>Publicar comunicado</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
+      <p className="account-muted">Os comunicados publicados aparecem na página inicial dos membros conectados.</p>
+      <label className="admin-label" htmlFor="announcement-title">Título</label>
+      <input id="announcement-title" className="admin-select" maxLength={100} value={announcementTitle} onChange={e => setAnnouncementTitle(e.target.value)} placeholder="Ex.: Aviso sobre o próximo encontro"/>
+      <label className="admin-label" htmlFor="announcement-body">Mensagem</label>
+      <textarea id="announcement-body" className="admin-select admin-announcement-textarea" maxLength={1200} rows={5} value={announcementBody} onChange={e => setAnnouncementBody(e.target.value)} placeholder="Escreva aqui o comunicado para os membros..."/>
+      <div className="admin-announcement-footer"><small>{announcementBody.length}/1200 caracteres</small><button type="button" className="primary-button" disabled={!announcementTitle.trim() || !announcementBody.trim() || createAnnouncement.isPending} onClick={() => { setNotice(''); createAnnouncement.mutate(); }}><Send size={15}/>{createAnnouncement.isPending ? 'Publicando...' : 'Publicar comunicado'}</button></div>
+      {notice && <p className={createAnnouncement.isError || deleteAnnouncement.isError ? 'account-error' : 'account-success'} role="status">{notice}</p>}
+      <h3 className="admin-report-title">Comunicados cadastrados</h3>
+      {announcements.isLoading ? <p className="admin-state">Carregando comunicados...</p> : announcements.error ? <p className="admin-honesty-note">A tabela de comunicados ainda aguarda a atualização do esquema na base do Lovable Cloud. Nenhum aviso será simulado.</p> : !announcements.data?.length ? <p className="admin-state">Nenhum comunicado publicado ainda.</p> : <div className="admin-announcement-list">
+        {announcements.data.map(item => <article className="admin-announcement-item" key={item.id}><div><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString('pt-BR')}</small></div><button type="button" aria-label={'Remover comunicado: ' + item.title} title="Remover comunicado" disabled={deleteAnnouncement.isPending} onClick={() => { if (window.confirm('Deseja remover este comunicado?')) deleteAnnouncement.mutate(item.id); }}><Trash2 size={16}/></button></article>)}
+      </div>}
+    </div> : section === 'reports' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">DADOS REAIS</span><h2>Relatórios de membros</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       {members.isLoading || activityEvents.isLoading ? <p className="admin-state">Carregando dados...</p> : members.error || activityEvents.error ? <p className="account-error">Não foi possível carregar os relatórios.</p> : <>
         <div className="admin-metrics admin-report-metrics">

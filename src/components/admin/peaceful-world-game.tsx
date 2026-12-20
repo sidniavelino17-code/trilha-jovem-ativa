@@ -99,6 +99,57 @@ export function PeacefulWorldGame() {
   const [message, setMessage] = useState('Bem-vindo! Explore o mundo usando as setas ou os controles.');
   const [paused, setPaused] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
+  const [farmOpen, setFarmOpen] = useState(false);
+  const [socialOpen, setSocialOpen] = useState(false);
+  const [farmStage, setFarmStage] = useState<'empty' | 'planted' | 'watered' | 'ready'>('empty');
+  const [animalCare, setAnimalCare] = useState(0);
+  const [milk, setMilk] = useState(0);
+  const [eggs, setEggs] = useState(0);
+  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; married: boolean }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
+  const [selectedPerson, setSelectedPerson] = useState('Lia');
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('trilha-mundo-sereno-social-v1');
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (['empty', 'planted', 'watered', 'ready'].includes(data.farmStage)) setFarmStage(data.farmStage);
+        if (typeof data.animalCare === 'number') setAnimalCare(data.animalCare);
+        if (typeof data.milk === 'number') setMilk(data.milk);
+        if (typeof data.eggs === 'number') setEggs(data.eggs);
+        if (data.relationships && typeof data.relationships === 'object') setRelationships(data.relationships);
+      }
+    } catch { /* Salvamento social opcional. */ }
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem('trilha-mundo-sereno-social-v1', JSON.stringify({ farmStage, animalCare, milk, eggs, relationships })); }
+    catch { /* Salvamento local opcional. */ }
+  }, [farmStage, animalCare, milk, eggs, relationships]);
+
+  const relationship = relationships[selectedPerson] ?? { points: 0, stage: 'Conhecidos', married: false };
+  function addRelationship(points: number, action: 'talk' | 'gift' | 'date' | 'proposal') {
+    if (action === 'proposal' && relationship.points < 80) return;
+    setRelationships(current => {
+      const person = current[selectedPerson] ?? { points: 0, stage: 'Conhecidos', married: false };
+      const nextPoints = Math.min(100, person.points + points);
+      const married = action === 'proposal' ? true : person.married;
+      const stage = married ? 'Casados' : nextPoints >= 80 ? 'Noivos' : nextPoints >= 50 ? 'Namorando' : nextPoints >= 20 ? 'Amigos próximos' : 'Conhecidos';
+      return { ...current, [selectedPerson]: { points: nextPoints, stage, married } };
+    });
+    setMessage(action === 'proposal' ? 'Uma cerimônia especial! Vocês agora são casados no Mundo Sereno.' : action === 'date' ? 'Vocês passearam juntos e tiveram uma conversa especial.' : action === 'gift' ? 'O presente foi recebido com alegria. A amizade ficou mais forte!' : 'Uma boa conversa ajuda a construir confiança.');
+  }
+  function advanceCrop() {
+    if (farmStage === 'empty') { setFarmStage('planted'); setMessage('Você preparou a terra e plantou sementes.'); }
+    else if (farmStage === 'planted') { setFarmStage('watered'); setMessage('Plantação regada. Cuide dela com calma!'); }
+    else if (farmStage === 'watered') { setFarmStage('ready'); setMessage('A plantação amadureceu e está pronta para colher!'); }
+    else { setFarmStage('empty'); setFruitCount(value => value + 2); setMessage('Colheita feita! Você recebeu duas frutas.'); }
+  }
+  function careForAnimals() { setAnimalCare(value => Math.min(10, value + 1)); setMessage('Você alimentou e cuidou dos animais.'); }
+  function collectFarmProducts() {
+    if (animalCare < 1) { setMessage('Cuide dos animais primeiro para recolher os produtos.'); return; }
+    setMilk(value => value + 1); setEggs(value => value + 2); setMessage('Você recolheu 1 leite e 2 ovos da fazenda.');
+  }
 
   useEffect(() => {
     try {
@@ -462,9 +513,50 @@ export function PeacefulWorldGame() {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={farmOpen} onClick={() => setFarmOpen(value => !value)}>🐄 {farmOpen ? 'Fechar fazenda' : 'Fazenda'}</button>
+        <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={socialOpen} onClick={() => setSocialOpen(value => !value)}>💛 {socialOpen ? 'Fechar relações' : 'Relacionamentos'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={journalOpen} onClick={() => setJournalOpen(value => !value)}>📖 {journalOpen ? 'Fechar diário' : 'Diário de exploração'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm active:scale-95" onClick={() => { interactPressed.current = true; }}>✋ Interagir (E)</button>
       </div>
+      {farmOpen && (
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3" aria-label="Fazenda e animais">
+          <div><h3 className="font-bold text-foreground">Fazenda dos Amigos</h3><p className="text-sm text-muted-foreground">Uma horta e um pequeno sítio para cuidar sem pressa.</p></div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">🌱 Plantação</p><p className="font-semibold">{farmStage === 'empty' ? 'Terra livre' : farmStage === 'planted' ? 'Sementes plantadas' : farmStage === 'watered' ? 'Crescendo' : 'Pronta para colher'}</p></div>
+            <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">🐄 Cuidado</p><p className="font-semibold">{animalCare}/10</p></div>
+            <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">🥛 Leite</p><p className="font-semibold">{milk}</p></div>
+            <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">🥚 Ovos</p><p className="font-semibold">{eggs}</p></div>
+          </div>
+          <div className="rounded-xl bg-muted/40 p-3 text-sm"><p className="font-semibold">🐄 Vacas · 🐑 Ovelhas · 🐔 Galinhas</p><p className="text-muted-foreground">Alimente os animais e recolha os produtos quando estiverem bem cuidados.</p></div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={advanceCrop}>{farmStage === 'empty' ? '🌱 Plantar' : farmStage === 'planted' ? '💧 Regar' : farmStage === 'watered' ? '🌾 Verificar colheita' : '🧺 Colher'}</button>
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={careForAnimals}>🌿 Alimentar e cuidar</button>
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={collectFarmProducts}>🥛 Recolher leite e ovos</button>
+          </div>
+          <p className="text-xs text-muted-foreground">O cuidado não tem prazo nem punições. O progresso fica salvo neste navegador.</p>
+        </div>
+      )}
+      {socialOpen && (
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3" aria-label="Relacionamentos">
+          <div><h3 className="font-bold text-foreground">Laços da Vila Serena</h3><p className="text-sm text-muted-foreground">Conheça os moradores, converse, ofereça presentes e construa uma relação respeitosa e recíproca.</p></div>
+          <label className="block text-sm font-medium">Personagem</label>
+          <select className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" value={selectedPerson} onChange={event => setSelectedPerson(event.target.value)}>
+            <option value="Lia">Lia — artista da vila</option><option value="Ravi">Ravi — cuidador do pomar</option>
+          </select>
+          <div className="rounded-xl bg-muted/60 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2"><span className="font-semibold">{selectedPerson}</span><span className="text-sm text-muted-foreground">{relationship.stage}</span></div>
+            <div className="h-2 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-primary transition-all" style={{ width: relationship.points + '%' }} /></div>
+            <p className="text-xs text-muted-foreground">Confiança e carinho: {relationship.points}/100</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(5, 'talk')}>💬 Conversar</button>
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(10, 'gift')}>🌼 Oferecer uma flor</button>
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(15, 'date')}>🌅 Convidar para passeio</button>
+            <button type="button" disabled={relationship.points < 80 || relationship.married} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40" onClick={() => addRelationship(0, 'proposal')}>💍 Pedir em casamento</button>
+          </div>
+          <p className="text-xs text-muted-foreground">Etapas: conhecidos → amizade → namoro → noivado → casamento. O carinho aparece por diálogos, presentes e passeios; sem cenas íntimas. O pedido de casamento só fica disponível com confiança suficiente.</p>
+        </div>
+      )}
       {journalOpen && (
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3" aria-label="Diário de exploração">
           <div>

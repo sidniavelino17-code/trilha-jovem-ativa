@@ -183,7 +183,7 @@ export function PeacefulWorldGame() {
           if (!collected.current.has(i) && Math.abs(p.x + PLAYER_WIDTH / 2 - flowerX) < 27 && Math.abs(p.y + PLAYER_HEIGHT / 2 - flowerY) < 38) {
             collected.current.add(i);
             setFlowerCount(collected.current.size);
-            try { window.localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], blocks: [...builtBlocks.current], wood: woodCount, stone: stoneCount })); } catch { /* armazenamento opcional */ }
+            try { window.localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], blocks: [...builtBlocks.current], wood: woodRef.current, stone: stoneRef.current })); } catch { /* armazenamento opcional */ }
           }
         }
         if (time - lastSave > 3000) {

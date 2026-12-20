@@ -60,7 +60,7 @@ function PaoNossoPage() {
   async function copyMeditation() {
     if (!meditation) return;
     const text = [
-      `FJ1 — 365 Dias com a Palavra`,
+      `FJU — 365 Dias com a Palavra`,
       meditation.title,
       meditation.scripture,
       meditation.message,

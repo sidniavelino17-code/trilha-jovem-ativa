@@ -7,6 +7,8 @@ const WORLD_WIDTH = 16000;
 const PLAYER_WIDTH = 28;
 const PLAYER_HEIGHT = 42;
 const SAVE_KEY = 'trilha-mundo-sereno-v1';
+const TREE_COUNT = 52;
+const ROCK_COUNT = 36;
 
 function groundAt(x: number) {
   return 390 + Math.sin(x / 520) * 24 + Math.sin(x / 175) * 9 + Math.sin(x / 1180) * 18;
@@ -23,19 +25,32 @@ export function PeacefulWorldGame() {
   const player = useRef<Player>({ x: 120, y: 300, vx: 0, vy: 0, grounded: false });
   const camera = useRef(0);
   const collected = useRef(new Set<number>());
+  const choppedTrees = useRef(new Set<number>());
+  const minedRocks = useRef(new Set<number>());
+  const builtBlocks = useRef(new Set<number>());
+  const interactPressed = useRef(false);
+  const buildPressed = useRef(false);
   const [flowerCount, setFlowerCount] = useState(0);
+  const [woodCount, setWoodCount] = useState(0);
+  const [stoneCount, setStoneCount] = useState(0);
+  const [message, setMessage] = useState('');
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(SAVE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as { x?: number; flowers?: number[] };
+        const parsed = JSON.parse(saved) as { x?: number; flowers?: number[]; trees?: number[]; rocks?: number[]; blocks?: number[]; wood?: number; stone?: number };
         if (typeof parsed.x === 'number') player.current.x = Math.max(40, Math.min(WORLD_WIDTH - 80, parsed.x));
         if (Array.isArray(parsed.flowers)) {
           collected.current = new Set(parsed.flowers.filter((item) => Number.isInteger(item) && item >= 0));
           setFlowerCount(collected.current.size);
         }
+        if (Array.isArray(parsed.trees)) choppedTrees.current = new Set(parsed.trees);
+        if (Array.isArray(parsed.rocks)) minedRocks.current = new Set(parsed.rocks);
+        if (Array.isArray(parsed.blocks)) builtBlocks.current = new Set(parsed.blocks);
+        if (typeof parsed.wood === 'number') setWoodCount(parsed.wood);
+        if (typeof parsed.stone === 'number') setStoneCount(parsed.stone);
       }
     } catch {
       // O jogo continua normalmente mesmo se o armazenamento local estiver indisponível.
@@ -46,6 +61,8 @@ export function PeacefulWorldGame() {
     const down = (event: KeyboardEvent) => {
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' ', 'a', 'A', 'd', 'D', 'w', 'W'].includes(event.key)) event.preventDefault();
       keys.current.add(event.key.toLowerCase() === ' ' ? 'space' : event.key.toLowerCase());
+      if (event.key.toLowerCase() === 'e' && !event.repeat) interactPressed.current = true;
+      if (event.key.toLowerCase() === 'b' && !event.repeat) buildPressed.current = true;
     };
     const up = (event: KeyboardEvent) => keys.current.delete(event.key.toLowerCase() === ' ' ? 'space' : event.key.toLowerCase());
     window.addEventListener('keydown', down);
@@ -89,7 +106,67 @@ export function PeacefulWorldGame() {
           p.vy = 0;
           p.grounded = true;
         }
+
         camera.current += (Math.max(0, Math.min(WORLD_WIDTH - WIDTH, p.x - WIDTH * 0.38)) - camera.current) * 0.09;
+
+        const saveWorld = (nextWood = woodCount, nextStone = stoneCount) => {
+          try {
+            window.localStorage.setItem(SAVE_KEY, JSON.stringify({
+              x: p.x, flowers: [...collected.current], trees: [...choppedTrees.current],
+              rocks: [...minedRocks.current], blocks: [...builtBlocks.current],
+              wood: nextWood, stone: nextStone,
+            }));
+          } catch { /* armazenamento opcional */ }
+        };
+
+        if (interactPressed.current) {
+          interactPressed.current = false;
+          let nearestTree = -1;
+          let nearestTreeDistance = 76;
+          for (let i = 0; i < TREE_COUNT; i++) {
+            const treeX = 170 + i * 310 + hash(i + 30) * 90;
+            const distance = Math.abs(p.x + PLAYER_WIDTH / 2 - treeX);
+            if (!choppedTrees.current.has(i) && distance < nearestTreeDistance) {
+              nearestTree = i;
+              nearestTreeDistance = distance;
+            }
+          }
+          let nearestRock = -1;
+          let nearestRockDistance = 76;
+          for (let i = 0; i < ROCK_COUNT; i++) {
+            const rockX = 420 + i * 445 + hash(i + 90) * 110;
+            const distance = Math.abs(p.x + PLAYER_WIDTH / 2 - rockX);
+            if (!minedRocks.current.has(i) && distance < nearestRockDistance) {
+              nearestRock = i;
+              nearestRockDistance = distance;
+            }
+          }
+          if (nearestTree >= 0 && nearestTreeDistance <= nearestRockDistance) {
+            choppedTrees.current.add(nearestTree);
+            setWoodCount(value => { const next = value + 3; saveWorld(next); return next; });
+            setMessage('Você encontrou 3 madeiras!');
+          } else if (nearestRock >= 0) {
+            minedRocks.current.add(nearestRock);
+            setStoneCount(value => { const next = value + 2; saveWorld(woodCount, next); return next; });
+            setMessage('Você encontrou 2 pedras!');
+          } else {
+            setMessage('Aproxime-se de uma árvore ou pedra para coletar.');
+          }
+        }
+
+        if (buildPressed.current) {
+          buildPressed.current = false;
+          const blockX = Math.round((p.x + 52) / 48);
+          if (woodCount >= 3 && !builtBlocks.current.has(blockX)) {
+            builtBlocks.current.add(blockX);
+            setWoodCount(value => { const next = value - 3; saveWorld(next); return next; });
+            setMessage('Bloco de madeira colocado!');
+          } else if (builtBlocks.current.has(blockX)) {
+            setMessage('Já existe um bloco nesse lugar.');
+          } else {
+            setMessage('Você precisa de 3 madeiras para construir.');
+          }
+        }
 
         for (let i = Math.max(0, Math.floor((p.x - 100) / 410)); i < Math.min(40, Math.ceil((p.x + 100) / 410)); i++) {
           const flowerX = 260 + i * 410;
@@ -97,7 +174,7 @@ export function PeacefulWorldGame() {
           if (!collected.current.has(i) && Math.abs(p.x + PLAYER_WIDTH / 2 - flowerX) < 27 && Math.abs(p.y + PLAYER_HEIGHT / 2 - flowerY) < 38) {
             collected.current.add(i);
             setFlowerCount(collected.current.size);
-            try { window.localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, flowers: [...collected.current] })); } catch { /* armazenamento opcional */ }
+            try { window.localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], blocks: [...builtBlocks.current], wood: woodCount, stone: stoneCount })); } catch { /* armazenamento opcional */ }
           }
         }
       }
@@ -157,6 +234,7 @@ export function PeacefulWorldGame() {
       const firstTree = Math.max(0, Math.floor(cam / 310) - 1);
       const lastTree = Math.ceil((cam + WIDTH) / 310) + 1;
       for (let i = firstTree; i <= lastTree; i++) {
+        if (choppedTrees.current.has(i)) continue;
         const worldX = 170 + i * 310 + hash(i + 30) * 90;
         const x = worldX - cam;
         const ground = groundAt(worldX);
@@ -166,6 +244,30 @@ export function PeacefulWorldGame() {
         ctx.beginPath(); ctx.arc(x, ground - treeHeight, 29, 0, Math.PI * 2); ctx.arc(x - 19, ground - treeHeight + 12, 21, 0, Math.PI * 2); ctx.arc(x + 19, ground - treeHeight + 13, 22, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(202,231,153,0.6)'; ctx.fillRect(x - 10, ground - treeHeight - 14, 8, 7);
         ctx.fillStyle = '#6c9c59'; ctx.beginPath(); ctx.ellipse(x + 48, ground - 8, 20, 9, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+
+      // Pedras para coleta
+      for (let i = Math.max(0, Math.floor((cam - 420) / 445)); i < Math.min(ROCK_COUNT, Math.ceil((cam + WIDTH - 420) / 445)); i++) {
+        if (minedRocks.current.has(i)) continue;
+        const worldX = 420 + i * 445 + hash(i + 90) * 110;
+        const x = worldX - cam;
+        const y = groundAt(worldX);
+        ctx.fillStyle = '#87949a';
+        ctx.beginPath(); ctx.ellipse(x, y - 8, 15, 10, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#c3d0d0';
+        ctx.beginPath(); ctx.ellipse(x - 4, y - 12, 5, 3, -0.3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Blocos simples construídos pelo jogador
+      for (const block of builtBlocks.current) {
+        const worldX = block * 48;
+        const x = worldX - cam;
+        if (x < -50 || x > WIDTH + 50) continue;
+        const y = groundAt(worldX);
+        ctx.fillStyle = '#b98559'; ctx.fillRect(x - 21, y - 24, 42, 24);
+        ctx.strokeStyle = '#805a40'; ctx.lineWidth = 2; ctx.strokeRect(x - 21, y - 24, 42, 24);
+        ctx.beginPath(); ctx.moveTo(x, y - 24); ctx.lineTo(x, y); ctx.stroke();
       }
 
       // Casinhas acolhedoras
@@ -235,15 +337,17 @@ export function PeacefulWorldGame() {
           <h2 className="text-2xl font-bold tracking-tight text-foreground">Mundo Sereno</h2>
           <p className="mt-1 text-sm text-muted-foreground">Um lugar para caminhar, descobrir e descansar.</p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-sm">
-          <span aria-hidden="true">🌼</span><strong>{flowerCount}</strong><span className="text-muted-foreground">flores encontradas</span>
+        <div className="flex flex-wrap gap-2 text-sm">
+          <span className="rounded-full border border-border bg-card px-3 py-2">🌼 {flowerCount}</span>
+          <span className="rounded-full border border-border bg-card px-3 py-2">🪵 {woodCount}</span>
+          <span className="rounded-full border border-border bg-card px-3 py-2">🪨 {stoneCount}</span>
         </div>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="block w-full" style={{ aspectRatio: '16 / 9', imageRendering: 'pixelated' }} aria-label="Mundo 2D: use as setas ou os botões para explorar" />
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-3 py-3">
-          <p className="text-xs text-muted-foreground">← → mover · Espaço ou ↑ pular</p>
+          <p className="text-xs text-muted-foreground">← → mover · Espaço/↑ pular · E coletar · B construir</p>
           <div className="flex gap-2">
             <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted" onClick={() => setPaused(value => !value)}>{paused ? 'Continuar' : 'Pausar'}</button>
             <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted" onClick={resetPosition}>Voltar ao início</button>
@@ -251,13 +355,18 @@ export function PeacefulWorldGame() {
         </div>
       </div>
 
+      {message && <p className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground" role="status">{message}</p>}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <button type="button" className="rounded-xl border border-border bg-card px-3 py-3 text-sm font-medium shadow-sm active:scale-95" onClick={() => { interactPressed.current = true; }}>✋ Coletar (E)</button>
+        <button type="button" className="rounded-xl border border-border bg-card px-3 py-3 text-sm font-medium shadow-sm active:scale-95" onClick={() => { buildPressed.current = true; }}>🪵 Construir (3)</button>
+      </div>
       <div className="grid grid-cols-3 gap-3 sm:max-w-xs">
         <button type="button" aria-label="Mover para a esquerda" className="rounded-xl border border-border bg-card py-4 text-2xl shadow-sm active:scale-95" onPointerDown={() => press('arrowleft')} onPointerUp={() => release('arrowleft')} onPointerLeave={() => release('arrowleft')} onPointerCancel={() => release('arrowleft')}>←</button>
         <button type="button" aria-label="Pular" className="rounded-xl border border-border bg-card py-4 text-2xl shadow-sm active:scale-95" onPointerDown={() => press('space')} onPointerUp={() => release('space')} onPointerLeave={() => release('space')} onPointerCancel={() => release('space')}>↑</button>
         <button type="button" aria-label="Mover para a direita" className="rounded-xl border border-border bg-card py-4 text-2xl shadow-sm active:scale-95" onPointerDown={() => press('arrowright')} onPointerUp={() => release('arrowright')} onPointerLeave={() => release('arrowright')} onPointerCancel={() => release('arrowright')}>→</button>
       </div>
 
-      <p className="text-xs leading-relaxed text-muted-foreground">O mundo é livre e sem inimigos ou cronômetros. Seu passeio e as flores encontradas ficam salvos neste aparelho ou navegador.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">O mundo é livre e sem inimigos ou cronômetros. Colete madeira e pedras, construa pequenos blocos e explore no seu ritmo. O progresso fica salvo neste aparelho ou navegador.</p>
     </section>
   );
 }

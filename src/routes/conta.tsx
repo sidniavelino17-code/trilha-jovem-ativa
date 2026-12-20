@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { ArrowLeft, Mail, LogOut, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
@@ -14,7 +14,7 @@ function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState('');
-  async function requestAccess(event: React.FormEvent<HTMLFormElement>) {
+  async function requestAccess(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setMessage('');
     const { error } = await supabase.auth.signInWithOtp({

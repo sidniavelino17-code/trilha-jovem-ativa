@@ -36,8 +36,8 @@ function AdminPage() {
   const activityEvents = useQuery({ queryKey: ['admin-activity-events'], enabled: admin, queryFn: async () => {
     const since = new Date(); since.setDate(since.getDate() - 30);
     const { data, error } = await supabase.from('member_activity_events').select('event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
-    if (error) throw error;
-    return data ?? [];
+    if (error) return { events: [], available: false };
+    return { events: data ?? [], available: true };
   }});
   const grants = useQuery({ queryKey: ['admin-grants', memberId], enabled: admin && !!memberId, queryFn: async () => {
     const { data, error } = await supabase.from('material_access').select('scope,material_id').eq('user_id', memberId);
@@ -119,12 +119,13 @@ function AdminPage() {
           <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{memberReport.recent}</strong><small>Últimos 30 dias</small></article>
         </div>
                 <h3 className="admin-report-title">Participação nos últimos 30 dias</h3>
+        {!activityEvents.data?.available && <p className="admin-honesty-note">O acompanhamento central de participação está preparado no código, mas ainda aguarda a atualização do esquema na base do Lovable Cloud. Até lá, estes indicadores aparecem zerados; os dados de cadastro acima continuam sendo consultados normalmente.</p>}
         <div className="admin-metrics admin-report-metrics">
-          <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'dynamic_completed').length ?? 0}</strong><small>Dinâmicas concluídas</small></article>
-          <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'quiz_completed').length ?? 0}</strong><small>Rodadas de quiz</small></article>
-          <article className="admin-metric"><span><LibraryBig size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'tip_read').length ?? 0}</strong><small>Dicas lidas</small></article>
-          <article className="admin-metric"><span><LayoutDashboard size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'daily_challenge_completed').length ?? 0}</strong><small>Desafios concluídos</small></article>
-          <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activityEvents.data?.filter(e => e.event_type === 'pao_nosso_read').length ?? 0}</strong><small>Meditações lidas</small></article>
+          <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'dynamic_completed').length ?? 0}</strong><small>Dinâmicas concluídas</small></article>
+          <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'quiz_completed').length ?? 0}</strong><small>Rodadas de quiz</small></article>
+          <article className="admin-metric"><span><LibraryBig size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'tip_read').length ?? 0}</strong><small>Dicas lidas</small></article>
+          <article className="admin-metric"><span><LayoutDashboard size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'daily_challenge_completed').length ?? 0}</strong><small>Desafios concluídos</small></article>
+          <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'pao_nosso_read').length ?? 0}</strong><small>Meditações lidas</small></article>
         </div>
         <h3 className="admin-report-title">Novos cadastros — últimos 6 meses</h3>
         <div className="admin-report-bars" role="img" aria-label="Quantidade de novos cadastros por mês">

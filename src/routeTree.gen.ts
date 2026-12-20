@@ -18,6 +18,8 @@ import { Route as BrincadeirasRouteImport } from './routes/brincadeiras'
 import { Route as DesafioDoDiaRouteImport } from './routes/desafio-do-dia'
 import { Route as FiftyDicasRouteImport } from './routes/50-dicas'
 import { Route as PaoNossoRouteImport } from './routes/pao-nosso'
+import { Route as JornadaRouteImport } from './routes/jornada'
+import { Route as TorneiosRouteImport } from './routes/torneios'
 
 const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
 const InicioRoute = InicioRouteImport.update({ id: '/inicio', path: '/inicio', getParentRoute: () => rootRouteImport } as any)
@@ -31,6 +33,8 @@ const BrincadeirasRoute = BrincadeirasRouteImport.update({ id: '/brincadeiras', 
 const DesafioDoDiaRoute = DesafioDoDiaRouteImport.update({ id: '/desafio-do-dia', path: '/desafio-do-dia', getParentRoute: () => rootRouteImport } as any)
 const FiftyDicasRoute = FiftyDicasRouteImport.update({ id: '/50-dicas', path: '/50-dicas', getParentRoute: () => rootRouteImport } as any)
 const PaoNossoRoute = PaoNossoRouteImport.update({ id: '/pao-nosso', path: '/pao-nosso', getParentRoute: () => rootRouteImport } as any)
+const JornadaRoute = JornadaRouteImport.update({ id: '/jornada', path: '/jornada', getParentRoute: () => rootRouteImport } as any)
+const TorneiosRoute = TorneiosRouteImport.update({ id: '/torneios', path: '/torneios', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -45,6 +49,8 @@ export interface FileRoutesByFullPath {
   '/desafio-do-dia': typeof DesafioDoDiaRoute
   '/50-dicas': typeof FiftyDicasRoute
   '/pao-nosso': typeof PaoNossoRoute
+  '/jornada': typeof JornadaRoute
+  '/torneios': typeof TorneiosRoute
 }
 export interface FileRoutesByTo extends FileRoutesByFullPath {}
 export interface FileRoutesById {
@@ -61,13 +67,15 @@ export interface FileRoutesById {
   '/desafio-do-dia': typeof DesafioDoDiaRoute
   '/50-dicas': typeof FiftyDicasRoute
   '/pao-nosso': typeof PaoNossoRoute
+  '/jornada': typeof JornadaRoute
+  '/torneios': typeof TorneiosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso'
+  fullPaths: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso'
-  id: '__root__' | '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso'
+  to: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios'
+  id: '__root__' | '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -83,6 +91,8 @@ export interface RootRouteChildren {
   DesafioDoDiaRoute: typeof DesafioDoDiaRoute
   FiftyDicasRoute: typeof FiftyDicasRoute
   PaoNossoRoute: typeof PaoNossoRoute
+  JornadaRoute: typeof JornadaRoute
+  TorneiosRoute: typeof TorneiosRoute
 }
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
@@ -98,11 +108,13 @@ declare module '@tanstack/react-router' {
     '/desafio-do-dia': { id: '/desafio-do-dia'; path: '/desafio-do-dia'; fullPath: '/desafio-do-dia'; preLoaderRoute: typeof DesafioDoDiaRouteImport; parentRoute: typeof rootRouteImport }
     '/50-dicas': { id: '/50-dicas'; path: '/50-dicas'; fullPath: '/50-dicas'; preLoaderRoute: typeof FiftyDicasRouteImport; parentRoute: typeof rootRouteImport }
     '/pao-nosso': { id: '/pao-nosso'; path: '/pao-nosso'; fullPath: '/pao-nosso'; preLoaderRoute: typeof PaoNossoRouteImport; parentRoute: typeof rootRouteImport }
+    '/jornada': { id: '/jornada'; path: '/jornada'; fullPath: '/jornada'; preLoaderRoute: typeof JornadaRouteImport; parentRoute: typeof rootRouteImport }
+    '/torneios': { id: '/torneios'; path: '/torneios'; fullPath: '/torneios'; preLoaderRoute: typeof TorneiosRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute, InicioRoute, ProgressoRoute, CategoriaSlugRoute, DinamicaSlugRoute,
-  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute, FiftyDicasRoute, PaoNossoRoute,
+  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute, FiftyDicasRoute, PaoNossoRoute, JornadaRoute, TorneiosRoute,
 }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()
 

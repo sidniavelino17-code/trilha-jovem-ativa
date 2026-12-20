@@ -752,3 +752,31 @@ body {
 .admin-custom-quiz-actions button{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:9px;background:var(--background);color:var(--foreground)}
 .admin-announcement-footer>div .primary-button{white-space:nowrap}
 @media(max-width:380px){.admin-quiz-fields{grid-template-columns:1fr}.admin-announcement-footer>div{width:100%;flex-wrap:wrap}.admin-announcement-footer>div .primary-button{flex:1;justify-content:center}}
+
+/* Jornada do Jovem e torneios de conhecimento */
+.journey-overview,.tournament-setup,.tournament-result{padding:19px;border:1px solid var(--border);border-radius:16px;background:var(--card);margin:16px 0 20px}
+.journey-overview-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--accent-ink);font-size:10px;font-weight:800;letter-spacing:.6px}
+.journey-overview-top span{display:flex;align-items:center;gap:7px}.journey-overview-top strong{color:var(--muted-foreground);font-size:9px;letter-spacing:0}
+.journey-main-stat{display:flex;align-items:baseline;gap:10px;margin:19px 0 8px}.journey-main-stat strong{font-family:'Manrope',sans-serif;font-size:38px;font-weight:800;color:var(--accent-ink)}.journey-main-stat span{font-size:11px;color:var(--muted-foreground)}
+.journey-overview>p{font-size:10px;color:var(--muted-foreground);margin-top:9px}
+.journey-mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px;padding-top:15px;border-top:1px solid var(--border)}
+.journey-mini-stats div{display:grid;gap:4px;text-align:center}.journey-mini-stats strong{font-family:'Manrope',sans-serif;font-size:19px}.journey-mini-stats span{font-size:9px;color:var(--muted-foreground)}
+.journey-actions{display:grid;gap:9px;margin:18px 0 24px}.journey-actions a,.journey-inline-link{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--border);border-radius:13px;background:var(--card);text-decoration:none}
+.journey-actions a>span,.journey-inline-link>span{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:var(--accent-soft);color:var(--accent-ink)}
+.journey-actions a>div,.journey-inline-link>div{display:grid;gap:4px;flex:1;min-width:0}.journey-actions strong,.journey-inline-link strong{font-size:11px}.journey-actions small,.journey-inline-link small{font-size:9px;color:var(--muted-foreground);line-height:1.4}.journey-actions a>svg,.journey-inline-link>svg{color:var(--muted-foreground);flex-shrink:0}
+.journey-achievements{margin:22px 0}.journey-badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.journey-badge{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:13px;border:1px solid var(--border);border-radius:13px;background:var(--card)}
+.journey-badge>span{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--secondary);color:var(--muted-foreground)}
+.journey-badge.unlocked{border-color:oklch(from var(--accent) l c h / .45);background:var(--accent-soft)}.journey-badge.unlocked>span{background:var(--card);color:var(--accent-ink)}
+.journey-badge strong{font-size:10px;line-height:1.35}.journey-badge small{font-size:9px;color:var(--muted-foreground);line-height:1.4;min-height:25px}.journey-badge em{font-size:8px;font-style:normal;font-weight:800;color:var(--muted-foreground)}.journey-badge.unlocked em{color:var(--accent-ink)}
+.journey-empty{font-size:11px;line-height:1.6;color:var(--muted-foreground);padding:14px;border:1px dashed var(--border);border-radius:12px}
+.journey-inline-link{margin:15px 0 18px}
+.tournament-setup{text-align:left}.tournament-intro-icon{display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);margin-bottom:12px}
+.tournament-setup h2{font-size:17px;margin-bottom:6px}.tournament-setup>p{font-size:11px;line-height:1.55;color:var(--muted-foreground);margin-bottom:17px}
+.tournament-setup label{display:block;font-size:10px;font-weight:800;margin:13px 0 6px}.tournament-setup select{width:100%;height:45px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--background);color:var(--foreground);font:inherit;font-size:11px;margin-bottom:5px}
+.tournament-setup .primary-button{margin-top:17px}.tournament-bank-note{display:block;text-align:center;font-size:9px;color:var(--muted-foreground);line-height:1.5;margin-top:12px}
+.tournament-result{display:flex;flex-direction:column;align-items:center;text-align:center;gap:11px;padding:27px 19px}.tournament-result>svg{color:var(--accent-ink)}.tournament-result>strong{font-family:'Manrope',sans-serif;font-size:38px;font-weight:800}.tournament-result>p{font-size:11px;color:var(--muted-foreground);line-height:1.5}.tournament-result .primary-button,.tournament-result .secondary-button{width:100%;margin-top:5px}
+.tournament-question{margin-top:12px}.tournament-question h2{font-size:17px;line-height:1.5;margin:16px 0}
+.tournament-history{margin:22px 0}.tournament-history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--border)}.tournament-history-row>span{display:grid;gap:4px;min-width:0}.tournament-history-row strong{font-size:11px}.tournament-history-row small{font-size:9px;color:var(--muted-foreground)}.tournament-history-row>strong{font-family:'Manrope',sans-serif;font-size:14px;color:var(--accent-ink);white-space:nowrap}
+.tournament-history .section-heading>a{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--accent-ink);text-decoration:none}
+@media(max-width:360px){.journey-badge-grid{grid-template-columns:1fr}.journey-overview-top{align-items:flex-start;flex-direction:column}}

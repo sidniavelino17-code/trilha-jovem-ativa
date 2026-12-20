@@ -1,20 +1,24 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2 } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2, Search, ExternalLink } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
 import { activities, categories, metadata } from '@/lib/catalog';
 import { savePermissions } from '@/lib/access.functions';
+import { questionBank, TOTAL_QUESTIONS } from '@/lib/quiz-questions';
+import { faithTips } from '@/lib/faith-tips';
 
 export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
 
 type Member = { id: string; name: string; email: string; created_at: string };
-type Section = 'overview' | 'members' | 'reports' | 'notices';
+type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content';
+type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip';
+type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica'; title: string; description: string; detail: string };
 const modules = [
   { id: 'members', title: 'Membros', description: 'Contas, acessos e permissões', icon: Users, ready: true },
   { id: 'reports', title: 'Relatórios', description: 'Cadastros e participação dos membros', icon: ChartNoAxesCombined, ready: true },
-  { id: 'content', title: 'Central de conteúdos', description: 'Quiz, dicas, dinâmicas e Pão Nosso', icon: LibraryBig, ready: false },
+  { id: 'content', title: 'Central de conteúdos', description: 'Consulte e organize os materiais do aplicativo', icon: LibraryBig, ready: true },
   { id: 'notices', title: 'Comunicados', description: 'Avisos para os participantes', icon: Megaphone, ready: true },
   { id: 'security', title: 'Segurança', description: 'Permissões e histórico administrativo', icon: Shield, ready: false },
   { id: 'overview', title: 'Visão geral', description: 'Resumo da plataforma', icon: LayoutDashboard, ready: true },
@@ -31,6 +35,8 @@ function AdminPage() {
   const [notice, setNotice] = useState('');
   const [announcementTitle, setAnnouncementTitle] = useState('');
   const [announcementBody, setAnnouncementBody] = useState('');
+  const [contentSearch, setContentSearch] = useState('');
+  const [contentFilter, setContentFilter] = useState<ContentFilter>('all');
   const members = useQuery({ queryKey: ['admin-members'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('profiles').select('id,name,email,created_at').order('created_at', { ascending: false });
     if (error) throw error;
@@ -56,6 +62,14 @@ function AdminPage() {
     if (grants.data) setSelected([...new Set(grants.data.flatMap(g => g.scope === 'all' && g.material_id === '*' ? activities.map(a => a.id) : g.scope === 'category' ? activities.filter(a => a.category === g.material_id).map(a => a.id) : g.scope === 'activity' ? [g.material_id] : []))]);
   }, [grants.data]);
   const currentCategory = useMemo(() => activities.filter(a => a.category === categoryId), [categoryId]);
+  const contentItems = useMemo<AdminContentItem[]>(() => {
+    const activityItems: AdminContentItem[] = activities.map(item => ({ id: 'activity-' + item.id, kind: 'Dinâmica', title: item.title, description: item.summary, detail: categories.find(category => category.id === item.category)?.name ?? 'Dinâmica' }));
+    const quizItems: AdminContentItem[] = questionBank.map((item, index) => ({ id: 'quiz-' + index, kind: 'Pergunta', title: item.question, description: item.explanation, detail: item.category + ' · ' + item.difficulty }));
+    const tipItems: AdminContentItem[] = faithTips.map(item => ({ id: 'tip-' + item.id, kind: 'Dica', title: item.title, description: item.summary, detail: item.reference ?? 'Reflexão e prática' }));
+    const all = [...activityItems, ...quizItems, ...tipItems];
+    const term = contentSearch.trim().toLocaleLowerCase('pt-BR');
+    return all.filter(item => (contentFilter === 'all' || (contentFilter === 'activity' && item.kind === 'Dinâmica') || (contentFilter === 'quiz' && item.kind === 'Pergunta') || (contentFilter === 'tip' && item.kind === 'Dica')) && (!term || `${item.title} ${item.description} ${item.detail}`.toLocaleLowerCase('pt-BR').includes(term)));
+  }, [contentFilter, contentSearch]);
   const filteredMembers = useMemo(() => (members.data ?? []).filter(m => ((m.name ?? '') + ' ' + (m.email ?? '')).toLocaleLowerCase('pt-BR').includes(memberSearch.trim().toLocaleLowerCase('pt-BR'))), [members.data, memberSearch]);
   useEffect(() => {
     if (filteredMembers.length && !filteredMembers.some(m => m.id === memberId)) {
@@ -156,7 +170,7 @@ function AdminPage() {
     <div className="admin-module-grid">
       {modules.map(item => {
         const Icon = item.icon;
-        const active = item.id === 'overview' || item.id === 'members' || item.id === 'reports' || item.id === 'notices';
+        const active = item.ready;
         return <button type="button" key={item.id} className={`admin-module-card ${active ? 'is-ready' : 'is-planned'} `} onClick={() => active && setSection(item.id as Section)} disabled={!active}>
           <span className="admin-module-icon"><Icon size={19}/></span>
           <span className="admin-module-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
@@ -165,7 +179,37 @@ function AdminPage() {
       })}
     </div>
 
-    {section === 'notices' ? <div className="admin-overview-panel">
+    {section === 'content' ? <div className="admin-overview-panel">
+      <div className="admin-section-title"><div><span className="eyebrow">BIBLIOTECA DO APLICATIVO</span><h2>Central de conteúdos</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
+      <p className="account-muted">Consulte os materiais que já estão cadastrados no Trilha Jovem Ativa. Esta primeira etapa é de consulta; a edição e publicação pelo ADM serão conectadas com segurança na próxima etapa.</p>
+      <div className="admin-metrics admin-content-metrics">
+        <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activities.length}</strong><small>Dinâmicas</small></article>
+        <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{TOTAL_QUESTIONS}</strong><small>Perguntas do quiz</small></article>
+        <article className="admin-metric"><span><LibraryBig size={16}/></span><strong>{faithTips.length}</strong><small>50 Dicas</small></article>
+      </div>
+      <div className="admin-content-links">
+        <Link to="/brincadeiras"><BookOpenCheck size={15}/> Abrir dinâmicas <ExternalLink size={13}/></Link>
+        <Link to="/quiz"><ClipboardList size={15}/> Abrir quiz <ExternalLink size={13}/></Link>
+        <Link to="/50-dicas"><LibraryBig size={15}/> Abrir 50 Dicas <ExternalLink size={13}/></Link>
+        <Link to="/pao-nosso"><BookOpenCheck size={15}/> Abrir Pão Nosso <ExternalLink size={13}/></Link>
+        <Link to="/desafio-do-dia"><LayoutDashboard size={15}/> Abrir Desafio do Dia <ExternalLink size={13}/></Link>
+      </div>
+      <label className="admin-label" htmlFor="content-search">Buscar no catálogo</label>
+      <div className="admin-content-search"><Search size={17}/><input id="content-search" type="search" value={contentSearch} onChange={event => setContentSearch(event.target.value)} placeholder="Digite um título, pergunta ou tema..."/></div>
+      <div className="admin-content-filters" role="group" aria-label="Filtrar tipo de conteúdo">
+        <button type="button" className={contentFilter === 'all' ? 'active' : ''} onClick={() => setContentFilter('all')}>Todos</button>
+        <button type="button" className={contentFilter === 'activity' ? 'active' : ''} onClick={() => setContentFilter('activity')}>Dinâmicas</button>
+        <button type="button" className={contentFilter === 'quiz' ? 'active' : ''} onClick={() => setContentFilter('quiz')}>Quiz</button>
+        <button type="button" className={contentFilter === 'tip' ? 'active' : ''} onClick={() => setContentFilter('tip')}>Dicas</button>
+      </div>
+      <div className="admin-content-result-head"><strong>{contentItems.length} resultados</strong><small>Catálogo atual do aplicativo</small></div>
+      <div className="admin-content-list">
+        {contentItems.slice(0, 80).map(item => <article className="admin-content-item" key={item.id}><div><span>{item.kind} · {item.detail}</span><strong>{item.title}</strong><p>{item.description}</p></div></article>)}
+        {!contentItems.length && <p className="admin-state">Nenhum conteúdo encontrado com essa busca.</p>}
+      </div>
+      {contentItems.length > 80 && <p className="admin-honesty-note">Mostrando os primeiros 80 resultados. Refine a busca para localizar outros itens. O catálogo completo permanece disponível.</p>}
+      <p className="admin-honesty-note">Pão Nosso e Desafio do Dia já estão disponíveis pelos atalhos acima. A edição direta desses materiais ainda não está habilitada: ela exige uma camada de conteúdo administrável e integração com as telas públicas, para que nenhuma alteração fique apenas salva no painel sem aparecer para os membros.</p>
+    </div> : section === 'notices' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">COMUNICAÇÃO COM A EQUIPE</span><h2>Publicar comunicado</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Os comunicados publicados aparecem na página inicial dos membros conectados.</p>
       <label className="admin-label" htmlFor="announcement-title">Título</label>

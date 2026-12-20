@@ -8,13 +8,14 @@ import { activities, categories, metadata } from '@/lib/catalog';
 import { savePermissions } from '@/lib/access.functions';
 import { questionBank, TOTAL_QUESTIONS } from '@/lib/quiz-questions';
 import { faithTips } from '@/lib/faith-tips';
+import { dailyChallenges } from '@/lib/daily-challenge';
 
 export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
 
 type Member = { id: string; name: string; email: string; created_at: string };
 type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content';
-type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip';
-type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica'; title: string; description: string; detail: string };
+type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip' | 'challenge';
+type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica' | 'Desafio'; title: string; description: string; detail: string };
 const modules = [
   { id: 'members', title: 'Membros', description: 'Contas, acessos e permissões', icon: Users, ready: true },
   { id: 'reports', title: 'Relatórios', description: 'Cadastros e participação dos membros', icon: ChartNoAxesCombined, ready: true },
@@ -66,9 +67,10 @@ function AdminPage() {
     const activityItems: AdminContentItem[] = activities.map(item => ({ id: 'activity-' + item.id, kind: 'Dinâmica', title: item.title, description: item.summary, detail: categories.find(category => category.id === item.category)?.name ?? 'Dinâmica' }));
     const quizItems: AdminContentItem[] = questionBank.map((item, index) => ({ id: 'quiz-' + index, kind: 'Pergunta', title: item.question, description: item.explanation, detail: item.category + ' · ' + item.difficulty }));
     const tipItems: AdminContentItem[] = faithTips.map(item => ({ id: 'tip-' + item.id, kind: 'Dica', title: item.title, description: item.summary, detail: item.reference ?? 'Reflexão e prática' }));
-    const all = [...activityItems, ...quizItems, ...tipItems];
+    const challengeItems: AdminContentItem[] = dailyChallenges.map((item, index) => ({ id: 'challenge-' + index, kind: 'Desafio', title: item.title, description: item.reflection, detail: item.theme + ' · ' + item.verse }));
+    const all = [...activityItems, ...quizItems, ...tipItems, ...challengeItems];
     const term = contentSearch.trim().toLocaleLowerCase('pt-BR');
-    return all.filter(item => (contentFilter === 'all' || (contentFilter === 'activity' && item.kind === 'Dinâmica') || (contentFilter === 'quiz' && item.kind === 'Pergunta') || (contentFilter === 'tip' && item.kind === 'Dica')) && (!term || `${item.title} ${item.description} ${item.detail}`.toLocaleLowerCase('pt-BR').includes(term)));
+    return all.filter(item => (contentFilter === 'all' || (contentFilter === 'activity' && item.kind === 'Dinâmica') || (contentFilter === 'quiz' && item.kind === 'Pergunta') || (contentFilter === 'tip' && item.kind === 'Dica') || (contentFilter === 'challenge' && item.kind === 'Desafio')) && (!term || `${item.title} ${item.description} ${item.detail}`.toLocaleLowerCase('pt-BR').includes(term)));
   }, [contentFilter, contentSearch]);
   const filteredMembers = useMemo(() => (members.data ?? []).filter(m => ((m.name ?? '') + ' ' + (m.email ?? '')).toLocaleLowerCase('pt-BR').includes(memberSearch.trim().toLocaleLowerCase('pt-BR'))), [members.data, memberSearch]);
   useEffect(() => {
@@ -186,6 +188,7 @@ function AdminPage() {
         <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activities.length}</strong><small>Dinâmicas</small></article>
         <article className="admin-metric"><span><ClipboardList size={16}/></span><strong>{TOTAL_QUESTIONS}</strong><small>Perguntas do quiz</small></article>
         <article className="admin-metric"><span><LibraryBig size={16}/></span><strong>{faithTips.length}</strong><small>50 Dicas</small></article>
+        <article className="admin-metric"><span><LayoutDashboard size={16}/></span><strong>{dailyChallenges.length}</strong><small>Desafios cadastrados</small></article>
       </div>
       <div className="admin-content-links">
         <Link to="/brincadeiras"><BookOpenCheck size={15}/> Abrir dinâmicas <ExternalLink size={13}/></Link>
@@ -201,6 +204,7 @@ function AdminPage() {
         <button type="button" className={contentFilter === 'activity' ? 'active' : ''} onClick={() => setContentFilter('activity')}>Dinâmicas</button>
         <button type="button" className={contentFilter === 'quiz' ? 'active' : ''} onClick={() => setContentFilter('quiz')}>Quiz</button>
         <button type="button" className={contentFilter === 'tip' ? 'active' : ''} onClick={() => setContentFilter('tip')}>Dicas</button>
+        <button type="button" className={contentFilter === 'challenge' ? 'active' : ''} onClick={() => setContentFilter('challenge')}>Desafios</button>
       </div>
       <div className="admin-content-result-head"><strong>{contentItems.length} resultados</strong><small>Catálogo atual do aplicativo</small></div>
       <div className="admin-content-list">
@@ -208,7 +212,7 @@ function AdminPage() {
         {!contentItems.length && <p className="admin-state">Nenhum conteúdo encontrado com essa busca.</p>}
       </div>
       {contentItems.length > 80 && <p className="admin-honesty-note">Mostrando os primeiros 80 resultados. Refine a busca para localizar outros itens. O catálogo completo permanece disponível.</p>}
-      <p className="admin-honesty-note">Pão Nosso e Desafio do Dia já estão disponíveis pelos atalhos acima. A edição direta desses materiais ainda não está habilitada: ela exige uma camada de conteúdo administrável e integração com as telas públicas, para que nenhuma alteração fique apenas salva no painel sem aparecer para os membros.</p>
+      <p className="admin-honesty-note">Pão Nosso está disponível pelo atalho acima; os desafios cadastrados também podem ser pesquisados nesta biblioteca. A edição direta desses materiais ainda não está habilitada: ela exige uma camada de conteúdo administrável e integração com as telas públicas, para que nenhuma alteração fique apenas salva no painel sem aparecer para os membros.</p>
     </div> : section === 'notices' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">COMUNICAÇÃO COM A EQUIPE</span><h2>Publicar comunicado</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Os comunicados publicados aparecem na página inicial dos membros conectados.</p>

@@ -598,3 +598,47 @@ body {
 .faith-tip-actions button { display:flex; align-items:center; gap:5px; padding:8px 9px; border:1px solid var(--border); border-radius:9px; background:var(--secondary); color:var(--accent-ink); font-size:9px; font-weight:700; }
 .faith-tips-empty,.faith-tips-note { padding:15px 4px; color:var(--muted-foreground); font-size:10px; line-height:1.6; text-align:center; }
 @media (min-width:520px) { .faith-tips-page { max-width:620px; margin:0 auto; } }
+
+
+/* FJ1 — Pão Nosso: área independente, mantendo a paleta atual */
+.pao-home-card { display:flex; align-items:center; gap:13px; padding:15px; margin:0 0 18px; border:1px solid var(--border); border-radius:14px; background:var(--accent-soft); }
+.pao-home-card > span { width:43px; height:43px; display:grid; place-items:center; border-radius:12px; background:var(--card); color:var(--accent-ink); flex-shrink:0; }
+.pao-home-card > div { flex:1; min-width:0; display:grid; gap:4px; }
+.pao-home-card strong { font-family:'Manrope',sans-serif; font-size:13px; font-weight:800; color:var(--primary); }
+.pao-home-card small { color:var(--muted-foreground); font-size:10px; line-height:1.5; }
+.pao-home-card > svg { color:var(--accent-ink); flex-shrink:0; }
+.pao-heading { text-align:center; margin:0 auto 22px; max-width:340px; }
+.pao-heading-icon { width:58px; height:58px; display:grid; place-items:center; margin:0 auto 13px; border-radius:18px; background:var(--accent-soft); color:var(--accent-ink); }
+.pao-heading h1 { font-size:25px; line-height:1.25; margin:7px 0; }
+.pao-heading p { color:var(--muted-foreground); font-size:12px; }
+.pao-calendar-card,.pao-meditation-card { border:1px solid var(--border); border-radius:16px; padding:16px; background:var(--card); }
+.pao-calendar-card { margin-bottom:17px; }
+.pao-calendar-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:15px; }
+.pao-calendar-top > span { display:flex; align-items:center; gap:7px; color:var(--accent-ink); font-size:10px; font-weight:800; letter-spacing:1px; }
+.pao-calendar-top strong { font-family:'Manrope',sans-serif; font-size:12px; text-transform:capitalize; }
+.pao-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; text-align:center; }
+.pao-weekdays { margin-bottom:7px; }
+.pao-weekdays span { color:var(--muted-foreground); font-size:9px; font-weight:800; padding:5px 0; }
+.pao-calendar-grid button,.pao-calendar-empty { min-width:0; aspect-ratio:1; border-radius:9px; }
+.pao-calendar-grid button { border:1px solid transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:11px; }
+.pao-calendar-locked { color:var(--muted-foreground); background:var(--secondary); cursor:not-allowed; opacity:.58; }
+.pao-calendar-today { background:var(--primary); color:var(--primary-foreground); border-color:var(--accent)!important; font-weight:800; box-shadow:0 0 0 2px oklch(from var(--accent) l c h / .2); }
+.pao-calendar-note { display:flex; align-items:center; gap:7px; color:var(--muted-foreground); font-size:9px; line-height:1.5; margin-top:13px; }
+.pao-calendar-note svg { flex-shrink:0; color:var(--accent-ink); }
+.pao-loading { display:flex; justify-content:center; align-items:center; gap:9px; padding:22px; color:var(--muted-foreground); font-size:12px; }
+.pao-meditation-card { padding:19px; }
+.pao-day-label { color:var(--accent-ink); font-size:9px; font-weight:800; letter-spacing:1.3px; }
+.pao-meditation-card h2 { color:var(--primary); font-size:22px; line-height:1.3; margin:9px 0 15px; }
+.pao-scripture { display:flex; align-items:flex-start; gap:9px; padding:13px; border-radius:11px; background:var(--accent-soft); color:var(--accent-ink); }
+.pao-scripture svg { flex-shrink:0; margin-top:2px; }
+.pao-scripture p { font-family:'Manrope',sans-serif; font-size:12px; line-height:1.7; font-weight:600; }
+.pao-message { white-space:pre-line; color:var(--foreground); font-size:13px; line-height:1.85; padding:17px 1px; }
+.pao-reflection { border-left:3px solid var(--accent); background:var(--secondary); border-radius:0 10px 10px 0; padding:13px 14px; margin:0 0 15px; }
+.pao-reflection span { color:var(--accent-ink); font-size:9px; font-weight:800; letter-spacing:1.1px; }
+.pao-reflection p { color:var(--foreground); font-family:'Manrope',sans-serif; font-size:12px; font-weight:700; line-height:1.65; margin-top:6px; white-space:pre-line; }
+.pao-copy-button { min-height:47px; font-size:12px; }
+.pao-feedback { color:var(--success); text-align:center; font-size:10px; margin-top:10px; }
+.pao-feedback-error { color:var(--destructive); }
+.pao-complete-button { margin-top:13px; min-height:47px; font-size:11px; }
+.pao-complete-button.is-complete { background:var(--success-soft); color:var(--success); border:1px solid oklch(from var(--success) l c h / .2); }
+.pao-progress-note { color:var(--muted-foreground); font-size:9px; text-align:center; margin-top:11px; }

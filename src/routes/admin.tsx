@@ -182,6 +182,7 @@ function AdminPage() {
         people: activityDraft.people.trim(),
         duration: activityDraft.duration.trim(),
         updated_by: user.id,
+        updated_at: new Date().toISOString(),
       };
       if (payload.title.length < 3 || payload.summary.length < 3 || payload.people.length < 2 || payload.duration.length < 2) throw new Error('Preencha todos os campos.');
       const { error } = await supabase.from('activity_overrides').upsert(payload, { onConflict: 'activity_id' });

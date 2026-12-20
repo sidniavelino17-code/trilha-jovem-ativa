@@ -17,6 +17,7 @@ type Member = { id: string; name: string; email: string; created_at: string };
 type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content';
 type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip' | 'challenge' | 'meditation';
 type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica' | 'Desafio' | 'Meditação'; title: string; description: string; detail: string };
+type ChallengeDraft = { challenge_id: number; title: string; theme: string; verse: string; reflection: string; action: string; prayer: string };
 type TipDraft = { tip_id: number; title: string; summary: string; reflection: string; action: string; reference: string };
 type QuizDraft = { question: string; options: [string, string, string, string]; answer: number; category: 'Conhecimentos gerais' | 'Bíblia' | 'Pegadinhas'; difficulty: 'Fácil' | 'Médio' | 'Difícil'; explanation: string; reference: string; reflection: string };
 const emptyQuizDraft: QuizDraft = { question: '', options: ['', '', '', ''], answer: 0, category: 'Conhecimentos gerais', difficulty: 'Fácil', explanation: '', reference: '', reflection: '' };
@@ -46,6 +47,7 @@ function AdminPage() {
   const [quizEditingId, setQuizEditingId] = useState<string | null>(null);
   const [quizDraft, setQuizDraft] = useState<QuizDraft>(emptyQuizDraft);
   const [tipDraft, setTipDraft] = useState<TipDraft>({ tip_id: 1, title: '', summary: '', reflection: '', action: '', reference: '' });
+  const [challengeDraft, setChallengeDraft] = useState<ChallengeDraft>({ challenge_id: 1, ...dailyChallenges[0] });
   const members = useQuery({ queryKey: ['admin-members'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('profiles').select('id,name,email,created_at').order('created_at', { ascending: false });
     if (error) throw error;
@@ -56,6 +58,11 @@ function AdminPage() {
     const { data, error } = await supabase.from('member_activity_events').select('event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
     if (error) return { events: [], available: false };
     return { events: data ?? [], available: true };
+  }});
+  const challengeOverrides = useQuery({ queryKey: ['admin-challenge-overrides'], enabled: admin, queryFn: async () => {
+    const { data, error } = await supabase.from('daily_challenge_overrides').select('challenge_id,title,theme,verse,reflection,action,prayer,updated_at').order('challenge_id');
+    if (error) throw error;
+    return data ?? [];
   }});
   const tipOverrides = useQuery({ queryKey: ['admin-tip-overrides'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('faith_tip_overrides').select('tip_id,title,summary,reflection,action,reference,updated_at').order('tip_id');
@@ -157,6 +164,39 @@ function AdminPage() {
     },
     onError: () => setNotice('Não foi possível remover o comunicado.'),
   });
+  const saveChallengeOverride = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error('Sessão administrativa não encontrada.');
+      const payload = {
+        challenge_id: challengeDraft.challenge_id,
+        title: challengeDraft.title.trim(),
+        theme: challengeDraft.theme.trim(),
+        verse: challengeDraft.verse.trim(),
+        reflection: challengeDraft.reflection.trim(),
+        action: challengeDraft.action.trim(),
+        prayer: challengeDraft.prayer.trim(),
+        updated_by: user.id,
+      };
+      if (Object.entries(payload).some(([key, value]) => key !== 'challenge_id' && key !== 'updated_by' && typeof value === 'string' && value.length < 3)) {
+        throw new Error('Preencha todos os campos do desafio.');
+      }
+      const { error } = await supabase.from('daily_challenge_overrides').upsert(payload, { onConflict: 'challenge_id' });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setNotice('Desafio atualizado. A alteração aparecerá no Desafio do Dia.');
+      await qc.invalidateQueries({ queryKey: ['admin-challenge-overrides'] });
+      await qc.invalidateQueries({ queryKey: ['daily-challenge-overrides'] });
+    },
+    onError: () => setNotice('Não foi possível salvar. Confira se a atualização do esquema já foi aplicada na base do Lovable Cloud.'),
+  });
+  function selectChallengeToEdit(id: number) {
+    const original = dailyChallenges[id - 1];
+    const override = challengeOverrides.data?.find(item => item.challenge_id === id);
+    if (!original) return;
+    setChallengeDraft({ challenge_id: id, title: override?.title ?? original.title, theme: override?.theme ?? original.theme, verse: override?.verse ?? original.verse, reflection: override?.reflection ?? original.reflection, action: override?.action ?? original.action, prayer: override?.prayer ?? original.prayer });
+    setNotice('');
+  }
   const saveTipOverride = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error('Sessão administrativa não encontrada.');
@@ -366,6 +406,30 @@ function AdminPage() {
         </div>
         {tipOverrides.isError && <p className="admin-honesty-note">A tabela de edições das dicas ainda aguarda a atualização do esquema na base do Lovable Cloud. O conteúdo original continua disponível aos membros.</p>}
       </div>
+      <div className="admin-content-editor">
+        <div className="admin-section-title"><div><span className="eyebrow">EDIÇÃO PUBLICADA</span><h3>Gerenciar Desafio do Dia</h3></div></div>
+        <p className="account-muted">Edite os 14 desafios que se alternam ao longo do ano. A atualização aparece na tela Desafio do Dia para os membros, mantendo o ciclo e o conteúdo original como base de recuperação.</p>
+        <label className="admin-label" htmlFor="adm-challenge-select">Desafio para editar</label>
+        <select id="adm-challenge-select" className="admin-select" value={challengeDraft.challenge_id} onChange={e => selectChallengeToEdit(Number(e.target.value))}>
+          {dailyChallenges.map((item,index) => <option key={index} value={index+1}>Desafio {String(index+1).padStart(2,'0')} — {item.title}</option>)}
+        </select>
+        <div className="admin-quiz-editor">
+          <label className="admin-label" htmlFor="adm-challenge-title">Título</label>
+          <input id="adm-challenge-title" className="admin-select" maxLength={160} value={challengeDraft.title} onChange={e => setChallengeDraft({...challengeDraft,title:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-challenge-theme">Tema</label>
+          <input id="adm-challenge-theme" className="admin-select" maxLength={120} value={challengeDraft.theme} onChange={e => setChallengeDraft({...challengeDraft,theme:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-challenge-verse">Versículo / referência</label>
+          <input id="adm-challenge-verse" className="admin-select" maxLength={160} value={challengeDraft.verse} onChange={e => setChallengeDraft({...challengeDraft,verse:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-challenge-reflection">Para refletir</label>
+          <textarea id="adm-challenge-reflection" className="admin-select" rows={3} maxLength={900} value={challengeDraft.reflection} onChange={e => setChallengeDraft({...challengeDraft,reflection:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-challenge-action">Missão de hoje</label>
+          <textarea id="adm-challenge-action" className="admin-select" rows={3} maxLength={700} value={challengeDraft.action} onChange={e => setChallengeDraft({...challengeDraft,action:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-challenge-prayer">Momento de oração</label>
+          <textarea id="adm-challenge-prayer" className="admin-select" rows={3} maxLength={700} value={challengeDraft.prayer} onChange={e => setChallengeDraft({...challengeDraft,prayer:e.target.value})}/>
+          <div className="admin-announcement-footer"><small>{challengeOverrides.data?.some(item => item.challenge_id === challengeDraft.challenge_id) ? 'Este desafio possui uma versão editada' : 'Conteúdo original até salvar uma alteração'}</small><button type="button" className="primary-button" disabled={saveChallengeOverride.isPending} onClick={() => {setNotice('');saveChallengeOverride.mutate();}}><Save size={15}/>{saveChallengeOverride.isPending ? 'Salvando...' : 'Salvar desafio'}</button></div>
+        </div>
+        {challengeOverrides.isError && <p className="admin-honesty-note">A tabela de edições dos desafios ainda aguarda a atualização do esquema na base do Lovable Cloud. O conteúdo original continua disponível aos membros.</p>}
+      </div>
       <div className="admin-content-links">
         <Link to="/brincadeiras"><BookOpenCheck size={15}/> Abrir dinâmicas <ExternalLink size={13}/></Link>
         <Link to="/quiz"><ClipboardList size={15}/> Abrir quiz <ExternalLink size={13}/></Link>
@@ -389,7 +453,7 @@ function AdminPage() {
         {!contentItems.length && <p className="admin-state">Nenhum conteúdo encontrado com essa busca.</p>}
       </div>
       {contentItems.length > 80 && <p className="admin-honesty-note">Mostrando os primeiros 80 resultados. Refine a busca para localizar outros itens. O catálogo completo permanece disponível.</p>}
-      <p className="admin-honesty-note">Nesta etapa, o ADM já pode cadastrar perguntas extras do Quiz e editar as 50 Dicas. As perguntas originais permanecem preservadas, e as alterações das dicas são refletidas na área dos membros.</p>
+      <p className="admin-honesty-note">Nesta etapa, o ADM já pode cadastrar perguntas extras do Quiz, editar as 50 Dicas e administrar os 14 desafios rotativos. As versões originais permanecem preservadas como base de recuperação.</p>
     </div> : section === 'notices' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">COMUNICAÇÃO COM A EQUIPE</span><h2>Publicar comunicado</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Os comunicados publicados aparecem na página inicial dos membros conectados.</p>

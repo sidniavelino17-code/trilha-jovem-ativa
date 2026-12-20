@@ -80,6 +80,7 @@ export function PeacefulWorldGame() {
   const [stone, setStone] = useState(0);
   const [message, setMessage] = useState('Bem-vindo! Explore o mundo usando as setas ou os controles.');
   const [paused, setPaused] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -381,7 +382,31 @@ export function PeacefulWorldGame() {
           </div>
         </div>
       </div>
-      <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm active:scale-95" onClick={() => { interactPressed.current = true; }}>✋ Interagir (E)</button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={journalOpen} onClick={() => setJournalOpen(value => !value)}>📖 {journalOpen ? 'Fechar diário' : 'Diário de exploração'}</button>
+        <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm active:scale-95" onClick={() => { interactPressed.current = true; }}>✋ Interagir (E)</button>
+      </div>
+      {journalOpen && (
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3" aria-label="Diário de exploração">
+          <div>
+            <h3 className="font-bold text-foreground">Diário de exploração</h3>
+            <p className="text-sm text-muted-foreground">Suas descobertas e pequenas metas para aproveitar a Vila Serena.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">Flores</p><p className="text-xl font-bold">🌼 {flowers}</p></div>
+            <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">Madeira</p><p className="text-xl font-bold">🪵 {wood}</p></div>
+            <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">Pedras</p><p className="text-xl font-bold">🪨 {stone}</p></div>
+            <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">Cristais</p><p className="text-xl font-bold">💎 {crystalCount}</p></div>
+          </div>
+          <div className="space-y-2 text-sm">
+            <p className="font-semibold text-foreground">Ideias para sua próxima caminhada</p>
+            <p className="text-muted-foreground">• Converse com os moradores da vila e descubra suas histórias.</p>
+            <p className="text-muted-foreground">• Visite o Jardim Escondido, a Clareira das Borboletas e o Cantinho das Histórias.</p>
+            <p className="text-muted-foreground">• Explore a Caverna Cristalina e procure cristais brilhantes.</p>
+            <p className="text-xs text-muted-foreground">Não existe cronômetro nem obrigação de concluir metas. Explore no seu próprio ritmo.</p>
+          </div>
+        </div>
+      )}
       <div className="grid max-w-xs grid-cols-3 gap-2">
         <span />
         <button type="button" aria-label="Caminhar para cima" className="rounded-xl border border-border bg-card py-3 text-2xl shadow-sm active:scale-95" onPointerDown={() => press('arrowup')} onPointerUp={() => release('arrowup')} onPointerLeave={() => release('arrowup')} onPointerCancel={() => release('arrowup')}>↑</button>

@@ -17,7 +17,7 @@ function localDateKey(date: Date) {
 }
 
 function PaoNossoPage() {
-  const [meditation, setMeditation] = useState<Awaited<ReturnType<typeof getTodayPaoNosso>>>(null);
+  const [meditation, setMeditation] = useState<Awaited<ReturnType<typeof getTodayPaoNosso>> | null>(null);
   const [today, setToday] = useState<Date | null>(null);
   const [completed, setCompleted] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");

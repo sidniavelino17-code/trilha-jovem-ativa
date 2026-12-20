@@ -15,6 +15,7 @@ const people = [
   { x: 77, y: 12, name: 'Cuidadora do Jardim', color: '#7cae78', words: 'Você encontrou o Jardim Escondido! As flores daqui são especiais. Leve algumas para sua coleção.' },
   { x: 76, y: 43, name: 'Observadora das Borboletas', color: '#c58bb8', words: 'Esta clareira é um refúgio para as borboletas. Caminhe devagar e aproveite a tranquilidade deste lugar.' },
   { x: 57, y: 25, name: 'Guardião do Lago', color: '#719bb5', words: 'Este é o Mirante do Lago. Faça uma pausa, observe a água e aproveite a calma da Vila Serena.' },
+  { x: 65, y: 34, name: 'Guardiã da Cachoeira', color: '#78aeb0', words: 'A água segue seu caminho com tranquilidade. Atravesse a ponte de madeira, escute o som da cachoeira e aproveite este cantinho especial.' },
   { x: 37, y: 28, name: 'Contadora de Histórias', color: '#b98a69', words: 'Gosto de contar histórias neste cantinho. Cada pessoa que passa por aqui leva uma lembrança boa para casa.' },
   { x: 16, y: 29, name: 'Morador', color: '#d58a65', words: 'Que bom encontrar você! Explore cada cantinho deste mundo.' },
   { x: 25, y: 34, name: 'Exploradora', color: '#8b79b8', words: 'Dizem que existe um lago tranquilo depois da floresta.' },

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, CalendarDays, CheckCircle2, Copy, LockKeyhole, Sparkles } from "lucide-react";
 import { metadata } from "@/lib/catalog";
 import { getTodayPaoNosso } from "@/lib/pao-nosso.server";
+import { recordMemberActivity } from "@/lib/member-activity";
 
 const STORAGE_KEY = "fju:pao-nosso:completed:v1";
 const WEEKDAYS = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"];
@@ -47,6 +48,7 @@ function PaoNossoPage() {
     if (!today) return;
     const next = !completed;
     setCompleted(next);
+    if (next) void recordMemberActivity("pao_nosso_read", localDateKey(today));
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
       const days = Array.isArray(saved) ? saved.filter((item): item is string => typeof item === "string") : [];

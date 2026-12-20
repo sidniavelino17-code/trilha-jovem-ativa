@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Search, ChevronRight, X } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { activities, categories, searchActivities, metadata } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
 import { useAccount } from '@/lib/account';
@@ -16,7 +18,9 @@ function PlayActivities() {
   const navigate = Route.useNavigate();
   const { completed } = useProgress();
   const { user, ready, allowed } = useAccount();
-  const found = searchActivities(q).filter(item => !!user && allowed(item));
+  const overrides = useQuery({ queryKey: ['activity-overrides'], queryFn: async () => { const { data, error } = await supabase.from('activity_overrides').select('activity_id,title,summary,people,duration'); if (error) return []; return data ?? []; }});
+  const mergedActivities = activities.map(item => { const edit = overrides.data?.find(row => row.activity_id === item.id); return edit ? { ...item, title: edit.title, summary: edit.summary, people: edit.people, duration: edit.duration } : item; });
+  const found = searchActivities(q).map(item => mergedActivities.find(updated => updated.id === item.id) ?? item).filter(item => !!user && allowed(item));
   function setQuery(value: string) {
     void navigate({ to: '.', search: value ? { q: value } : {}, replace: true, resetScroll: false });
   }

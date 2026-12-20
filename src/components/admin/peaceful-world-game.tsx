@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 const WIDTH = 960, HEIGHT = 540, TILE = 32, MAP_W = 84, MAP_H = 58;
-const SAVE_KEY = 'trilha-mundo-sereno-gba-v3';
+const SAVE_KEY = 'trilha-mundo-sereno-gba-v2';
 type Region = 'vila' | 'caverna';
 type Direction = 'down' | 'up' | 'left' | 'right';
 type Player = { x: number; y: number; direction: Direction; moving: boolean };
@@ -52,12 +52,14 @@ export function PeacefulWorldGame() {
   const player = useRef<Player>({ x: 8 * TILE, y: 34 * TILE, direction: 'down', moving: false });
   const camera = useRef({ x: 0, y: 0 });
   const collected = useRef(new Set<string>());
+  const crystals = useRef(new Set<string>());
   const choppedTrees = useRef(new Set<string>());
   const minedRocks = useRef(new Set<string>());
   const interactPressed = useRef(false);
   const region = useRef<Region>('vila');
   const [regionLabel, setRegionLabel] = useState('Vila Serena');
   const [flowers, setFlowers] = useState(0);
+  const [crystalCount, setCrystalCount] = useState(0);
   const [wood, setWood] = useState(0);
   const [stone, setStone] = useState(0);
   const [message, setMessage] = useState('Bem-vindo! Explore o mundo usando as setas ou os controles.');
@@ -71,7 +73,8 @@ export function PeacefulWorldGame() {
         if (data.region === 'caverna' || data.region === 'vila') { region.current = data.region; setRegionLabel(data.region === 'caverna' ? 'Caverna Cristalina' : 'Vila Serena'); }
         if (typeof data.x === 'number') player.current.x = Math.max(TILE, Math.min((MAP_W - 2) * TILE, data.x));
         if (typeof data.y === 'number') player.current.y = Math.max(TILE, Math.min((MAP_H - 2) * TILE, data.y));
-        if (Array.isArray(data.flowers)) { collected.current = new Set(data.flowers); setFlowers(collected.current.size); }
+        if (Array.isArray(data.flowers)) { collected.current = new Set(data.flowers.filter((item: string) => !item.startsWith('crystal-'))); setFlowers(collected.current.size); }
+        if (Array.isArray(data.crystals)) { crystals.current = new Set(data.crystals); setCrystalCount(crystals.current.size); }
         if (Array.isArray(data.trees)) choppedTrees.current = new Set(data.trees);
         if (Array.isArray(data.rocks)) minedRocks.current = new Set(data.rocks);
         if (typeof data.wood === 'number') setWood(data.wood);
@@ -169,8 +172,8 @@ export function PeacefulWorldGame() {
         region.current = 'vila'; p.x = 44 * TILE; p.y = 14 * TILE; p.direction = 'down';
         camera.current = { x: 0, y: 0 }; setRegionLabel('Vila Serena'); setMessage('Você voltou para a Vila Serena.'); return;
       }
-      if (type === 'crystal' && !collected.current.has('crystal-' + k)) {
-        collected.current.add('crystal-' + k); setStone(v => v + 1); setMessage('Você encontrou um cristal raro!'); return;
+      if (type === 'crystal' && !crystals.current.has(k)) {
+        crystals.current.add(k); setCrystalCount(crystals.current.size); setStone(v => v + 1); setMessage('Você encontrou um cristal raro!'); return;
       }
       if (type === 'tree' && !choppedTrees.current.has(k)) { choppedTrees.current.add(k); setWood(v => v + 3); setMessage('Você coletou 3 madeiras!'); return; }
       if (type === 'rock' && !minedRocks.current.has((region.current === 'caverna' ? 'cave-' : '') + k)) { minedRocks.current.add((region.current === 'caverna' ? 'cave-' : '') + k); setStone(v => v + 2); setMessage('Você encontrou 2 pedras!'); return; }
@@ -207,7 +210,7 @@ export function PeacefulWorldGame() {
         camera.current.y += (Math.max(0, Math.min(Math.max(0, regionHeight - HEIGHT), p.y - HEIGHT / 2)) - camera.current.y) * 0.16;
         if (time - lastSave > 2500) {
           lastSave = time;
-          try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, y: p.y, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, y: p.y, flowers: [...collected.current], crystals: [...crystals.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
         }
       }
 
@@ -216,7 +219,7 @@ export function PeacefulWorldGame() {
       const startY = Math.floor(camera.current.y / TILE), endY = Math.ceil((camera.current.y + HEIGHT) / TILE);
       for (let ty = startY; ty <= endY; ty++) for (let tx = startX; tx <= endX; tx++) {
         const type = tileAt(tx, ty, region.current), k = keyOf(tx, ty), sx = tx * TILE - camera.current.x, sy = ty * TILE - camera.current.y;
-        const removed = (type === 'tree' && choppedTrees.current.has(k)) || (type === 'rock' && minedRocks.current.has((region.current === 'caverna' ? 'cave-' : '') + k)) || (type === 'flower' && collected.current.has(k)) || (type === 'crystal' && collected.current.has('crystal-' + k));
+        const removed = (type === 'tree' && choppedTrees.current.has(k)) || (type === 'rock' && minedRocks.current.has((region.current === 'caverna' ? 'cave-' : '') + k)) || (type === 'flower' && collected.current.has(k)) || (type === 'crystal' && crystals.current.has(k));
         drawTile(tx, ty, sx, sy, removed ? 'grass' : type);
       }
 
@@ -287,6 +290,7 @@ export function PeacefulWorldGame() {
           <span className="rounded-full border border-border bg-card px-3 py-2">🌼 {flowers}</span>
           <span className="rounded-full border border-border bg-card px-3 py-2">🪵 {wood}</span>
           <span className="rounded-full border border-border bg-card px-3 py-2">🪨 {stone}</span>
+          <span className="rounded-full border border-border bg-card px-3 py-2">💎 {crystalCount}</span>
         </div>
       </div>
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">

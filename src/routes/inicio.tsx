@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowRight, Sparkles, Gamepad2, Brain, ChartNoAxesCombined, BookOpen, HeartHandshake, Lightbulb } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAccount } from '@/lib/account';
+import { ArrowRight, Sparkles, Gamepad2, Brain, ChartNoAxesCombined, BookOpen, HeartHandshake, Lightbulb, Megaphone } from 'lucide-react';
 import { activities, categories, metadata } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
 import { ProgressNote } from '@/components/app/shell';
@@ -11,12 +14,22 @@ export const Route = createFileRoute('/inicio')({
 
 function Home() {
   const { completed } = useProgress();
+  const { user } = useAccount();
+  const announcements = useQuery({ queryKey: ['member-announcements'], enabled: !!user, queryFn: async () => {
+    const { data, error } = await supabase.from('announcements').select('id,title,body,created_at').eq('published', true).order('created_at', { ascending: false }).limit(5);
+    if (error) throw error;
+    return data ?? [];
+  }});
   return <>
     <div className="page-heading home-heading">
       <span className="eyebrow">SUA JORNADA COMEÇA AQUI</span>
       <h1>Bem-vindo à Trilha!</h1>
       <p>Um espaço para aprender, participar e fortalecer conexões.</p>
     </div>
+    {!!announcements.data?.length && <section className="home-announcements" aria-label="Comunicados">
+      <div className="home-announcements-heading"><Megaphone size={18}/><h2>Comunicados</h2></div>
+      {announcements.data.map(item => <article className="home-announcement" key={item.id}><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.created_at).toLocaleDateString('pt-BR')}</small></article>)}
+    </section>}
     <Link to="/desafio-do-dia" className="daily-home-card">
       <span className="daily-home-icon"><Sparkles size={22} aria-hidden="true" /></span>
       <span><strong>Desafio do dia</strong><small>Uma reflexão bíblica e uma missão prática para hoje.</small></span>

@@ -5,7 +5,7 @@ import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombin
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
 import { activities, categories, metadata } from '@/lib/catalog';
-import { savePermissions } from '@/lib/access.functions';
+import { readMaterial, savePermissions } from '@/lib/access.functions';
 import { questionBank, TOTAL_QUESTIONS } from '@/lib/quiz-questions';
 import { faithTips } from '@/lib/faith-tips';
 import { dailyChallenges } from '@/lib/daily-challenge';
@@ -44,7 +44,7 @@ function AdminPage() {
   const [contentSearch, setContentSearch] = useState('');
   const [contentFilter, setContentFilter] = useState<ContentFilter>('all');
   const [activityDraftId, setActivityDraftId] = useState(activities[0]?.id ?? '');
-  const [activityDraft, setActivityDraft] = useState({ title: activities[0]?.title ?? '', summary: activities[0]?.summary ?? '', people: activities[0]?.people ?? '', duration: activities[0]?.duration ?? '' });
+  const [activityDraft, setActivityDraft] = useState({ title: activities[0]?.title ?? '', summary: activities[0]?.summary ?? '', people: activities[0]?.people ?? '', duration: activities[0]?.duration ?? '', objective: '', materials: '', free: '', steps: '', tip: '' });
   const [quizEditorOpen, setQuizEditorOpen] = useState(false);
   const [quizEditingId, setQuizEditingId] = useState<string | null>(null);
   const [quizDraft, setQuizDraft] = useState<QuizDraft>(emptyQuizDraft);
@@ -61,8 +61,9 @@ function AdminPage() {
     if (error) return { events: [], available: false };
     return { events: data ?? [], available: true };
   }});
+  const activityOriginal = useQuery({ queryKey: ['admin-activity-detail', activityDraftId], enabled: admin && !!activityDraftId, queryFn: () => readMaterial({ data: { id: activityDraftId } }) });
   const activityOverrides = useQuery({ queryKey: ['admin-activity-overrides'], enabled: admin, queryFn: async () => {
-    const { data, error } = await supabase.from('activity_overrides').select('activity_id,title,summary,people,duration,updated_at').order('activity_id');
+    const { data, error } = await supabase.from('activity_overrides').select('activity_id,title,summary,people,duration,objective,materials,free,steps,tip,updated_at').order('activity_id');
     if (error) throw error;
     return data ?? [];
   }});
@@ -181,31 +182,46 @@ function AdminPage() {
         summary: activityDraft.summary.trim(),
         people: activityDraft.people.trim(),
         duration: activityDraft.duration.trim(),
+        objective: activityDraft.objective.trim(),
+        materials: activityDraft.materials.trim(),
+        free: activityDraft.free.trim(),
+        steps: activityDraft.steps.split('\n').map(step => step.trim()).filter(Boolean),
+        tip: activityDraft.tip.trim(),
         updated_by: user.id,
         updated_at: new Date().toISOString(),
       };
-      if (payload.title.length < 3 || payload.summary.length < 3 || payload.people.length < 2 || payload.duration.length < 2) throw new Error('Preencha todos os campos.');
+      if (payload.title.length < 3 || payload.summary.length < 3 || payload.people.length < 2 || payload.duration.length < 2 || payload.objective.length < 3 || payload.materials.length < 3 || payload.free.length < 3 || payload.steps.length === 0 || payload.tip.length < 3) throw new Error('Preencha todos os campos.');
       const { error } = await supabase.from('activity_overrides').upsert(payload, { onConflict: 'activity_id' });
       if (error) throw error;
     },
     onSuccess: async () => {
-      setNotice('Apresentação da dinâmica atualizada. A alteração aparecerá para os membros.');
+      setNotice('Dinâmica ou jogo atualizado por completo. A alteração aparecerá para os membros.');
       await qc.invalidateQueries({ queryKey: ['admin-activity-overrides'] });
       await qc.invalidateQueries({ queryKey: ['activity-overrides'] });
     },
     onError: () => setNotice('Não foi possível salvar. Confira se a atualização do esquema já foi aplicada na base do Lovable Cloud.'),
   });
   function selectActivityToEdit(id: string) {
-    const original = activities.find(item => item.id === id);
-    const override = activityOverrides.data?.find(item => item.activity_id === id);
-    if (!original) return;
+    if (!activities.some(item => item.id === id)) return;
     setActivityDraftId(id);
-    setActivityDraft({ title: override?.title ?? original.title, summary: override?.summary ?? original.summary, people: override?.people ?? original.people, duration: override?.duration ?? original.duration });
     setNotice('');
   }
   useEffect(() => {
-    if (activityDraftId) selectActivityToEdit(activityDraftId);
-  }, [activityOverrides.data]);
+    const original = activityOriginal.data;
+    if (!original) return;
+    const override = activityOverrides.data?.find(item => item.activity_id === activityDraftId);
+    setActivityDraft({
+      title: override?.title ?? original.title,
+      summary: override?.summary ?? original.summary,
+      people: override?.people ?? original.people,
+      duration: override?.duration ?? original.duration,
+      objective: override?.objective ?? original.objective,
+      materials: override?.materials ?? original.materials,
+      free: override?.free ?? original.free,
+      steps: (override?.steps ?? original.steps).join('\n'),
+      tip: override?.tip ?? original.tip,
+    });
+  }, [activityDraftId, activityOriginal.data, activityOverrides.data]);
   const saveChallengeOverride = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error('Sessão administrativa não encontrada.');
@@ -481,7 +497,7 @@ function AdminPage() {
       </div>
       <div className="admin-content-editor">
         <div className="admin-section-title"><div><span className="eyebrow">DINÂMICAS E JOGOS</span><h3>Editar apresentação</h3></div></div>
-        <p className="account-muted">Edite o título, resumo, quantidade de participantes e duração de qualquer dinâmica ou jogo. O conteúdo original permanece preservado e pode ser recuperado se a edição for removida futuramente.</p>
+        <p className="account-muted">Edite a apresentação e todo o conteúdo: objetivo, materiais, alternativa sem custo, passo a passo e dica para o líder. O conteúdo original permanece preservado como base de recuperação.</p>
         <label className="admin-label" htmlFor="adm-activity-select">Dinâmica ou jogo</label>
         <select id="adm-activity-select" className="admin-select" value={activityDraftId} onChange={e => selectActivityToEdit(e.target.value)}>
           {activities.map(item => <option key={item.id} value={item.id}>{categories.find(category => category.id === item.category)?.name ?? 'Atividade'} — {item.title}</option>)}
@@ -495,6 +511,16 @@ function AdminPage() {
           <input id="adm-activity-people" className="admin-select" maxLength={120} value={activityDraft.people} onChange={e => setActivityDraft({...activityDraft,people:e.target.value})}/>
           <label className="admin-label" htmlFor="adm-activity-duration">Duração</label>
           <input id="adm-activity-duration" className="admin-select" maxLength={80} value={activityDraft.duration} onChange={e => setActivityDraft({...activityDraft,duration:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-activity-objective">Objetivo</label>
+          <textarea id="adm-activity-objective" className="admin-select" rows={3} maxLength={1600} value={activityDraft.objective} onChange={e => setActivityDraft({...activityDraft,objective:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-activity-materials">Materiais necessários</label>
+          <textarea id="adm-activity-materials" className="admin-select" rows={3} maxLength={1200} value={activityDraft.materials} onChange={e => setActivityDraft({...activityDraft,materials:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-activity-free">Opção sem custo</label>
+          <textarea id="adm-activity-free" className="admin-select" rows={3} maxLength={1200} value={activityDraft.free} onChange={e => setActivityDraft({...activityDraft,free:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-activity-steps">Passo a passo (uma etapa por linha)</label>
+          <textarea id="adm-activity-steps" className="admin-select" rows={7} maxLength={6000} value={activityDraft.steps} onChange={e => setActivityDraft({...activityDraft,steps:e.target.value})}/>
+          <label className="admin-label" htmlFor="adm-activity-tip">Dica para o líder</label>
+          <textarea id="adm-activity-tip" className="admin-select" rows={3} maxLength={1600} value={activityDraft.tip} onChange={e => setActivityDraft({...activityDraft,tip:e.target.value})}/>
           <div className="admin-announcement-footer"><small>{activityOverrides.data?.some(item => item.activity_id === activityDraftId) ? 'Esta atividade já possui uma apresentação editada' : 'Apresentação original até salvar uma alteração'}</small><button type="button" className="primary-button" disabled={saveActivityOverride.isPending} onClick={() => {setNotice('');saveActivityOverride.mutate();}}><Save size={15}/>{saveActivityOverride.isPending ? 'Salvando...' : 'Salvar apresentação'}</button></div>
         </div>
         {activityOverrides.isError && <p className="admin-honesty-note">A tabela de edições das dinâmicas ainda aguarda a atualização do esquema na base do Lovable Cloud. O catálogo original continua disponível.</p>}

@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_challenge_overrides: {
+        Row: { challenge_id: number; title: string; theme: string; verse: string; reflection: string; action: string; prayer: string; updated_by: string; updated_at: string }
+        Insert: { challenge_id: number; title: string; theme: string; verse: string; reflection: string; action: string; prayer: string; updated_by: string; updated_at?: string }
+        Update: { challenge_id?: number; title?: string; theme?: string; verse?: string; reflection?: string; action?: string; prayer?: string; updated_by?: string; updated_at?: string }
+        Relationships: []
+      }
       faith_tip_overrides: {
         Row: { tip_id: number; title: string; summary: string; reflection: string; action: string; reference: string | null; updated_by: string; updated_at: string }
         Insert: { tip_id: number; title: string; summary: string; reflection: string; action: string; reference?: string | null; updated_by: string; updated_at?: string }

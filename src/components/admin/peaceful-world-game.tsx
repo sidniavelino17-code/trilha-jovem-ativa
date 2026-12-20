@@ -12,6 +12,7 @@ const houses = [
   { x: 62, y: 39, w: 4, h: 3, roof: '#9b7bb4' },
 ];
 const people = [
+  { x: 77, y: 12, name: 'Cuidadora do Jardim', color: '#7cae78', words: 'Você encontrou o Jardim Escondido! As flores daqui são especiais. Leve algumas para sua coleção.' },
   { x: 16, y: 29, name: 'Morador', color: '#d58a65', words: 'Que bom encontrar você! Explore cada cantinho deste mundo.' },
   { x: 25, y: 34, name: 'Exploradora', color: '#8b79b8', words: 'Dizem que existe um lago tranquilo depois da floresta.' },
   { x: 55, y: 20, name: 'Viajante', color: '#d2a64e', words: 'A natureza guarda pequenas surpresas para quem observa.' },
@@ -34,6 +35,11 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
   if (x >= 43 && x <= 45 && y >= 10 && y <= 12) return 'path';
   if (x >= 51 && x <= 54 && y === 29) return 'path';
+  if (x >= 66 && x <= 76 && y >= 10 && y <= 12) return 'path';
+  if (x >= 77 && x <= 80 && y >= 9 && y <= 15) {
+    if ((x === 78 && y === 11) || (x === 79 && y === 13) || (x === 77 && y === 14) || (x === 80 && y === 10)) return 'flower';
+    return 'grass';
+  }
   if (((x - 56) / 8) ** 2 + ((y - 20) / 7) ** 2 < 1) return 'water';
   if (Math.abs(y - pathRow(x)) <= 1 || (x >= 51 && x <= 54 && y >= 20 && y <= 35)) return 'path';
   if (isHouseTile(x, y)) return 'path';
@@ -259,6 +265,12 @@ export function PeacefulWorldGame() {
           ctx.fillStyle = '#fff8df'; ctx.fillRect(nx + 8, ny - 13, 18, 10);
           ctx.fillStyle = '#5b7754'; ctx.fillRect(nx + 15, ny - 9, 3, 3);
         }
+      }
+      if (region.current === 'vila') {
+        const gardenX = 78 * TILE - camera.current.x, gardenY = 9 * TILE - camera.current.y;
+        ctx.fillStyle = '#79553c'; ctx.fillRect(gardenX + 13, gardenY + 13, 5, 18);
+        ctx.fillStyle = '#e8d4a7'; ctx.fillRect(gardenX + 2, gardenY + 3, 28, 14);
+        ctx.fillStyle = '#557b50'; ctx.font = '7px sans-serif'; ctx.fillText('JARDIM', gardenX + 4, gardenY + 13);
       }
       if (region.current === 'vila') {
       const caveX = 44 * TILE - camera.current.x, caveY = 11 * TILE - camera.current.y;

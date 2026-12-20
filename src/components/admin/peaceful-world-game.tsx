@@ -26,7 +26,7 @@ const people = [
 function hash(x: number, y: number) { const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453; return n - Math.floor(n); }
 function pathRow(x: number) { return 34 + Math.round(Math.sin(x / 7) * 2); }
 function isHouseTile(x: number, y: number) { return houses.some(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h + 1); }
-type TileType = 'grass' | 'path' | 'plaza' | 'water' | 'waterfall' | 'bridge' | 'tree' | 'flower' | 'fruit' | 'rock' | 'cavefloor' | 'wall' | 'crystal';
+type TileType = 'grass' | 'path' | 'soil' | 'fence' | 'plaza' | 'water' | 'waterfall' | 'bridge' | 'tree' | 'flower' | 'fruit' | 'rock' | 'cavefloor' | 'wall' | 'crystal';
 function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   if (region === 'caverna') {
     if (x < 0 || y < 0 || x >= 34 || y >= 24) return 'wall';
@@ -38,6 +38,10 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
     return 'cavefloor';
   }
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
+  // Fazenda ao sul da vila, com trilha de acesso, horta e cercado.
+  if (x === 8 && y >= 35 && y <= 41) return 'path';
+  if (x >= 3 && x <= 8 && y >= 42 && y <= 48) return 'soil';
+  if (x >= 10 && x <= 16 && y >= 42 && y <= 48 && (x === 10 || x === 16 || y === 42 || y === 48)) return 'fence';
   // Caminho da Praça do Descanso: ligação suave com a trilha central.
   if (x >= 29 && x <= 31 && y >= 33 && y <= 39) return 'path';
   if ((x === 27 && y === 41) || (x === 33 && y === 41) || (x === 27 && y === 44) || (x === 33 && y === 44)) return 'tree';
@@ -190,7 +194,14 @@ export function PeacefulWorldGame() {
 
     const drawTile = (x: number, y: number, sx: number, sy: number, type: TileType) => {
       const variation = hash(x, y);
-      if (type === 'plaza') {
+      if (type === 'soil') {
+        ctx.fillStyle = '#9a704b'; ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = '#76543d'; ctx.fillRect(sx + 4, sy + 8, 24, 3); ctx.fillRect(sx + 4, sy + 21, 24, 3);
+      } else if (type === 'fence') {
+        ctx.fillStyle = '#72b365'; ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = '#9b704b'; ctx.fillRect(sx + 2, sy + 8, 28, 5); ctx.fillRect(sx + 2, sy + 22, 28, 5);
+        ctx.fillStyle = '#d0a06b'; ctx.fillRect(sx + 6, sy + 4, 4, 25); ctx.fillRect(sx + 22, sy + 4, 4, 25);
+      } else if (type === 'plaza') {
         ctx.fillStyle = variation > 0.5 ? '#c9c5a8' : '#c2bea1'; ctx.fillRect(sx, sy, TILE, TILE);
         ctx.fillStyle = '#b1ae94';
         if (variation > 0.35) ctx.fillRect(sx + 5, sy + 7, 5, 2);
@@ -286,7 +297,7 @@ export function PeacefulWorldGame() {
       const samples = [[px - 8, py + 5], [px + 8, py + 5], [px - 8, py + 25], [px + 8, py + 25]];
       return samples.some(([x, y]) => {
         const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), type = tileAt(tx, ty, region.current), k = keyOf(tx, ty);
-        return type === 'water' || type === 'waterfall' || type === 'wall' || (type === 'tree' && !choppedTrees.current.has(k)) || ((tx >= 29 && tx <= 30 && ty === 41) || (tx >= 31 && tx <= 32 && ty === 44)) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
+        return type === 'water' || type === 'waterfall' || type === 'wall' || type === 'fence' || (type === 'tree' && !choppedTrees.current.has(k)) || ((tx >= 29 && tx <= 30 && ty === 41) || (tx >= 31 && tx <= 32 && ty === 44)) || (type === 'rock' && !minedRocks.current.has(k)) || isHouseTile(tx, ty);
       });
     };
 
@@ -356,6 +367,20 @@ export function PeacefulWorldGame() {
       }
 
       if (region.current === 'vila') {
+        const farmX = 3 * TILE - camera.current.x, farmY = 42 * TILE - camera.current.y;
+        ctx.fillStyle = '#f3e4b8'; ctx.fillRect(farmX - 2, farmY - 18, 112, 13);
+        ctx.fillStyle = '#6b7950'; ctx.font = '7px sans-serif'; ctx.fillText('HORTA SERENA', farmX + 2, farmY - 8);
+        const penX = 10 * TILE - camera.current.x, penY = 42 * TILE - camera.current.y;
+        ctx.fillStyle = '#f3e4b8'; ctx.fillRect(penX - 2, penY - 18, 116, 13);
+        ctx.fillStyle = '#6b7950'; ctx.fillText('FAZENDA DOS AMIGOS', penX + 2, penY - 8);
+        const animals = [[12, 44, '#eee5d2'], [14, 46, '#eee5d2'], [12, 47, '#f0d36b']] as [number, number, string][];
+        for (const [ax, ay, color] of animals) {
+          const px = ax * TILE - camera.current.x, py = ay * TILE - camera.current.y;
+          ctx.fillStyle = color; ctx.fillRect(px + 5, py + 9, 22, 15);
+          ctx.fillStyle = '#59443b'; ctx.fillRect(px + 8, py + 22, 4, 7); ctx.fillRect(px + 21, py + 22, 4, 7);
+          ctx.fillStyle = '#80543d'; ctx.fillRect(px + 9, py + 12, 5, 5);
+          if (ay === 47) { ctx.fillStyle = '#c85d4e'; ctx.fillRect(px + 20, py + 8, 5, 5); }
+        }
         const squareX = 26 * TILE - camera.current.x, squareY = 40 * TILE - camera.current.y;
         ctx.fillStyle = '#f0e5c4'; ctx.fillRect(squareX + 10, squareY - 18, 142, 13);
         ctx.fillStyle = '#687b56'; ctx.font = '8px sans-serif'; ctx.fillText('PRACA DO DESCANSO', squareX + 16, squareY - 8);

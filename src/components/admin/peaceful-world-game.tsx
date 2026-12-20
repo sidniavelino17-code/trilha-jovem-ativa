@@ -24,7 +24,7 @@ const people = [
 function hash(x: number, y: number) { const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453; return n - Math.floor(n); }
 function pathRow(x: number) { return 34 + Math.round(Math.sin(x / 7) * 2); }
 function isHouseTile(x: number, y: number) { return houses.some(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h + 1); }
-type TileType = 'grass' | 'path' | 'water' | 'tree' | 'flower' | 'rock' | 'cavefloor' | 'wall' | 'crystal';
+type TileType = 'grass' | 'path' | 'water' | 'tree' | 'flower' | 'fruit' | 'rock' | 'cavefloor' | 'wall' | 'crystal';
 function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   if (region === 'caverna') {
     if (x < 0 || y < 0 || x >= 34 || y >= 24) return 'wall';
@@ -37,6 +37,11 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   }
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
   if (x >= 43 && x <= 45 && y >= 10 && y <= 12) return 'path';
+  if (x === 48 && y >= 35 && y <= 43) return 'path';
+  if (x >= 44 && x <= 52 && y >= 44 && y <= 50) {
+    if ((x === 46 && y === 46) || (x === 50 && y === 45) || (x === 49 && y === 49) || (x === 44 && y === 48)) return 'fruit';
+    return 'grass';
+  }
   if (x >= 51 && x <= 54 && y === 29) return 'path';
   if (x >= 54 && x <= 58 && y >= 25 && y <= 27) return 'path';
   if (x === 36 && y >= 30 && y <= 33) return 'path';
@@ -69,6 +74,7 @@ export function PeacefulWorldGame() {
   const camera = useRef({ x: 0, y: 0 });
   const collected = useRef(new Set<string>());
   const crystals = useRef(new Set<string>());
+  const fruitCollected = useRef(new Set<string>());
   const choppedTrees = useRef(new Set<string>());
   const minedRocks = useRef(new Set<string>());
   const interactPressed = useRef(false);
@@ -76,6 +82,7 @@ export function PeacefulWorldGame() {
   const [regionLabel, setRegionLabel] = useState('Vila Serena');
   const [flowers, setFlowers] = useState(0);
   const [crystalCount, setCrystalCount] = useState(0);
+  const [fruitCount, setFruitCount] = useState(0);
   const [wood, setWood] = useState(0);
   const [stone, setStone] = useState(0);
   const [message, setMessage] = useState('Bem-vindo! Explore o mundo usando as setas ou os controles.');
@@ -92,6 +99,7 @@ export function PeacefulWorldGame() {
         if (typeof data.y === 'number') player.current.y = Math.max(TILE, Math.min((MAP_H - 2) * TILE, data.y));
         if (Array.isArray(data.flowers)) { collected.current = new Set(data.flowers.filter((item: string) => !item.startsWith('crystal-'))); setFlowers(collected.current.size); }
         if (Array.isArray(data.crystals)) { crystals.current = new Set(data.crystals); setCrystalCount(crystals.current.size); }
+        if (Array.isArray(data.fruits)) { fruitCollected.current = new Set(data.fruits); setFruitCount(fruitCollected.current.size); }
         if (Array.isArray(data.trees)) choppedTrees.current = new Set(data.trees);
         if (Array.isArray(data.rocks)) minedRocks.current = new Set(data.rocks);
         if (typeof data.wood === 'number') setWood(data.wood);
@@ -155,6 +163,12 @@ export function PeacefulWorldGame() {
           ctx.fillRect(sx + 11, sy + 11, 5, 5); ctx.fillRect(sx + 17, sy + 11, 5, 5);
           ctx.fillStyle = '#f6d36b'; ctx.fillRect(sx + 15, sy + 13, 4, 4);
         }
+        if (type === 'fruit') {
+          ctx.fillStyle = '#80543d'; ctx.fillRect(sx + 15, sy + 7, 3, 8);
+          ctx.fillStyle = '#4f8b55'; ctx.fillRect(sx + 17, sy + 7, 7, 3);
+          ctx.fillStyle = '#d96d58'; ctx.fillRect(sx + 10, sy + 13, 12, 12);
+          ctx.fillStyle = '#f4b17e'; ctx.fillRect(sx + 12, sy + 15, 3, 3);
+        }
         if (type === 'rock') {
           ctx.fillStyle = '#87959a'; ctx.fillRect(sx + 7, sy + 13, 19, 14);
           ctx.fillStyle = '#c4d0ce'; ctx.fillRect(sx + 11, sy + 12, 9, 5);
@@ -209,6 +223,7 @@ export function PeacefulWorldGame() {
       }
       if (type === 'tree' && !choppedTrees.current.has(k)) { choppedTrees.current.add(k); setWood(v => v + 3); setMessage('Você coletou 3 madeiras!'); return; }
       if (type === 'rock' && !minedRocks.current.has((region.current === 'caverna' ? 'cave-' : '') + k)) { minedRocks.current.add((region.current === 'caverna' ? 'cave-' : '') + k); setStone(v => v + 2); setMessage('Você encontrou 2 pedras!'); return; }
+      if (type === 'fruit' && !fruitCollected.current.has(k)) { fruitCollected.current.add(k); setFruitCount(fruitCollected.current.size); setMessage('Você colheu uma fruta fresquinha no Pomar dos Encontros!'); return; }
       if (type === 'flower' && !collected.current.has(k)) { collected.current.add(k); setFlowers(collected.current.size); setMessage('Uma flor bonita para sua coleção!'); return; }
       if (region.current === 'caverna') { setMessage('A caverna é silenciosa. Procure os cristais brilhantes!'); return; }
       const person = people.find(n => Math.hypot((n.x * TILE + 8) - p.x, (n.y * TILE + 16) - p.y) < 58);
@@ -242,7 +257,7 @@ export function PeacefulWorldGame() {
         camera.current.y += (Math.max(0, Math.min(Math.max(0, regionHeight - HEIGHT), p.y - HEIGHT / 2)) - camera.current.y) * 0.16;
         if (time - lastSave > 2500) {
           lastSave = time;
-          try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, y: p.y, flowers: [...collected.current], crystals: [...crystals.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, y: p.y, flowers: [...collected.current], crystals: [...crystals.current], fruits: [...fruitCollected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
         }
       }
 
@@ -251,7 +266,7 @@ export function PeacefulWorldGame() {
       const startY = Math.floor(camera.current.y / TILE), endY = Math.ceil((camera.current.y + HEIGHT) / TILE);
       for (let ty = startY; ty <= endY; ty++) for (let tx = startX; tx <= endX; tx++) {
         const type = tileAt(tx, ty, region.current), k = keyOf(tx, ty), sx = tx * TILE - camera.current.x, sy = ty * TILE - camera.current.y;
-        const removed = (type === 'tree' && choppedTrees.current.has(k)) || (type === 'rock' && minedRocks.current.has((region.current === 'caverna' ? 'cave-' : '') + k)) || (type === 'flower' && collected.current.has(k)) || (type === 'crystal' && crystals.current.has(k));
+        const removed = (type === 'tree' && choppedTrees.current.has(k)) || (type === 'rock' && minedRocks.current.has((region.current === 'caverna' ? 'cave-' : '') + k)) || (type === 'flower' && collected.current.has(k)) || (type === 'fruit' && fruitCollected.current.has(k)) || (type === 'crystal' && crystals.current.has(k)) || (type === 'fruit' && fruitCollected.current.has(k));
         drawTile(tx, ty, sx, sy, removed ? 'grass' : type);
       }
 
@@ -309,6 +324,9 @@ export function PeacefulWorldGame() {
         }
       }
       if (region.current === 'vila') {
+        const orchardX = 48 * TILE - camera.current.x, orchardY = 44 * TILE - camera.current.y;
+        ctx.fillStyle = '#f3e4b8'; ctx.fillRect(orchardX - 28, orchardY - 18, 116, 13);
+        ctx.fillStyle = '#6b7950'; ctx.font = '7px sans-serif'; ctx.fillText('POMAR DOS ENCONTROS', orchardX - 24, orchardY - 8);
         const gladeX = 77 * TILE - camera.current.x, gladeY = 39 * TILE - camera.current.y;
         ctx.fillStyle = '#79553c'; ctx.fillRect(gladeX + 13, gladeY + 13, 5, 18);
         ctx.fillStyle = '#f3e4b8'; ctx.fillRect(gladeX - 2, gladeY + 3, 34, 14);
@@ -370,6 +388,7 @@ export function PeacefulWorldGame() {
           <span className="rounded-full border border-border bg-card px-3 py-2">🪵 {wood}</span>
           <span className="rounded-full border border-border bg-card px-3 py-2">🪨 {stone}</span>
           <span className="rounded-full border border-border bg-card px-3 py-2">💎 {crystalCount}</span>
+          <span className="rounded-full border border-border bg-card px-3 py-2">🍎 {fruitCount}</span>
         </div>
       </div>
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -397,12 +416,14 @@ export function PeacefulWorldGame() {
             <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">Madeira</p><p className="text-xl font-bold">🪵 {wood}</p></div>
             <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">Pedras</p><p className="text-xl font-bold">🪨 {stone}</p></div>
             <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">Cristais</p><p className="text-xl font-bold">💎 {crystalCount}</p></div>
+            <div className="rounded-xl bg-muted/60 p-3"><p className="text-xs text-muted-foreground">Frutas</p><p className="text-xl font-bold">🍎 {fruitCount}</p></div>
           </div>
           <div className="space-y-2 text-sm">
             <p className="font-semibold text-foreground">Ideias para sua próxima caminhada</p>
             <p className="text-muted-foreground">• Converse com os moradores da vila e descubra suas histórias.</p>
-            <p className="text-muted-foreground">• Visite o Jardim Escondido, a Clareira das Borboletas e o Cantinho das Histórias.</p>
+            <p className="text-muted-foreground">• Visite o Jardim Escondido, a Clareira das Borboletas, o Cantinho das Histórias e o Pomar dos Encontros.</p>
             <p className="text-muted-foreground">• Explore a Caverna Cristalina e procure cristais brilhantes.</p>
+          <p className="text-muted-foreground">• Passe pelo Pomar dos Encontros e colha frutas para sua coleção.</p>
             <p className="text-xs text-muted-foreground">Não existe cronômetro nem obrigação de concluir metas. Explore no seu próprio ritmo.</p>
           </div>
         </div>

@@ -201,6 +201,19 @@ function AdminPage() {
     },
     onError: () => setNotice('Não foi possível salvar. Confira se a atualização do esquema já foi aplicada na base do Lovable Cloud.'),
   });
+  const restoreActivityOriginal = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from('activity_overrides').delete().eq('activity_id', activityDraftId);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setNotice('Conteúdo original restaurado. A edição personalizada foi removida.');
+      await qc.invalidateQueries({ queryKey: ['admin-activity-overrides'] });
+      await qc.invalidateQueries({ queryKey: ['activity-overrides'] });
+      await qc.invalidateQueries({ queryKey: ['admin-activity-detail', activityDraftId] });
+    },
+    onError: () => setNotice('Não foi possível restaurar. Confira a atualização do esquema no Lovable Cloud.'),
+  });
   function selectActivityToEdit(id: string) {
     if (!activities.some(item => item.id === id)) return;
     setActivityDraftId(id);
@@ -521,7 +534,7 @@ function AdminPage() {
           <textarea id="adm-activity-steps" className="admin-select" rows={7} maxLength={6000} value={activityDraft.steps} onChange={e => setActivityDraft({...activityDraft,steps:e.target.value})}/>
           <label className="admin-label" htmlFor="adm-activity-tip">Dica para o líder</label>
           <textarea id="adm-activity-tip" className="admin-select" rows={3} maxLength={1600} value={activityDraft.tip} onChange={e => setActivityDraft({...activityDraft,tip:e.target.value})}/>
-          <div className="admin-announcement-footer"><small>{activityOverrides.data?.some(item => item.activity_id === activityDraftId) ? 'Esta atividade já possui uma apresentação editada' : 'Apresentação original até salvar uma alteração'}</small><button type="button" className="primary-button" disabled={saveActivityOverride.isPending} onClick={() => {setNotice('');saveActivityOverride.mutate();}}><Save size={15}/>{saveActivityOverride.isPending ? 'Salvando...' : 'Salvar apresentação'}</button></div>
+          <div className="admin-announcement-footer"><small>{activityOverrides.data?.some(item => item.activity_id === activityDraftId) ? 'Esta atividade já possui uma apresentação editada' : 'Apresentação original até salvar uma alteração'}</small><button type="button" className="primary-button" disabled={saveActivityOverride.isPending} onClick={() => {setNotice('');saveActivityOverride.mutate();}}><Save size={15}/>{saveActivityOverride.isPending ? 'Salvando...' : 'Salvar conteúdo'}</button>{activityOverrides.data?.some(item => item.activity_id === activityDraftId) && <button type="button" className="secondary-button" disabled={restoreActivityOriginal.isPending} onClick={() => {setNotice('');restoreActivityOriginal.mutate();}}>{restoreActivityOriginal.isPending ? 'Restaurando...' : 'Restaurar original'}</button>}</div>
         </div>
         {activityOverrides.isError && <p className="admin-honesty-note">A tabela de edições das dinâmicas ainda aguarda a atualização do esquema na base do Lovable Cloud. O catálogo original continua disponível.</p>}
       </div>

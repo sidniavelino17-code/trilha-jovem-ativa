@@ -1,17 +1,43 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Search, ChevronRight, X } from 'lucide-react';
-import { activities, categories, searchActivities, metadata } from '@/lib/catalog';
+import { ArrowRight, Sparkles, Gamepad2, Brain, ChartNoAxesCombined, BookOpen, HeartHandshake } from 'lucide-react';
+import { activities, categories, metadata } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
-import { useAccount } from '@/lib/account';
-import { ActivityCard, EmptyState, ProgressNote } from '@/components/app/shell';
-export const Route = createFileRoute('/inicio')({ validateSearch: (search: Record<string, unknown>): { q?: string } => typeof search['q'] === 'string' && search['q'] ? { q: search['q'] } : {}, head: () => metadata('Encontre sua próxima dinâmica', 'Explore 12 categorias e 488 dinâmicas para cultos, células e encontros de jovens.'), component: Home });
+import { ProgressNote } from '@/components/app/shell';
+
+export const Route = createFileRoute('/inicio')({
+  head: () => metadata('Início', 'Sua central de atividades, inspiração e crescimento na Trilha Jovem Ativa.'),
+  component: Home,
+});
+
 function Home() {
- const { q = '' } = Route.useSearch(); const navigate = Route.useNavigate(); const { completed } = useProgress(); const { user, ready, allowed } = useAccount();
- const found = searchActivities(q).filter(item => !!user && allowed(item));
- function setQuery(value: string) { void navigate({ to: '.', search: value ? { q: value } : {}, replace: true, resetScroll: false }); }
- return <><div className="page-heading home-heading"><span className="eyebrow">SEU PRÓXIMO ENCONTRO</span><h1>Vamos criar conexões?</h1><p>Uma dinâmica certa pode transformar o dia.</p></div>
- <div className="stats-grid"><div><strong>{activities.length}</strong><span>DINÂMICAS</span></div><div><strong>{categories.length}</strong><span>CATEGORIAS</span></div><Link to="/progresso"><strong>{completed.length}</strong><span>CONCLUÍDAS</span></Link></div>
- <div className="search-field"><Search size={19} aria-hidden="true" /><input type="search" aria-label="Buscar dinâmica ou categoria" placeholder="Buscar dinâmica ou categoria..." value={q} onChange={e => setQuery(e.target.value)} />{q && <button aria-label="Limpar busca" onClick={() => setQuery('')}><X size={17} /></button>}</div>
- {q.trim() ? <section>{!ready ? <p className="admin-state">Verificando suas liberações...</p> : !user ? <div className="locked-material"><p>Entre na sua conta para pesquisar as dinâmicas liberadas para você.</p><Link to="/conta" className="primary-button">Entrar ou cadastrar</Link></div> : <><div className="section-heading"><h2>RESULTADOS DA BUSCA</h2><span role="status">{found.length} {found.length === 1 ? 'resultado' : 'resultados'}</span></div>{found.length ? <div className="activity-list">{found.map(item => <ActivityCard item={item} key={item.id} />)}</div> : <EmptyState clear={() => setQuery('')} />}</>}</section> : <><div className="section-heading"><h2>EXPLORE AS CATEGORIAS</h2><span>12 para descobrir</span></div><div className="category-list">{categories.map((category, index) => { const count = activities.filter(a => a.category === category.id && completed.includes(a.id)).length; return <Link to="/categoria/$slug" params={{ slug: category.id }} className="category-card" key={category.id}><span className={`emoji-tile tone-${index % 6}`} aria-hidden="true">{category.emoji}</span><span className="category-copy"><strong>{category.name}</strong><span>{activities.filter(a => a.category === category.id).length} dinâmicas <span className="meta-dot">·</span> <span className={count ? 'completed-count' : ''}>{count} {count === 1 ? 'concluída' : 'concluídas'}</span></span></span><ChevronRight size={18} aria-hidden="true" /></Link>; })}</div><ProgressNote /></>}
- <p className="page-footnote">Pequenas atividades. Grandes conexões. <span aria-hidden="true">✦</span></p></>;
+  const { completed } = useProgress();
+  return <>
+    <div className="page-heading home-heading">
+      <span className="eyebrow">SUA JORNADA COMEÇA AQUI</span>
+      <h1>Bem-vindo à Trilha!</h1>
+      <p>Um espaço para aprender, participar e fortalecer conexões.</p>
+    </div>
+    <Link to="/desafio-do-dia" className="daily-home-card">
+      <span className="daily-home-icon"><Sparkles size={22} aria-hidden="true" /></span>
+      <span><strong>Desafio do dia</strong><small>Uma reflexão bíblica e uma missão prática para hoje.</small></span>
+      <ChevronRightIcon />
+    </Link>
+    <section className="home-verse-card">
+      <span className="home-verse-icon"><BookOpen size={19} aria-hidden="true" /></span>
+      <div><span className="small-label">PALAVRA PARA HOJE</span><p>Há um tempo certo para cada propósito e cada etapa da vida.</p><strong>Eclesiastes 3:1</strong></div>
+    </section>
+    <div className="section-heading"><h2>SEU ESPAÇO DE CRESCIMENTO</h2></div>
+    <div className="home-feature-grid">
+      <Link to="/brincadeiras" className="home-feature-card"><span><Gamepad2 size={21} /></span><strong>Brincadeiras</strong><small>{activities.length} atividades em {categories.length} categorias</small><em>Explorar <ArrowRight size={14} /></em></Link>
+      <Link to="/quiz" className="home-feature-card"><span><Brain size={21} /></span><strong>Quiz</strong><small>Perguntas bíblicas, gerais e pegadinhas.</small><em>Jogar agora <ArrowRight size={14} /></em></Link>
+      <Link to="/progresso" className="home-feature-card"><span><ChartNoAxesCombined size={21} /></span><strong>Meu progresso</strong><small>{completed.length} atividades concluídas até agora.</small><em>Acompanhar <ArrowRight size={14} /></em></Link>
+      <div className="home-feature-card home-feature-soon"><span><HeartHandshake size={21} /></span><strong>Assistente IA</strong><small>Um espaço de apoio para ideias e preparação de encontros.</small><em>Em preparação</em></div>
+    </div>
+    <ProgressNote />
+    <p className="page-footnote">Pequenas atitudes. Grandes conexões. <span aria-hidden="true">✦</span></p>
+  </>;
+}
+
+function ChevronRightIcon() {
+  return <ArrowRight size={19} aria-hidden="true" />;
 }

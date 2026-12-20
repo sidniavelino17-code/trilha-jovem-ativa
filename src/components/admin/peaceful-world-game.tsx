@@ -22,6 +22,7 @@ function isHouseTile(x: number, y: number) { return houses.some(h => x >= h.x &&
 type TileType = 'grass' | 'path' | 'water' | 'tree' | 'flower' | 'rock';
 function tileAt(x: number, y: number): TileType {
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'water';
+  if (x >= 51 && x <= 54 && y === 29) return 'path';
   if (((x - 56) / 8) ** 2 + ((y - 20) / 7) ** 2 < 1) return 'water';
   if (Math.abs(y - pathRow(x)) <= 1 || (x >= 51 && x <= 54 && y >= 20 && y <= 35)) return 'path';
   if (isHouseTile(x, y)) return 'path';
@@ -65,9 +66,6 @@ export function PeacefulWorldGame() {
     } catch { /* O jogo inicia normalmente sem gravação válida. */ }
   }, []);
 
-  const save = () => {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: player.current.x, y: player.current.y, flowers: [...collected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone })); } catch { /* armazenamento opcional */ }
-  };
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {

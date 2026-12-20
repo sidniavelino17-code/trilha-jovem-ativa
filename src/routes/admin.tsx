@@ -57,7 +57,7 @@ function AdminPage() {
   }});
   const activityEvents = useQuery({ queryKey: ['admin-activity-events'], enabled: admin, queryFn: async () => {
     const since = new Date(); since.setDate(since.getDate() - 30);
-    const { data, error } = await supabase.from('member_activity_events').select('event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
+    const { data, error } = await supabase.from('member_activity_events').select('user_id,event_type,created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(5000);
     if (error) return { events: [], available: false };
     return { events: data ?? [], available: true };
   }});
@@ -141,6 +141,21 @@ function AdminPage() {
     });
     return { thisMonth, recent, months, max: Math.max(1, ...months.map(m => m.count)) };
   }, [members.data]);
+  const memberActivityRows = useMemo(() => {
+    const events = activityEvents.data?.events ?? [];
+    return (members.data ?? []).map(member => {
+      const mine = events.filter(event => event.user_id === member.id);
+      return {
+        ...member,
+        total: mine.length,
+        quiz: mine.filter(event => event.event_type === 'quiz_completed').length,
+        dynamics: mine.filter(event => event.event_type === 'dynamic_completed').length,
+        tips: mine.filter(event => event.event_type === 'tip_read').length,
+        challenges: mine.filter(event => event.event_type === 'daily_challenge_completed').length,
+        meditations: mine.filter(event => event.event_type === 'pao_nosso_read').length,
+      };
+    }).filter(member => member.total > 0).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'pt-BR')).slice(0, 20);
+  }, [members.data, activityEvents.data?.events]);
   const categorySelected = currentCategory.length > 0 && currentCategory.every(a => selected.includes(a.id));
   const save = useMutation({ mutationFn: () => savePermissions({ data: { userId: memberId, ids: selected } }), onSuccess: async () => {
     setNotice('Permissões atualizadas com sucesso.');
@@ -590,6 +605,11 @@ function AdminPage() {
           <article className="admin-metric"><span><LayoutDashboard size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'daily_challenge_completed').length ?? 0}</strong><small>Desafios concluídos</small></article>
           <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activityEvents.data?.events.filter(e => e.event_type === 'pao_nosso_read').length ?? 0}</strong><small>Meditações lidas</small></article>
         </div>
+        <h3 className="admin-report-title">Participação por membro</h3>
+        {!activityEvents.data?.available ? <p className="admin-state">A lista individual aparecerá após a atualização da base do Lovable Cloud.</p> : memberActivityRows.length ? <div className="admin-announcement-list">
+          {memberActivityRows.map(member => <article className="admin-announcement-item" key={member.id}><div><strong>{member.name || member.email}</strong><p>{member.email} · {member.total} participações registradas</p><small>Dinâmicas: {member.dynamics} · Quiz: {member.quiz} · Dicas: {member.tips} · Desafios: {member.challenges} · Pão Nosso: {member.meditations}</small></div></article>)}
+        </div> : <p className="admin-state">Ainda não há participações individuais registradas no período.</p>}
+        <p className="admin-honesty-note">A lista mostra até 20 membros com registros, ordenados pela quantidade de participações nos últimos 30 dias. Ela não mede desempenho pessoal nem compara capacidade; serve apenas para acompanhar participação.</p>
         <h3 className="admin-report-title">Novos cadastros — últimos 6 meses</h3>
         <div className="admin-report-bars" role="img" aria-label="Quantidade de novos cadastros por mês">
           {memberReport.months.map(month => <div className="admin-report-bar-item" key={month.label}><strong>{month.count}</strong><span className="admin-report-bar-track"><i style={{ height: String(Math.max(5, month.count / memberReport.max * 100)) + '%' }} /></span><small>{month.label}</small></div>)}

@@ -60,7 +60,8 @@ function BibleQuiz() {
   }
 
   const generalCount = questionBank.filter((item) => item.category === "Conhecimentos gerais").length;
-  const bibleCount = questionBank.filter((item) => item.category === "Bíblia").length;\n  const trickCount = questionBank.filter((item) => item.category === "Pegadinhas").length;
+  const bibleCount = questionBank.filter((item) => item.category === "Bíblia").length;
+  const trickCount = questionBank.filter((item) => item.category === "Pegadinhas").length;
 
   return (
     <>

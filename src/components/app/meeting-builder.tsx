@@ -395,6 +395,38 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
             <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Uma pessoa pode acumular mais de uma função, desde que as tarefas sejam realistas. Em encontros maiores, distribua o apoio por pequenos grupos e mantenha um responsável de referência.</p>
           </div>
         </div>
+        <div className="rounded-xl border border-white/10 bg-white/[0.035] p-4">
+          <div className="flex items-center gap-2 text-sky-100"><BookOpen size={15}/><p className="text-[10px] font-black tracking-widest">BANCO DE TEMAS PARA REUNIÕES</p></div>
+          <h4 className="mt-1 text-sm font-black text-white">Inspiração pronta para o próximo encontro</h4>
+          <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Escolha um tema para preencher o campo do roteiro. As referências são sugestões de leitura: confira o contexto na Bíblia e adapte as perguntas à realidade do grupo.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={() => { setTopic('Amizade que fortalece'); setFocus('teamwork'); }} className="rounded-lg border border-white/10 bg-slate-950/35 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Amizade que fortalece</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Leitura sugerida: Eclesiastes 4:9–10. Pergunta: como podemos apoiar uns aos outros de forma prática?</span><span className="mt-2 block text-[9px] text-slate-400">Atividade: desafio cooperativo em duplas.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Coragem para fazer o que é certo'); setFocus('bible'); }} className="rounded-lg border border-white/10 bg-slate-950/35 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Coragem para fazer o que é certo</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Leitura sugerida: Josué 1:9. Pergunta: o que ajuda alguém a agir com coragem e responsabilidade?</span><span className="mt-2 block text-[9px] text-slate-400">Atividade: situações hipotéticas e escolhas responsáveis.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Servir com humildade'); setFocus('bible'); }} className="rounded-lg border border-white/10 bg-slate-950/35 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Servir com humildade</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Leitura sugerida: Marcos 10:45. Pergunta: que atitudes simples demonstram cuidado com as pessoas?</span><span className="mt-2 block text-[9px] text-slate-400">Atividade: mapa de pequenas ações de serviço.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Escolhas e responsabilidade'); setFocus('creative'); }} className="rounded-lg border border-white/10 bg-slate-950/35 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Escolhas e responsabilidade</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Leitura sugerida: Gálatas 6:7–10. Pergunta: como pequenas decisões influenciam o ambiente ao nosso redor?</span><span className="mt-2 block text-[9px] text-slate-400">Atividade: analisar cenários fictícios em grupo.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Gratidão no dia a dia'); setFocus('bible'); }} className="rounded-lg border border-white/10 bg-slate-950/35 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Gratidão no dia a dia</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Leitura sugerida: 1 Tessalonicenses 5:18. Pergunta: como reconhecer coisas boas sem ignorar os desafios?</span><span className="mt-2 block text-[9px] text-slate-400">Atividade: mural de aprendizados e agradecimentos.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Unidade na diversidade'); setFocus('teamwork'); }} className="rounded-lg border border-white/10 bg-slate-950/35 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Unidade na diversidade</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Leitura sugerida: 1 Coríntios 12:12–18. Pergunta: por que diferentes habilidades podem fortalecer uma equipe?</span><span className="mt-2 block text-[9px] text-slate-400">Atividade: construção coletiva com papéis variados.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Paciência e perseverança'); setFocus('bible'); }} className="rounded-lg border border-white/10 bg-slate-950/35 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Paciência e perseverança</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Leitura sugerida: Tiago 1:2–4. Pergunta: como continuar aprendendo quando algo exige tempo?</span><span className="mt-2 block text-[9px] text-slate-400">Atividade: desafio criativo por etapas.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Palavras que constroem'); setFocus('welcome'); }} className="rounded-lg border border-white/10 bg-slate-950/35 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Palavras que constroem</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Leitura sugerida: Efésios 4:29. Pergunta: como comunicar ideias com verdade, respeito e gentileza?</span><span className="mt-2 block text-[9px] text-slate-400">Atividade: transformar frases em mensagens construtivas.</span>
+            </button>
+          </div>
+          <p className="mt-3 rounded-lg border border-sky-200/15 bg-sky-200/[0.05] p-3 text-[9px] leading-relaxed text-slate-300">Dica: toque em um tema para preencher o assunto e o foco do montador. Depois, ajuste a duração, escolha se deseja incluir reflexão bíblica e gere o roteiro editável.</p>
+        </div>
         {feedback && <p role="status" className="text-[10px] text-emerald-200">{feedback}</p>}
         <div className="flex flex-wrap gap-3 text-[9px] text-slate-400"><span className="inline-flex items-center gap-1"><Clock3 size={11}/>Tempo ajustável</span><span className="inline-flex items-center gap-1"><Users size={11}/>Adaptação ao grupo</span><span className="inline-flex items-center gap-1"><BookOpen size={11}/>Reflexão opcional</span><span className="inline-flex items-center gap-1"><CheckCircle2 size={11}/>Roteiro editável</span></div>
       </div>

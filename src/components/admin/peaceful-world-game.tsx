@@ -121,9 +121,9 @@ export function PeacefulWorldGame() {
   const missions = [
     { id: 'flowers-3', title: 'Cores pelo caminho', description: 'Colete 3 flores durante suas caminhadas.', progress: flowers, goal: 3, reward: '2 madeiras', rewardType: 'wood' as const },
     { id: 'wood-3', title: 'Pequeno construtor', description: 'Reúna 3 madeiras explorando a vila.', progress: wood, goal: 3, reward: '2 pedras', rewardType: 'stone' as const },
-    { id: 'fruit-1', title: 'Presente do pomar', description: 'Colha uma fruta no Pomar dos Encontros.', progress: fruitCount, goal: 1, reward: '2 flores', rewardType: 'flowers' as const },
-    { id: 'crystal-1', title: 'Brilho da caverna', description: 'Encontre um cristal na Caverna Cristalina.', progress: crystalCount, goal: 1, reward: '3 madeiras', rewardType: 'wood' as const },
-    { id: 'animals-1', title: 'Amigo dos animais', description: 'Cuide dos animais da Fazenda dos Amigos.', progress: animalCare, goal: 1, reward: '2 frutas', rewardType: 'fruit' as const },
+    { id: 'fruit-1', title: 'Presente do pomar', description: 'Colha uma fruta no Pomar dos Encontros.', progress: fruitCount, goal: 1, reward: '2 madeiras', rewardType: 'wood' as const },
+    { id: 'crystal-1', title: 'Brilho da caverna', description: 'Encontre um cristal na Caverna Cristalina.', progress: crystalCount, goal: 1, reward: '2 pedras', rewardType: 'stone' as const },
+    { id: 'animals-1', title: 'Amigo dos animais', description: 'Cuide dos animais da Fazenda dos Amigos.', progress: animalCare, goal: 1, reward: '2 madeiras', rewardType: 'wood' as const },
   ];
 
   useEffect(() => {
@@ -145,10 +145,8 @@ export function PeacefulWorldGame() {
     const mission = missions.find(item => item.id === id);
     if (!mission || mission.progress < mission.goal || claimedMissions.includes(id)) return;
     setClaimedMissions(current => current.includes(id) ? current : [...current, id]);
-    if (mission.rewardType === 'wood') setWood(value => value + (id === 'crystal-1' ? 3 : 2));
+    if (mission.rewardType === 'wood') setWood(value => value + 2);
     if (mission.rewardType === 'stone') setStone(value => value + 2);
-    if (mission.rewardType === 'flowers') setFlowers(value => value + 2);
-    if (mission.rewardType === 'fruit') setFruitCount(value => value + 2);
     setMessage('Missão concluída: ' + mission.title + '! Recompensa recebida: ' + mission.reward + '.');
   }
 

@@ -272,6 +272,7 @@ export function CardDuelGame() {
         if (card.summonEffect === 'restore') next.enemyHp = Math.min(4000, next.enemyHp + 400);
         if (card.summonEffect === 'eclipse') next.playerHp = Math.max(0, next.playerHp - 350);
         next = updateLog(next, 'O rival analisou o campo e invocou ' + card.name + ' em posição de ' + (stance === 'defense' ? 'defesa.' : 'ataque.') + (card.summonEffect === 'restore' ? ' A Fênix restaurou 400 PV.' : card.summonEffect === 'eclipse' ? ' O Dragão do Eclipse causou 350 de dano.' : ''));
+        next = finishIfNeeded(next);
       }
     }
 

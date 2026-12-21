@@ -218,6 +218,7 @@ export function CardDuelGame() {
     if (!canPlay || game.attacked.includes(index)) return;
     const attacker = game.playerField[index];
     if (!attacker) return;
+    if (attacker.stance === 'defense') { setNotice('Mude o monstro para posição de ataque antes de atacar.'); return; }
     const targetIndex = game.enemyField.findIndex(Boolean);
     let next: GameState = { ...game, attacked: [...game.attacked, index] };
     if (targetIndex < 0) {
@@ -248,52 +249,59 @@ export function CardDuelGame() {
   function endTurn() {
     if (!canPlay) return;
     let next: GameState = { ...game, turn: 'enemy' };
-    const enemyMonster = next.enemyField.findIndex(Boolean);
-    if (enemyMonster < 0) {
-      const drawIndex = next.enemyDeck.findIndex(card => card.type === 'monster');
-      if (drawIndex >= 0) {
-        const card = { ...next.enemyDeck[drawIndex], stance: 'attack' as const };
-        next.enemyDeck = next.enemyDeck.filter((_, index) => index !== drawIndex);
-        const empty = next.enemyField.findIndex(item => item === null);
-        if (empty >= 0) {
-          next.enemyField = next.enemyField.map((item, index) => index === empty ? card : item);
-          next = updateLog(next, 'O rival invocou ' + card.name + '.');
-        }
+    const emptyEnemySlot = next.enemyField.findIndex(item => item === null);
+    if (emptyEnemySlot >= 0) {
+      const availableMonsters = next.enemyDeck
+        .filter(card => card.type === 'monster')
+        .sort((a, b) => (b.atk + b.def * 0.35) - (a.atk + a.def * 0.35));
+      const chosen = availableMonsters[0];
+      if (chosen) {
+        const strongestPlayer = next.playerField.filter(Boolean).reduce((best, card) => Math.max(best, card?.atk ?? 0), 0);
+        const stance = strongestPlayer > chosen.atk ? 'defense' as const : 'attack' as const;
+        const card = { ...chosen, stance };
+        next.enemyDeck = next.enemyDeck.filter(item => item.uid !== chosen.uid);
+        next.enemyField = next.enemyField.map((item, index) => index === emptyEnemySlot ? card : item);
+        next = updateLog(next, 'O rival analisou o campo e invocou ' + card.name + ' em posição de ' + (stance === 'defense' ? 'defesa.' : 'ataque.'));
       }
     }
-    const enemyAttacker = next.enemyField.find(Boolean);
-    if (enemyAttacker) {
+
+    // Cada criatura do rival pode atacar uma vez durante a fase inimiga.
+    for (let attackerIndex = 0; attackerIndex < next.enemyField.length; attackerIndex++) {
+      const enemyAttacker = next.enemyField[attackerIndex];
+      if (!enemyAttacker || enemyAttacker.stance === 'defense' || next.result) continue;
+
       const trapIndex = next.traps.findIndex(Boolean);
       if (trapIndex >= 0) {
         const trap = next.traps[trapIndex];
         next.traps = next.traps.map((item, index) => index === trapIndex ? null : item);
         next.enemyHp = Math.max(0, next.enemyHp - (trap?.id === 'thorn-prison' ? 700 : 500));
-        next = updateLog(next, (trap?.name ?? 'Armadilha') + ' foi ativada! O ataque inimigo foi anulado.');
-      } else {
-        const playerTarget = next.playerField.findIndex(Boolean);
-        if (playerTarget >= 0) {
-          const defender = next.playerField[playerTarget];
-          if (defender) {
-            const defendingValue = defender.stance === 'defense' ? defender.def : defender.atk;
-            if (enemyAttacker.atk > defendingValue) {
-              next.playerField = next.playerField.map((item, index) => index === playerTarget ? null : item);
-              if (defender.stance !== 'defense') next.playerHp = Math.max(0, next.playerHp - (enemyAttacker.atk - defendingValue));
-              next = updateLog(next, enemyAttacker.name + ' venceu o confronto contra ' + defender.name + '.');
-            } else if (enemyAttacker.atk < defendingValue) {
-              next.enemyField = next.enemyField.map((item, index) => item?.uid === enemyAttacker.uid ? null : item);
-              if (defender.stance !== 'defense') next.enemyHp = Math.max(0, next.enemyHp - (defendingValue - enemyAttacker.atk));
-              next = updateLog(next, defender.name + ' bloqueou o ataque do rival.');
-            } else {
-              next.playerField = next.playerField.map((item, index) => index === playerTarget ? null : item);
-              next.enemyField = next.enemyField.map(item => item?.uid === enemyAttacker.uid ? null : item);
-              next = updateLog(next, 'O confronto terminou empatado. Ambos os monstros foram removidos.');
-            }
-          }
-        } else {
-          next.playerHp = Math.max(0, next.playerHp - enemyAttacker.atk);
-          next = updateLog(next, 'O rival atacou diretamente e causou ' + enemyAttacker.atk + ' de dano.');
-        }
+        next = updateLog(next, (trap?.name ?? 'Armadilha') + ' foi ativada! Um ataque inimigo foi anulado.');
+        continue;
       }
+
+      const playerTarget = next.playerField.findIndex(Boolean);
+      if (playerTarget >= 0) {
+        const defender = next.playerField[playerTarget];
+        if (!defender) continue;
+        const defendingValue = defender.stance === 'defense' ? defender.def : defender.atk;
+        if (enemyAttacker.atk > defendingValue) {
+          next.playerField = next.playerField.map((item, index) => index === playerTarget ? null : item);
+          if (defender.stance !== 'defense') next.playerHp = Math.max(0, next.playerHp - (enemyAttacker.atk - defendingValue));
+          next = updateLog(next, enemyAttacker.name + ' venceu o confronto contra ' + defender.name + '.');
+        } else if (enemyAttacker.atk < defendingValue) {
+          next.enemyField = next.enemyField.map(item => item?.uid === enemyAttacker.uid ? null : item);
+          if (defender.stance !== 'defense') next.enemyHp = Math.max(0, next.enemyHp - (defendingValue - enemyAttacker.atk));
+          next = updateLog(next, defender.name + ' bloqueou o ataque de ' + enemyAttacker.name + '.');
+        } else {
+          next.playerField = next.playerField.map((item, index) => index === playerTarget ? null : item);
+          next.enemyField = next.enemyField.map(item => item?.uid === enemyAttacker.uid ? null : item);
+          next = updateLog(next, 'O confronto terminou empatado. Ambos os monstros foram removidos.');
+        }
+      } else {
+        next.playerHp = Math.max(0, next.playerHp - enemyAttacker.atk);
+        next = updateLog(next, 'O rival atacou diretamente e causou ' + enemyAttacker.atk + ' de dano.');
+      }
+      if (next.playerHp <= 0 || next.enemyHp <= 0) break;
     }
     next = finishIfNeeded(next);
     if (next.result) { setGame(next); return; }

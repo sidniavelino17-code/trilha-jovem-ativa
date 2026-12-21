@@ -112,6 +112,7 @@ export function PeacefulWorldGame() {
   const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; dating?: boolean; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number; homeStyle?: string; homeVisits?: number; celebrations?: number; plans?: number; sharedMeals?: number; homeTasks?: number; gardenCare?: number; memories?: number; listeningMoments?: number; homeDecor?: string[] }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
   const [selectedPerson, setSelectedPerson] = useState('Lia');
   const [homeRoom, setHomeRoom] = useState('Sala');
+  const [homeInterior, setHomeInterior] = useState(false);
 
   useEffect(() => {
     try {
@@ -365,6 +366,17 @@ export function PeacefulWorldGame() {
       if (region.current === 'caverna') { setMessage('A caverna é silenciosa. Procure os cristais brilhantes!'); return; }
       const person = people.find(n => Math.hypot((n.x * TILE + 8) - p.x, (n.y * TILE + 16) - p.y) < 58);
       if (person) { setMessage(person.name + ': “' + person.words + '”'); return; }
+      if (region.current === 'vila' && p.direction === 'up' && tx === 20 && ty === 37) {
+        const selectedRelationship = relationships[selectedPerson];
+        if (!selectedRelationship?.married) {
+          setMessage('Esta é a casa compartilhada. Ela será aberta quando vocês celebrarem o casamento no painel Relacionamentos.');
+          return;
+        }
+        setHomeInterior(true);
+        setPaused(true);
+        setMessage('Bem-vindo ao lar! Escolha um cômodo e personalize o espaço com calma.');
+        return;
+      }
       const house = houses.find(h => Math.hypot((h.x + h.w / 2) * TILE - p.x, (h.y + h.h) * TILE - p.y) < 75);
       if (house) { setMessage('Uma casinha aconchegante. Talvez alguém esteja em casa!'); return; }
       setMessage('Não há nada por aqui. Continue explorando!');
@@ -593,6 +605,26 @@ export function PeacefulWorldGame() {
           </div>
         </div>
       </div>
+      {homeInterior && (
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm" role="dialog" aria-modal="true" aria-label="Interior da casa compartilhada">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Mundo Sereno · Casa compartilhada</p><h3 className="text-xl font-bold">🏡 Lar de {selectedPerson}</h3><p className="text-sm text-muted-foreground">Você entrou pela porta da casa na Vila Serena.</p></div>
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-semibold hover:bg-muted" onClick={() => { setHomeInterior(false); setPaused(false); setMessage('Você saiu de casa e voltou à Vila Serena.'); }}>🚪 Sair da casa</button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {['Sala', 'Cozinha', 'Quarto', 'Jardim'].map(room => (
+              <button key={room} type="button" aria-pressed={homeRoom === room} className={`rounded-lg border px-3 py-2 text-sm ${homeRoom === room ? 'border-primary bg-primary/10 font-semibold' : 'border-border hover:bg-muted'}`} onClick={() => setHomeRoom(room)}>
+                {room === 'Sala' ? '🛋️' : room === 'Cozinha' ? '🍲' : room === 'Quarto' ? '🛏️' : '🌿'} {room}
+              </button>
+            ))}
+          </div>
+          <div className={`mx-auto grid max-w-xs grid-cols-4 gap-1 overflow-hidden rounded-xl border-4 p-3 ${homeRoom === 'Jardim' ? 'border-emerald-800/50 bg-emerald-100/70' : 'border-amber-900/40 bg-amber-100/80'}`}>
+            {roomTiles.map((item, index) => <div key={index} className={`flex aspect-square items-center justify-center rounded-md border text-2xl ${homeRoom === 'Jardim' ? 'border-emerald-700/20 bg-emerald-200/70' : 'border-amber-800/15 bg-amber-50/90'}`}>{item}</div>)}
+          </div>
+          <p className="text-center text-sm text-muted-foreground">{homeRoom === 'Sala' ? 'Um espaço para conversar, ler e receber visitas.' : homeRoom === 'Cozinha' ? 'Um cantinho para preparar refeições e compartilhar receitas.' : homeRoom === 'Quarto' ? 'Um ambiente tranquilo para descansar.' : 'Um espaço ao ar livre para cuidar das plantas.'}</p>
+          <p className="text-xs text-muted-foreground">A decoração escolhida no painel Relacionamentos aparece nesta casa. O jogo fica pausado enquanto você está dentro.</p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={farmOpen} onClick={() => setFarmOpen(value => !value)}>🐄 {farmOpen ? 'Fechar fazenda' : 'Fazenda'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={socialOpen} onClick={() => setSocialOpen(value => !value)}>💛 {socialOpen ? 'Fechar relações' : 'Relacionamentos'}</button>

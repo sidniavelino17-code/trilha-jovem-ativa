@@ -11,7 +11,7 @@ type Effect = 'heal' | 'burn' | 'draw' | 'boost' | 'snare';
 type Card = {
   uid: string; id: string; name: string; type: CardType; element: string; stance?: 'attack' | 'defense';
   atk: number; def: number; cost: number; rarity: string; description: string;
-  effect?: Effect; art: string;
+  effect?: Effect; summonEffect?: 'restore' | 'eclipse'; art: string;
 };
 type GameState = {
   playerHp: number; enemyHp: number; energy: number; maxEnergy: number; hand: Card[]; deck: Card[];
@@ -27,7 +27,8 @@ const cardLibrary: Omit<Card, 'uid'>[] = [
   { id: 'wild-stag', name: 'Cervo Ancestral', type: 'monster', element: 'Natureza', atk: 1500, def: 1600, cost: 3, rarity: 'Rara', description: 'A força da floresta cresce quando tudo parece perdido.', art: 'nature' },
   { id: 'storm-hawk', name: 'Falcão da Tempestade', type: 'monster', element: 'Vento', atk: 2000, def: 900, cost: 5, rarity: 'Épica', description: 'Atacante veloz, ideal para abrir caminho.', art: 'wind' },
   { id: 'crystal-golem', name: 'Golem de Cristal', type: 'monster', element: 'Cristal', atk: 1100, def: 2200, cost: 4, rarity: 'Rara', description: 'Uma muralha viva que resiste a grandes impactos.', art: 'crystal' },
-  { id: 'dawn-phoenix', name: 'Fênix do Alvorecer', type: 'monster', element: 'Luz', atk: 2300, def: 1500, cost: 6, rarity: 'Lendária', description: 'Uma criatura lendária que renasce em cada amanhecer.', art: 'light' },
+  { id: 'dawn-phoenix', name: 'Fênix do Alvorecer', type: 'monster', element: 'Luz', atk: 2300, def: 1500, cost: 6, rarity: 'Lendária', description: 'Ao ser invocada, restaura 400 pontos de vida.', summonEffect: 'restore', art: 'light' },
+  { id: 'eclipse-dragon', name: 'Dragão do Eclipse', type: 'monster', element: 'Sombra', atk: 2100, def: 1600, cost: 6, rarity: 'Lendária', description: 'Ao ser invocado, causa 350 pontos de dano ao rival.', summonEffect: 'eclipse', art: 'shadow' },
   { id: 'shadow-wolf', name: 'Lobo do Crepúsculo', type: 'monster', element: 'Sombra', atk: 1700, def: 1300, cost: 4, rarity: 'Épica', description: 'Caçador silencioso que ronda as fronteiras do campo.', art: 'shadow' },
   { id: 'iron-turtle', name: 'Tartaruga de Ferro', type: 'monster', element: 'Metal', atk: 900, def: 2400, cost: 4, rarity: 'Rara', description: 'Defesa extraordinária para proteger seus pontos de vida.', art: 'metal' },
   { id: 'healing-spring', name: 'Fonte Restauradora', type: 'spell', element: 'Luz', atk: 0, def: 0, cost: 2, rarity: 'Comum', description: 'Recupere 700 pontos de vida.', effect: 'heal', art: 'water' },
@@ -185,7 +186,11 @@ export function CardDuelGame() {
       if (slot < 0) { setNotice('Seu campo de monstros está cheio.'); return; }
       const summoned = { ...card, stance: 'attack' as const, atk: card.atk + game.boost };
       const next = { ...game, energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), playerField: game.playerField.map((item, index) => index === slot ? summoned : item), summonUsed: true, boost: 0 };
-      setGame(updateLog(next, summoned.name + ' entrou no campo!'));
+      if (summoned.summonEffect === 'restore') next.playerHp = Math.min(4000, next.playerHp + 400);
+      if (summoned.summonEffect === 'eclipse') next.enemyHp = Math.max(0, next.enemyHp - 350);
+      next = updateLog(next, summoned.name + ' entrou no campo!' + (summoned.summonEffect === 'restore' ? ' Sua habilidade restaurou 400 PV.' : summoned.summonEffect === 'eclipse' ? ' Sua habilidade causou 350 de dano ao rival.' : ''));
+      next = finishIfNeeded(next);
+      setGame(next);
       setNotice('Monstro invocado! Você pode atacar ou preparar uma armadilha.');
       setSelectedHand(null);
       return;
@@ -200,15 +205,18 @@ export function CardDuelGame() {
       return;
     }
     let next: GameState = { ...game, energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand) };
-    if (card.effect === 'heal') next.playerHp = Math.min(4000, next.playerHp + 700);
-    if (card.effect === 'burn') next.enemyHp = Math.max(0, next.enemyHp - 650);
+    const hasLightAlly = next.playerField.some(monster => monster?.element === 'Luz');
+    const hasFireAlly = next.playerField.some(monster => monster?.element === 'Fogo');
+    if (card.effect === 'heal') next.playerHp = Math.min(4000, next.playerHp + (hasLightAlly ? 1000 : 700));
+    if (card.effect === 'burn') next.enemyHp = Math.max(0, next.enemyHp - (hasFireAlly ? 950 : 650));
     if (card.effect === 'draw') {
       const drawn = next.deck.slice(0, 2);
       next.deck = next.deck.slice(drawn.length);
       next.hand = [...next.hand, ...drawn];
     }
-    if (card.effect === 'boost') next.boost += 400;
-    next = finishIfNeeded(updateLog(next, card.name + ' foi ativada. ' + card.description));
+    if (card.effect === 'boost') next.boost += next.playerField.some(monster => monster?.element === 'Natureza') ? 600 : 400;
+    const comboMessage = card.effect === 'heal' && hasLightAlly ? ' Sinergia de Luz: cura ampliada!' : card.effect === 'burn' && hasFireAlly ? ' Sinergia de Fogo: dano ampliado!' : card.effect === 'boost' && next.playerField.some(monster => monster?.element === 'Natureza') ? ' Sinergia da Natureza: fortalecimento ampliado!' : '';
+    next = finishIfNeeded(updateLog(next, card.name + ' foi ativada. ' + card.description + comboMessage));
     setGame(next);
     setNotice(card.effect === 'draw' ? 'Duas cartas foram adicionadas à sua mão.' : 'Magia resolvida com sucesso.');
     setSelectedHand(null);
@@ -261,7 +269,9 @@ export function CardDuelGame() {
         const card = { ...chosen, stance };
         next.enemyDeck = next.enemyDeck.filter(item => item.uid !== chosen.uid);
         next.enemyField = next.enemyField.map((item, index) => index === emptyEnemySlot ? card : item);
-        next = updateLog(next, 'O rival analisou o campo e invocou ' + card.name + ' em posição de ' + (stance === 'defense' ? 'defesa.' : 'ataque.'));
+        if (card.summonEffect === 'restore') next.enemyHp = Math.min(4000, next.enemyHp + 400);
+        if (card.summonEffect === 'eclipse') next.playerHp = Math.max(0, next.playerHp - 350);
+        next = updateLog(next, 'O rival analisou o campo e invocou ' + card.name + ' em posição de ' + (stance === 'defense' ? 'defesa.' : 'ataque.') + (card.summonEffect === 'restore' ? ' A Fênix restaurou 400 PV.' : card.summonEffect === 'eclipse' ? ' O Dragão do Eclipse causou 350 de dano.' : ''));
       }
     }
 

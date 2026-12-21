@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2, Search, ExternalLink, Plus, Pencil, Power, Gamepad2 } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2, Search, ExternalLink, Plus, Pencil, Power, Gamepad2, Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
 import { activities, categories, metadata } from '@/lib/catalog';
@@ -15,7 +15,7 @@ import { CardDuelGame } from '@/components/admin/card-duel-game';
 export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
 
 type Member = { id: string; name: string; email: string; created_at: string };
-type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content' | 'security' | 'game';
+type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content' | 'security' | 'game' | 'meeting-assistant';
 type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip' | 'challenge' | 'meditation';
 type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica' | 'Desafio' | 'Meditação'; title: string; description: string; detail: string };
 type ChallengeDraft = { challenge_id: number; title: string; theme: string; verse: string; reflection: string; action: string; prayer: string };
@@ -89,11 +89,13 @@ function AdminPage() {
     if (error) throw error;
     return data ?? [];
   }});
+  const meetingAssistantFlag = useQuery({ queryKey: ['admin-feature-flag', 'meeting-assistant'], enabled: admin, queryFn: async () => { const { data, error } = await supabase.from('app_feature_flags').select('enabled').eq('key', 'meeting_assistant').maybeSingle(); if (error) throw error; return data?.enabled === true; } });
   const adminLogs = useQuery({ queryKey: ['admin-change-logs'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('admin_change_logs').select('id,actor_id,action,entity_type,entity_id,label,created_at').order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     return data ?? [];
   }});
+  const toggleMeetingAssistant = useMutation({ mutationFn: async () => { if (!user) throw new Error('Sessão administrativa não encontrada.'); const enabled = meetingAssistantFlag.data !== true; const { error } = await supabase.from('app_feature_flags').upsert({ key: 'meeting_assistant', enabled, updated_by: user.id, updated_at: new Date().toISOString() }, { onConflict: 'key' }); if (error) throw error; return enabled; }, onSuccess: async enabled => { setNotice(enabled ? 'Assistente de reunião liberado para os membros.' : 'Acesso ao assistente de reunião bloqueado.'); await qc.invalidateQueries({ queryKey: ['admin-feature-flag', 'meeting-assistant'] }); await qc.invalidateQueries({ queryKey: ['feature-flag', 'meeting-assistant'] }); }, onError: () => setNotice('Não foi possível alterar. Confira se a migração app_feature_flags já foi aplicada na base do Lovable Cloud.') });
   const grants = useQuery({ queryKey: ['admin-grants', memberId], enabled: admin && !!memberId, queryFn: async () => {
     const { data, error } = await supabase.from('material_access').select('scope,material_id').eq('user_id', memberId);
     if (error) throw error;
@@ -440,7 +442,13 @@ function AdminPage() {
       })}
     </div>
 
-    {section === 'game' ? <div className="admin-overview-panel"><div className="admin-section-title"><div><span className="eyebrow">ÁREA EXCLUSIVA DO ADMINISTRADOR</span><h2>Arena de Cartas</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Voltar ao ADM</button></div><p className="account-muted">Seu espaço de duelo exclusivo do administrador. Monte estratégias com monstros, magias e armadilhas.</p><CardDuelGame /></div> : section === 'content' ? <div className="admin-overview-panel">
+    {section === 'meeting-assistant' ? <div className="admin-overview-panel">
+      <div className="admin-section-title"><div><span className="eyebrow">PUBLICAÇÃO DE RECURSO</span><h2>Assistente de reunião</h2></div><button type="button" className="admin-back-overview" onClick={() => { setSection('overview'); setNotice(''); }}>Visão geral</button></div>
+      <p className="account-muted">Controle se o botão do Assistente de Reunião aparece ao lado de “Escolha como se conectar” na página Brincadeiras. Quando bloqueado, a página também impede o acesso pelo endereço direto.</p>
+      {meetingAssistantFlag.isLoading ? <p className="admin-state">Consultando liberação...</p> : meetingAssistantFlag.error ? <p className="account-error">Não foi possível consultar a liberação. Verifique se a migração do recurso foi aplicada.</p> : <div className="admin-overview-row"><span><Sparkles size={17}/></span><div><strong>{meetingAssistantFlag.data ? 'Recurso liberado' : 'Recurso bloqueado'}</strong><small>{meetingAssistantFlag.data ? 'O botão está visível para os membros conectados.' : 'Somente o ADM vê esta opção até liberar o acesso.'}</small></div><button type="button" disabled={toggleMeetingAssistant.isPending} onClick={() => { setNotice(''); toggleMeetingAssistant.mutate(); }}>{toggleMeetingAssistant.isPending ? 'Salvando...' : meetingAssistantFlag.data ? 'Bloquear acesso' : 'Liberar acesso'}</button></div>}
+      {notice && <p className={toggleMeetingAssistant.isError ? 'account-error' : 'account-success'} role="status">{notice}</p>}
+      <p className="admin-honesty-note">A liberação é salva no banco compartilhado e só pode ser alterada por uma conta com permissão ADM.</p>
+    </div> : section === 'game' ? <div className="admin-overview-panel"><div className="admin-section-title"><div><span className="eyebrow">ÁREA EXCLUSIVA DO ADMINISTRADOR</span><h2>Arena de Cartas</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Voltar ao ADM</button></div><p className="account-muted">Seu espaço de duelo exclusivo do administrador. Monte estratégias com monstros, magias e armadilhas.</p><CardDuelGame /></div> : section === 'content' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">BIBLIOTECA DO APLICATIVO</span><h2>Central de conteúdos</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Consulte, edite e publique conteúdos do aplicativo. As versões originais continuam preservadas como base de recuperação.</p>
       <div className="admin-metrics admin-content-metrics">
@@ -634,6 +642,7 @@ function AdminPage() {
       <div className="admin-section-title"><div><span className="eyebrow">RESUMO</span><h2>Visão geral</h2></div></div>
       <div className="admin-overview-row"><span><Users size={17}/></span><div><strong>Gerenciamento de membros</strong><small>Consulte contas e configure quais dinâmicas cada pessoa pode acessar.</small></div><button type="button" onClick={() => setSection('members')}>Abrir</button></div>
       <div className="admin-overview-row"><span><ClipboardList size={17}/></span><div><strong>Catálogo de atividades</strong><small>{activities.length} dinâmicas organizadas em {categories.length} categorias.</small></div></div>
+      <div className="admin-overview-row"><span><Sparkles size={17}/></span><div><strong>Assistente de reunião</strong><small>Libere ou bloqueie o botão de acesso para os membros.</small></div><button type="button" onClick={() => { setSection('meeting-assistant'); setNotice(''); }}>Configurar</button></div>
       <p className="admin-honesty-note">Os números de membros e atividades são consultados do aplicativo. A participação detalhada depende dos registros enviados pelos membros; o histórico administrativo fica na área Segurança.</p>
     </div> : <div className="admin-members-panel">
       <div className="admin-section-title"><div><span className="eyebrow">CONTAS E PERMISSÕES</span><h2>Gerenciar membros</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>

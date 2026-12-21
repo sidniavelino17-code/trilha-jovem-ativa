@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Search, ChevronRight, X } from 'lucide-react';
+import { Search, ChevronRight, X, Sparkles, ArrowRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { activities, categories, metadata } from '@/lib/catalog';
@@ -18,6 +18,7 @@ function PlayActivities() {
   const navigate = Route.useNavigate();
   const { completed } = useProgress();
   const { user, ready, allowed } = useAccount();
+  const meetingAssistantFlag = useQuery({ queryKey: ['feature-flag', 'meeting-assistant'], enabled: !!user, queryFn: async () => { const { data, error } = await supabase.from('app_feature_flags').select('enabled').eq('key', 'meeting_assistant').maybeSingle(); if (error) throw error; return data?.enabled === true; } });
   const overrides = useQuery({ queryKey: ['activity-overrides'], queryFn: async () => { const { data, error } = await supabase.from('activity_overrides').select('activity_id,title,summary,people,duration'); if (error) return []; return data ?? []; }});
   const mergedActivities = activities.map(item => { const edit = overrides.data?.find(row => row.activity_id === item.id); return edit ? { ...item, title: edit.title, summary: edit.summary, people: edit.people, duration: edit.duration } : item; });
   const normalizedQuery = q.trim().toLocaleLowerCase('pt-BR');
@@ -28,7 +29,7 @@ function PlayActivities() {
 
   return <>
     <div className="page-heading home-heading">
-      <span className="eyebrow">ESCOLHA COMO SE CONECTAR</span>
+      <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">ESCOLHA COMO SE CONECTAR</span>{meetingAssistantFlag.data === true && <Link to="/assistente-reuniao" className="inline-flex items-center gap-2 rounded-full border border-sky-300/40 bg-sky-300/10 px-3 py-2 text-[10px] font-black tracking-[.1em] text-sky-100 transition hover:bg-sky-300/20"><Sparkles size={13}/> ASSISTENTE DE REUNIÃO <ArrowRight size={13}/></Link>}</div>
       <h1>Brincadeiras</h1>
       <p>Dinâmicas, jogos e atividades para transformar cada encontro.</p>
     </div>

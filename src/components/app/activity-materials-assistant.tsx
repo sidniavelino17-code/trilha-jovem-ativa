@@ -29,7 +29,7 @@ type ActivityInput = {
 
 type PackKey = 'tongueTwisters' | 'questions' | 'actions' | 'storyStarts' | 'faithPrompts' | 'riddles' | 'wordGames' | 'memoryChallenges' | 'logicPuzzles' | 'sentenceChallenges' | 'teamChallenges' | 'biblicalQuiz' | 'creativePrompts' | 'integrationPrompts' | 'drawingChallenges' | 'cooperationChallenges' | 'reflectionPrompts' | 'bibleDiscovery' | 'eventChallenges';
 
-const packs: Record<PackKey, { title: string; description: string; items: string[] }> = {
+export const packs: Record<PackKey, { title: string; description: string; items: string[] }> = {
   tongueTwisters: {
     title: 'Trava-línguas',
     description: 'Leia devagar primeiro. Depois aumente o ritmo sem perder a clareza.',

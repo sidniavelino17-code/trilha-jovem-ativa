@@ -83,6 +83,7 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   return 'grass';
 }
 const keyOf = (x: number, y: number) => x + ',' + y;
+const WEATHER_BY_DAY = ['Ensolarado', 'Nublado', 'Chuva suave', 'Ventania leve', 'Ensolarado', 'Nublado', 'Chuva suave'];
 
 export function PeacefulWorldGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -128,7 +129,6 @@ export function PeacefulWorldGame() {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const weekDays = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
   const specialDays = ['Dia do Jardim', 'Feira da Vila', 'Dia da Amizade', 'Dia do Pomar', 'Feira de Artes', 'Festa das Luzes', 'Dia do Descanso'];
-  const weatherByDay = ['Ensolarado', 'Nublado', 'Chuva suave', 'Ventania leve', 'Ensolarado', 'Nublado', 'Chuva suave'];
   const weatherDescriptions: Record<string, string> = {
     Ensolarado: 'O céu está claro e a vila recebe uma luz quentinha.',
     Nublado: 'Nuvens tranquilas passam pelo céu, deixando a luz mais suave.',
@@ -479,7 +479,7 @@ export function PeacefulWorldGame() {
       const phaseIndex = Math.floor((worldElapsed.current % dayLength) / (dayLength / 4));
       const periods = ['Manhã', 'Tarde', 'Entardecer', 'Noite'];
       const currentPeriod = periods[phaseIndex] ?? 'Manhã';
-      const currentWeather = weatherByDay[(currentDay - 1) % weatherByDay.length];
+      const currentWeather = WEATHER_BY_DAY[(currentDay - 1) % WEATHER_BY_DAY.length];
       const uiKey = currentDay + '-' + currentPeriod + '-' + currentWeather;
       if (uiKey !== worldUiKey.current) {
         worldUiKey.current = uiKey;
@@ -832,7 +832,7 @@ export function PeacefulWorldGame() {
               <div key={day} className={`rounded-lg border p-2 ${index === dayIndex ? 'border-primary bg-primary/10' : 'border-border bg-background'}`}>
                 <p className="text-xs font-semibold">{day.replace('-feira', '')}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{specialDays[index]}</p>
-                <p className="mt-1 text-xs">{weatherByDay[index] === 'Chuva suave' ? '🌧️' : weatherByDay[index] === 'Nublado' ? '☁️' : weatherByDay[index] === 'Ventania leve' ? '🍃' : '☀️'} {weatherByDay[index]}</p>
+                <p className="mt-1 text-xs">{WEATHER_BY_DAY[index] === 'Chuva suave' ? '🌧️' : WEATHER_BY_DAY[index] === 'Nublado' ? '☁️' : WEATHER_BY_DAY[index] === 'Ventania leve' ? '🍃' : '☀️'} {WEATHER_BY_DAY[index]}</p>
               </div>
             ))}
           </div>

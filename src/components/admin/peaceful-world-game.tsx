@@ -320,12 +320,18 @@ export function PeacefulWorldGame() {
     const drawTile = (x: number, y: number, sx: number, sy: number, type: TileType) => {
       const variation = hash(x, y);
       if (type === 'soil') {
-        ctx.fillStyle = '#9a704b'; ctx.fillRect(sx, sy, TILE, TILE);
-        ctx.fillStyle = '#76543d'; ctx.fillRect(sx + 4, sy + 8, 24, 3); ctx.fillRect(sx + 4, sy + 21, 24, 3);
+        ctx.fillStyle = variation > 0.5 ? '#a47a52' : '#98704b'; ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = '#76543d'; ctx.fillRect(sx + 3, sy + 7, 26, 3); ctx.fillRect(sx + 3, sy + 21, 26, 3);
+        ctx.fillStyle = '#c09161';
+        if (variation > 0.25) ctx.fillRect(sx + 6, sy + 4, 5, 2);
+        if (variation > 0.6) ctx.fillRect(sx + 20, sy + 16, 6, 2);
+        ctx.fillStyle = '#6f503a'; ctx.fillRect(sx + 4, sy + 12, 2, 3); ctx.fillRect(sx + 25, sy + 26, 3, 2);
       } else if (type === 'fence') {
         ctx.fillStyle = '#72b365'; ctx.fillRect(sx, sy, TILE, TILE);
-        ctx.fillStyle = '#9b704b'; ctx.fillRect(sx + 2, sy + 8, 28, 5); ctx.fillRect(sx + 2, sy + 22, 28, 5);
-        ctx.fillStyle = '#d0a06b'; ctx.fillRect(sx + 6, sy + 4, 4, 25); ctx.fillRect(sx + 22, sy + 4, 4, 25);
+        ctx.fillStyle = '#9b704b'; ctx.fillRect(sx + 1, sy + 8, 30, 5); ctx.fillRect(sx + 1, sy + 22, 30, 5);
+        ctx.fillStyle = '#d0a06b'; ctx.fillRect(sx + 5, sy + 3, 5, 27); ctx.fillRect(sx + 22, sy + 3, 5, 27);
+        ctx.fillStyle = '#e2bd83'; ctx.fillRect(sx + 6, sy + 5, 2, 3); ctx.fillRect(sx + 23, sy + 5, 2, 3);
+        ctx.fillStyle = '#76513a'; ctx.fillRect(sx + 2, sy + 12, 28, 2); ctx.fillRect(sx + 2, sy + 26, 28, 2);
       } else if (type === 'plaza') {
         ctx.fillStyle = variation > 0.5 ? '#c9c5a8' : '#c2bea1'; ctx.fillRect(sx, sy, TILE, TILE);
         ctx.fillStyle = '#b1ae94';
@@ -393,6 +399,19 @@ export function PeacefulWorldGame() {
         if (variation > 0.28) { ctx.fillRect(sx + 2, sy + 26, 2, 3); ctx.fillRect(sx + 27, sy + 5, 2, 3); }
         ctx.fillStyle = '#b1d985';
         if (variation > 0.76) { ctx.fillRect(sx + 15, sy + 4, 2, 2); ctx.fillRect(sx + 8, sy + 23, 2, 2); }
+        if (type === 'grass') {
+          // Pequenos tufos e manchas de luz variam por coordenada, sem piscar.
+          const tuftX = 4 + Math.floor(variation * 19);
+          const tuftY = 5 + Math.floor(hash(y, x) * 20);
+          ctx.fillStyle = '#4e9655';
+          if (variation > 0.18) { ctx.fillRect(sx + tuftX, sy + tuftY, 2, 4); ctx.fillRect(sx + tuftX + 3, sy + tuftY - 2, 2, 5); }
+          ctx.fillStyle = '#a9d77b';
+          if (variation > 0.52) ctx.fillRect(sx + ((tuftX + 13) % 27), sy + ((tuftY + 9) % 26), 2, 2);
+          if (variation > 0.9) {
+            ctx.fillStyle = '#e7d18a'; ctx.fillRect(sx + 23, sy + 11, 2, 2);
+            ctx.fillStyle = '#f0e4bd'; ctx.fillRect(sx + 24, sy + 10, 1, 1);
+          }
+        }
         if (type === 'flower') {
           const petal = ['#f3a5a7', '#f7d56c', '#d4b4e9'][Math.floor(variation * 3)];
           ctx.fillStyle = '#347447'; ctx.fillRect(sx + 15, sy + 16, 3, 11);

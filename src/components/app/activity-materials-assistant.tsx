@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Copy, Lightbulb, MessageCircle, Mic, Shuffle, Sparkles, Theater } from 'lucide-react';
+import { BookOpen, Brain, Copy, Lightbulb, MessageCircle, Mic, Puzzle, Search, Shuffle, Sparkles, Theater } from 'lucide-react';
 
 type ActivityInput = {
   id: string;
@@ -12,7 +12,7 @@ type ActivityInput = {
   steps: string[];
 };
 
-type PackKey = 'tongueTwisters' | 'questions' | 'actions' | 'storyStarts' | 'faithPrompts';
+type PackKey = 'tongueTwisters' | 'questions' | 'actions' | 'storyStarts' | 'faithPrompts' | 'riddles' | 'wordGames' | 'memoryChallenges';
 
 const packs: Record<PackKey, { title: string; description: string; items: string[] }> = {
   tongueTwisters: {
@@ -175,6 +175,100 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'Qual versículo você gostaria de estudar com mais calma?'
     ]
   }
+
+  riddles: {
+    title: 'Charadas e adivinhas',
+    description: 'Leia a pista, dê tempo para pensar e revele a resposta depois.',
+    items: [
+      'O que é, o que é: quanto mais se tira, maior fica? Resposta: um buraco.',
+      'O que é, o que é: tem dentes, mas não morde? Resposta: o pente.',
+      'O que é, o que é: cai em pé e corre deitado? Resposta: a chuva.',
+      'O que é, o que é: tem cidades, mas não casas; rios, mas não água? Resposta: o mapa.',
+      'O que é, o que é: tem folhas, mas não é árvore? Resposta: o livro.',
+      'O que é, o que é: está sempre a caminho, mas nunca chega? Resposta: o amanhã.',
+      'O que é, o que é: quanto mais seca, mais molhada fica? Resposta: a toalha.',
+      'O que é, o que é: tem pescoço, mas não tem cabeça? Resposta: a garrafa.',
+      'O que é, o que é: pode ser quebrado sem ser tocado? Resposta: uma promessa.',
+      'O que é, o que é: tem mãos, mas não pode bater palmas? Resposta: o relógio.',
+      'O que é, o que é: sobe quando a chuva desce? Resposta: o guarda-chuva.',
+      'O que é, o que é: tem olho, mas não enxerga? Resposta: a agulha.',
+      'O que é, o que é: viaja o mundo sem sair do canto? Resposta: o selo.',
+      'O que é, o que é: fica cheio durante o dia e vazio à noite? Resposta: o sapato.',
+      'O que é, o que é: tem muitas teclas, mas não abre portas? Resposta: o teclado.',
+      'O que é, o que é: é seu, mas outras pessoas usam mais que você? Resposta: seu nome.',
+      'O que é, o que é: quanto mais cresce, menos se vê? Resposta: a escuridão.',
+      'O que é, o que é: tem cabeça e tem dente, mas não é gente? Resposta: o alho.',
+      'O que é, o que é: pode encher uma sala sem ocupar espaço? Resposta: a luz.',
+      'O que é, o que é: tem anel, mas não tem dedo? Resposta: o telefone.',
+      'O que é, o que é: nasce grande e morre pequeno? Resposta: o lápis.',
+      'O que é, o que é: está no meio do ovo? Resposta: a letra V.',
+      'O que é, o que é: anda com os pés na cabeça? Resposta: o piolho.',
+      'O que é, o que é: tem quatro pernas, mas não caminha? Resposta: a mesa.',
+      'O que é, o que é: pode ser contado, mas não é número? Resposta: uma história.'
+    ]
+  },
+  wordGames: {
+    title: 'Jogos com palavras',
+    description: 'Desafios orais que funcionam sem papel, cartões ou objetos.',
+    items: [
+      'Categoria relâmpago: diga nomes de frutas em sequência, sem repetir.',
+      'Letra inicial: cada pessoa fala um animal que comece com a letra M.',
+      'Rima coletiva: encontre palavras que rimem com coração.',
+      'Palavra proibida: conversem por um minuto sem dizer “sim” nem “não”.',
+      'Alfabeto de profissões: cite uma profissão para cada letra possível.',
+      'Uma palavra, três pistas: descreva “bicicleta” sem dizer bicicleta, roda ou pedal.',
+      'Contrário rápido: alguém diz “alto” e o grupo responde com o antônimo.',
+      'Última sílaba: a próxima palavra começa com a sílaba final da anterior.',
+      'Soletrando em equipe: escolham uma palavra comum e soletram juntos, letra por letra.',
+      'Palavra gigante: formem o maior número de palavras menores usando “amizade”.',
+      'Sem repetir a letra: descreva um dia ensolarado sem usar a letra A.',
+      'Roda das cores: cada pessoa fala uma coisa que tenha a cor escolhida.',
+      'Associação: diga uma palavra ligada a “escola”; a próxima liga à palavra anterior.',
+      'Três pistas: descreva um objeto da sala usando exatamente três pistas.',
+      'Palavra escondida: encontre uma palavra menor dentro de “borboleta”.',
+      'Começa e termina: fale uma palavra que comece com P e termine com O.',
+      'Categoria impossível: citem coisas que cabem no bolso, sem repetir.',
+      'Frase encadeada: cada pessoa acrescenta uma palavra para criar uma frase coletiva.',
+      'Sem falar o nome: descreva um alimento sem mencionar sua cor ou sabor.',
+      'Rima em duplas: encontrem cinco palavras que rimem com janela.',
+      'Dicionário inventado: criem um significado divertido e respeitoso para uma palavra inventada.',
+      'Palavra ao contrário: soletrem “SOL” de trás para frente.',
+      'Batalha de sinônimos: encontrem formas diferentes de dizer “feliz”.',
+      'História com restrição: contem uma história usando apenas frases de até cinco palavras.',
+      'Detetive de letras: encontrem três palavras do ambiente que tenham a letra R.'
+    ]
+  },
+  memoryChallenges: {
+    title: 'Memória e observação',
+    description: 'Pequenos desafios de atenção, com versões sem objetos.',
+    items: [
+      'Memória da roda: cada pessoa diz seu nome e uma fruta; a seguinte repete os anteriores e acrescenta a sua.',
+      'Olhar atento: observem a sala por vinte segundos e depois citem cinco objetos que lembram.',
+      'Sequência de palmas: o líder faz um ritmo curto e o grupo repete; acrescente uma batida a cada rodada.',
+      'Lista crescente: digam itens necessários para um passeio, repetindo a lista inteira antes de acrescentar um.',
+      'Detalhe escondido: o líder muda um detalhe simples na própria postura; o grupo tenta perceber.',
+      'Memória de categorias: cada participante cita um animal já mencionado e acrescenta outro sem repetir.',
+      'Ordem dos nomes: após uma rodada de apresentações, tentem repetir os nomes na ordem em que foram ditos.',
+      'Eco de palavras: repitam uma sequência de quatro palavras e aumentem uma palavra por rodada.',
+      'Observação silenciosa: olhem para a roda e depois digam quantas pessoas estão usando uma cor escolhida, sem apontar ninguém.',
+      'Ritmo espelhado: uma pessoa cria três gestos simples e a dupla repete na mesma ordem.',
+      'Objeto imaginário: passem um objeto invisível; cada pessoa lembra como ele foi transformado antes de passar.',
+      'Memória de histórias: alguém conta três fatos fictícios e o grupo tenta recordar os detalhes.',
+      'Sequência do alfabeto: citem palavras de uma categoria seguindo a ordem alfabética.',
+      'O que mudou?: todos fecham os olhos enquanto o líder muda a posição de um objeto comum; descubram a alteração.',
+      'Mapa mental: escolham um tema e tentem lembrar o maior número de palavras relacionadas.',
+      'Contagem coletiva: contem até vinte sem combinar a ordem; se duas pessoas falarem juntas, recomeçam com calma.',
+      'Memória musical: criem uma sequência curta de sons suaves e repitam na ordem correta.',
+      'Três detalhes: observem um objeto por dez segundos e descrevam três características depois de escondê-lo.',
+      'História em cadeia: cada pessoa repete a última frase e acrescenta uma nova.',
+      'Sequência de gestos: o grupo cria quatro gestos e tenta executá-los sem esquecer a ordem.',
+      'Palavra intrusa: falem quatro palavras de uma categoria e uma de outra; descubram qual não combina.',
+      'Memória de cores: o líder fala três cores; o grupo repete e acrescenta uma nova.',
+      'Atenção ao som: identifiquem sons comuns do ambiente sem sair do lugar.',
+      'Recordação positiva: cada pessoa cita uma ideia ou aprendizado mencionado durante o encontro.',
+      'Desafio dos detalhes: descrevam um caminho conhecido usando cinco pontos de referência, sem informar endereço.'
+    ]
+  },
 };
 
 const packLabels: { key: PackKey; label: string; icon: typeof Mic }[] = [
@@ -182,7 +276,10 @@ const packLabels: { key: PackKey; label: string; icon: typeof Mic }[] = [
   { key: 'questions', label: 'Perguntas', icon: MessageCircle },
   { key: 'actions', label: 'Mímicas', icon: Theater },
   { key: 'storyStarts', label: 'Histórias', icon: BookOpen },
-  { key: 'faithPrompts', label: 'Reflexão', icon: Lightbulb }
+  { key: 'faithPrompts', label: 'Reflexão', icon: Lightbulb },
+  { key: 'riddles', label: 'Charadas', icon: Puzzle },
+  { key: 'wordGames', label: 'Palavras', icon: Search },
+  { key: 'memoryChallenges', label: 'Memória', icon: Brain }
 ];
 
 function normalize(value: string) {
@@ -192,6 +289,9 @@ function normalize(value: string) {
 function suggestPack(item: ActivityInput): PackKey {
   const text = normalize([item.id, item.title, item.summary, item.objective, item.materials, ...item.steps].join(' '));
   if (/trava.?lingua|diccao|pronuncia|frase desafiadora/.test(text)) return 'tongueTwisters';
+  if (/charada|adivinha|enigma/.test(text)) return 'riddles';
+  if (/palavra proibida|jogo de palavras|rima|soletrar|alfabeto/.test(text)) return 'wordGames';
+  if (/memoria|observacao|atencao|sequencia|lembrar/.test(text)) return 'memoryChallenges';
   if (/mimica|gesto|acao|maestro|representar|adivinhar/.test(text)) return 'actions';
   if (/historia|narrativa|palavra por palavra|conto/.test(text)) return 'storyStarts';
   if (/biblia|versiculo|oracao|fe e proposito|avivamento|salmo/.test(text)) return 'faithPrompts';

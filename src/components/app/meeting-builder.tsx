@@ -138,6 +138,14 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
     setFeedback('Roteiro montado com materiais do acervo. Revise e adapte antes de conduzir.');
   }
 
+  function updateBlock(index: number, changes: Partial<MeetingBlock>) {
+    setGeneratedBlocks(current => current ? current.map((block, blockIndex) => blockIndex === index ? { ...block, ...changes } : block) : current);
+    setFeedback('Roteiro atualizado. Confira a soma do tempo antes de copiar.');
+  }
+
+  const distributedMinutes = generatedBlocks?.reduce((sum, block) => sum + block.minutes, 0) ?? 0;
+  const plannedMinutes = Number(duration);
+  const minutesMatch = distributedMinutes === plannedMinutes;
   const planText = generatedBlocks
     ? [
         `ROTEIRO DE REUNIÃO: ${topic.trim() || focusOptions.find(option => option.value === focus)?.label || 'Encontro do grupo'}`,
@@ -208,18 +216,24 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
         {generatedBlocks && (
           <div className="space-y-3 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div><p className="text-[10px] font-black tracking-wider text-sky-100">ROTEIRO GERADO</p><p className="mt-1 text-[9px] text-slate-400">{generatedBlocks.reduce((sum, block) => sum + block.minutes, 0)} minutos distribuídos · {generatedBlocks.length} etapas</p></div>
-              <button type="button" onClick={copyPlan} className="inline-flex items-center gap-2 rounded-lg border border-sky-200/25 px-3 py-2 text-[10px] font-bold text-sky-100"><Copy size={13}/>Copiar roteiro</button>
+              <div><p className="text-[10px] font-black tracking-wider text-sky-100">ROTEIRO EDITÁVEL</p><p className="mt-1 text-[9px] text-slate-400">{distributedMinutes} de {plannedMinutes} minutos · {generatedBlocks.length} etapas</p></div>
+              <button type="button" onClick={copyPlan} disabled={!minutesMatch} className="inline-flex items-center gap-2 rounded-lg border border-sky-200/25 px-3 py-2 text-[10px] font-bold text-sky-100 disabled:cursor-not-allowed disabled:opacity-40"><Copy size={13}/>Copiar roteiro</button>
             </div>
+            {!minutesMatch && <p role="alert" className="rounded-lg border border-amber-200/20 bg-amber-200/[0.06] p-2 text-[10px] leading-relaxed text-amber-100">A soma das etapas está em {distributedMinutes} minutos, mas o encontro foi planejado para {plannedMinutes}. Ajuste os tempos para liberar a cópia.</p>}
             <ol className="space-y-2">
               {generatedBlocks.map((block, index) => (
-                <li key={`${generation}-${block.title}`} className="rounded-xl border border-white/10 bg-white/[0.035] p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-200/15 text-[10px] font-black text-sky-100">{index + 1}</span><p className="text-[11px] font-bold text-white">{block.title}</p></div>
-                    <span className="shrink-0 rounded-full bg-white/[0.07] px-2 py-1 text-[9px] text-sky-100">{block.minutes} min</span>
+                <li key={`${generation}-${index}`} className="space-y-2 rounded-xl border border-white/10 bg-white/[0.035] p-3">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-200/15 text-[10px] font-black text-sky-100">{index + 1}</span>
+                    <input aria-label={`Título da etapa ${index + 1}`} value={block.title} maxLength={80} onChange={event => updateBlock(index, { title: event.target.value })} className="min-w-0 flex-1 rounded-md border border-white/10 bg-slate-900 px-2 py-2 text-[11px] font-bold text-white"/>
+                    <label className="flex shrink-0 items-center gap-1 text-[9px] text-sky-100"><input aria-label={`Minutos da etapa ${index + 1}`} type="number" min="0" max={plannedMinutes} step="1" value={block.minutes} onChange={event => updateBlock(index, { minutes: Math.min(plannedMinutes, Math.max(0, Number.parseInt(event.target.value, 10) || 0)) })} className="w-14 rounded-md border border-white/10 bg-slate-900 px-1.5 py-2 text-center text-[10px] text-white"/> min</label>
                   </div>
-                  <p className="mt-2 text-[10px] leading-relaxed text-slate-300">{block.guidance}</p>
-                  {block.activity && <div className="mt-2 rounded-lg border border-sky-200/10 bg-sky-200/[0.05] p-2"><p className="text-[9px] font-bold text-sky-100">SUGESTÃO DO ACERVO</p><p className="mt-1 text-[10px] leading-relaxed text-slate-200">{block.activity}</p></div>}
+                  <label className="block text-[9px] font-bold text-slate-400">Orientação
+                    <textarea aria-label={`Orientação da etapa ${index + 1}`} value={block.guidance} maxLength={1200} rows={3} onChange={event => updateBlock(index, { guidance: event.target.value })} className="mt-1 w-full rounded-md border border-white/10 bg-slate-900 px-2 py-2 text-[10px] leading-relaxed text-slate-200"/>
+                  </label>
+                  <label className="block text-[9px] font-bold text-sky-100">Sugestão ou material
+                    <textarea aria-label={`Sugestão da etapa ${index + 1}`} value={block.activity ?? ''} maxLength={1500} rows={2} onChange={event => updateBlock(index, { activity: event.target.value })} className="mt-1 w-full rounded-md border border-sky-200/10 bg-slate-900 px-2 py-2 text-[10px] leading-relaxed text-slate-200" placeholder="Adicione uma sugestão ou deixe em branco."/>
+                  </label>
                 </li>
               ))}
             </ol>

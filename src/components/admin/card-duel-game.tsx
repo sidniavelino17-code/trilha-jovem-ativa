@@ -132,7 +132,12 @@ export function CardDuelGame() {
   const [showRules, setShowRules] = useState(false);
   const [wins, setWins] = useState(0);
   const [losses, setLosses] = useState(0);
-  const selectedCard = selectedHand === null ? null : game.hand[selectedHand] ?? null;\n\n  useEffect(() => {\n    if (game.result === 'victory') setWins(value => value + 1);\n    if (game.result === 'defeat') setLosses(value => value + 1);\n  }, [game.result]);
+  const selectedCard = selectedHand === null ? null : game.hand[selectedHand] ?? null;
+
+  useEffect(() => {
+    if (game.result === 'victory') setWins(value => value + 1);
+    if (game.result === 'defeat') setLosses(value => value + 1);
+  }, [game.result]);
   const monstersOnField = game.playerField.filter(Boolean).length;
   const canPlay = game.turn === 'player' && !game.result;
 

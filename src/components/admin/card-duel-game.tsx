@@ -48,6 +48,12 @@ const typeColors: Record<CardType, string> = {
   spell: 'from-cyan-300 via-blue-600 to-indigo-950',
   trap: 'from-fuchsia-300 via-violet-600 to-slate-950',
 };
+const rarityStyles: Record<string, string> = {
+  Comum: 'border-slate-400/40 shadow-slate-500/10',
+  Rara: 'border-cyan-300/60 shadow-cyan-400/20',
+  Épica: 'border-violet-300/70 shadow-violet-400/25',
+  Lendária: 'border-amber-200 shadow-amber-300/40',
+};
 
 function shuffle<T,>(items: T[]): T[] {
   const result = [...items];
@@ -85,13 +91,13 @@ function CardFace({ card, compact = false, selected = false, onClick, disabled =
   const Art = artIcons[card.art] ?? Sparkles;
   return (
     <button type="button" onClick={onClick} disabled={disabled || !onClick}
-      className={`group relative flex shrink-0 flex-col overflow-hidden rounded-xl border text-left transition-all duration-200 ${compact ? 'w-[112px] min-h-[164px]' : 'w-full min-h-[154px]'} ${selected ? 'z-10 -translate-y-2 border-amber-300 shadow-[0_0_24px_rgba(251,191,36,.5)]' : 'border-white/20 hover:-translate-y-1 hover:border-amber-200/70'} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
+      className={`card-forge group relative flex shrink-0 flex-col overflow-hidden rounded-xl border-2 text-left shadow-lg transition-all duration-300 ${rarityStyles[card.rarity] ?? 'border-white/20'} ${compact ? 'w-[112px] min-h-[164px]' : 'w-full min-h-[154px]'} ${selected ? 'z-10 -translate-y-2 ring-2 ring-amber-300/50 shadow-[0_0_28px_rgba(251,191,36,.55)]' : 'hover:-translate-y-1 hover:brightness-110'} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
       style={{ background: 'linear-gradient(155deg,#18243d 0%,#0a1022 55%,#111a31 100%)' }}>
-      <div className={`relative mx-1 mt-1 overflow-hidden rounded-lg bg-gradient-to-br ${typeColors[card.type]} ${compact ? 'h-[75px]' : 'h-[72px]'}`}>
+      <div className={`card-art relative mx-1 mt-1 overflow-hidden rounded-lg bg-gradient-to-br ${typeColors[card.type]} ${compact ? 'h-[75px]' : 'h-[82px]'}`}>
         <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(circle at 20% 20%, white 0 1px, transparent 2px), radial-gradient(circle at 70% 65%, white 0 1px, transparent 2px)', backgroundSize: '17px 17px' }} />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full border border-white/40 bg-black/15 p-3 shadow-2xl backdrop-blur-sm">
-            <Art className="h-9 w-9 text-white drop-shadow-[0_2px_5px_rgba(0,0,0,.6)]" strokeWidth={1.5} />
+            <Art className="h-10 w-10 text-white drop-shadow-[0_3px_8px_rgba(0,0,0,.75)] transition-transform duration-500 group-hover:scale-110" strokeWidth={1.35} />
           </div>
         </div>
         <span className="absolute bottom-1 right-1 rounded bg-black/40 px-1.5 py-0.5 text-[8px] font-black tracking-widest text-white">{card.element.toUpperCase()}</span>
@@ -99,13 +105,13 @@ function CardFace({ card, compact = false, selected = false, onClick, disabled =
       <div className="flex flex-1 flex-col px-2 pb-2 pt-1.5">
         <div className="flex items-center justify-between gap-1">
           <span className="line-clamp-1 text-[10px] font-black leading-tight text-white">{card.name}</span>
-          {card.rarity === 'Lendária' && <Crown className="h-3 w-3 shrink-0 text-amber-300" />}
+          <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wider ${card.rarity === 'Lendária' ? 'bg-amber-300/20 text-amber-200' : card.rarity === 'Épica' ? 'bg-violet-300/15 text-violet-200' : card.rarity === 'Rara' ? 'bg-cyan-300/15 text-cyan-200' : 'bg-slate-300/10 text-slate-300'}`}>{card.rarity}</span>
         </div>
         <span className="mt-1 text-[8px] font-bold tracking-[.16em] text-cyan-200/80">{typeLabels[card.type]}</span>
         <p className="mt-1 line-clamp-2 text-[9px] leading-snug text-slate-300/80">{card.description}</p>
         {card.type === 'monster' ? (
-          <div className="mt-auto flex justify-between border-t border-white/10 pt-1.5 text-[9px] font-black">
-            <span className="text-rose-300">ATQ {card.atk}</span><span className="text-sky-200">DEF {card.def}</span>
+          <div className="mt-auto grid grid-cols-2 gap-1 border-t border-white/10 pt-1.5 text-[9px] font-black">
+            <span className="rounded-md bg-rose-400/10 px-1 py-1 text-center text-rose-200">⚔ ATQ {card.atk.toLocaleString('pt-BR')}</span><span className="rounded-md bg-sky-400/10 px-1 py-1 text-center text-sky-100">◈ DEF {card.def.toLocaleString('pt-BR')}</span>
           </div>
         ) : <span className="mt-auto pt-1.5 text-[8px] font-bold text-amber-200">{card.rarity.toUpperCase()}</span>}
       </div>
@@ -299,6 +305,14 @@ export function CardDuelGame() {
 
   return (
     <section className="relative overflow-hidden rounded-[28px] border border-amber-200/20 bg-[#070d1d] p-3 text-white shadow-2xl sm:p-5">
+      <style>{`
+        @keyframes ether-shimmer { 0% { transform: translateX(-140%) rotate(18deg); } 100% { transform: translateX(240%) rotate(18deg); } }
+        @keyframes ether-pulse { 0%,100% { box-shadow: 0 0 14px rgba(34,211,238,.08); } 50% { box-shadow: 0 0 25px rgba(34,211,238,.2); } }
+        .card-forge { position: relative; isolation: isolate; }
+        .card-forge:not(:disabled)::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(110deg,transparent 25%,rgba(255,255,255,.11) 45%,transparent 65%); transform: translateX(-140%); transition: transform .65s ease; }
+        .card-forge:not(:disabled):hover::after { transform: translateX(140%); }
+        .card-art { animation: ether-pulse 3.5s ease-in-out infinite; }
+      `}</style>
       <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'radial-gradient(ellipse at 50% -10%, rgba(79,70,229,.42), transparent 55%), radial-gradient(ellipse at 100% 70%, rgba(14,165,233,.12), transparent 42%)' }} />
       <div className="relative z-10">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

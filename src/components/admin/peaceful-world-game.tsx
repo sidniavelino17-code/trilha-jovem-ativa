@@ -1033,8 +1033,14 @@ export function PeacefulWorldGame() {
               </button>
             ))}
           </div>
-          <div className={`mx-auto grid max-w-xs grid-cols-4 gap-1 overflow-hidden rounded-xl border-4 p-3 ${homeRoom === 'Jardim' ? 'border-emerald-800/50 bg-emerald-100/70' : 'border-amber-900/40 bg-amber-100/80'}`}>
-            {roomTiles.map((item, index) => <div key={index} className={`flex aspect-square items-center justify-center rounded-md border text-2xl ${homeRoom === 'Jardim' ? 'border-emerald-700/20 bg-emerald-200/70' : 'border-amber-800/15 bg-amber-50/90'}`}>{item}</div>)}
+          <div className={`relative mx-auto grid max-w-xs grid-cols-4 gap-1 overflow-hidden rounded-lg border-[6px] p-2 shadow-inner ${homeRoom === 'Jardim' ? 'border-emerald-950/70 bg-emerald-800' : 'border-amber-950/70 bg-amber-900'}`}>
+            {roomTiles.map((item, index) => (
+              <div key={index} className={`relative flex aspect-square items-center justify-center border text-2xl ${homeRoom === 'Jardim' ? 'border-emerald-700/30 bg-emerald-200' : 'border-amber-900/20 bg-amber-100'} ${index % 4 === 0 ? 'shadow-[inset_3px_0_0_rgba(120,82,48,0.12)]' : ''}`}>
+                {index < 4 && homeRoom !== 'Jardim' && <span className="absolute inset-x-1 top-1 h-1 rounded-sm bg-sky-200/90" />}
+                {item && <span className="relative z-10 drop-shadow-[2px_2px_0_rgba(70,48,32,0.25)]">{item}</span>}
+                {!item && index % 5 === 0 && <span className="absolute bottom-1 right-1 h-1 w-1 bg-amber-700/20" />}
+              </div>
+            ))}
           </div>
           <p className="text-center text-sm text-muted-foreground">{homeRoom === 'Sala' ? 'Um espaço para conversar, ler e receber visitas.' : homeRoom === 'Cozinha' ? 'Um cantinho para preparar refeições e compartilhar receitas.' : homeRoom === 'Quarto' ? 'Um ambiente tranquilo para descansar.' : 'Um espaço ao ar livre para cuidar das plantas.'}</p>
           <p className="text-xs text-muted-foreground">A decoração escolhida no painel Relacionamentos aparece nesta casa. O jogo fica pausado enquanto você está dentro.</p>
@@ -1257,10 +1263,12 @@ export function PeacefulWorldGame() {
                         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Visão do cômodo</p>
                         <span className="text-xs text-muted-foreground">Vista de cima · estilo pixel</span>
                       </div>
-                      <div className={`mx-auto grid max-w-sm grid-cols-4 gap-1 overflow-hidden rounded-lg border-4 p-2 ${homeRoom === 'Jardim' ? 'border-emerald-800/50 bg-emerald-100/70' : 'border-amber-900/40 bg-amber-100/80'}`}>
+                      <div className={`mx-auto grid max-w-sm grid-cols-4 gap-1 overflow-hidden rounded-lg border-[6px] p-2 shadow-inner ${homeRoom === 'Jardim' ? 'border-emerald-950/70 bg-emerald-800' : 'border-amber-950/70 bg-amber-900'}`}>
                         {roomTiles.map((item, index) => (
-                          <div key={index} className={`flex aspect-square items-center justify-center rounded-md border text-2xl shadow-inner ${homeRoom === 'Jardim' ? 'border-emerald-700/20 bg-emerald-200/70' : 'border-amber-800/15 bg-amber-50/90'}`} aria-label={item ? 'Móvel ou decoração' : 'Espaço livre'}>
-                            {item}
+                          <div key={index} className={`relative flex aspect-square items-center justify-center border text-2xl ${homeRoom === 'Jardim' ? 'border-emerald-700/30 bg-emerald-200' : 'border-amber-900/20 bg-amber-100'}`} aria-label={item ? 'Móvel ou decoração' : 'Espaço livre'}>
+                            {index < 4 && homeRoom !== 'Jardim' && <span className="absolute inset-x-1 top-1 h-1 rounded-sm bg-sky-200/90" />}
+                            {item && <span className="relative z-10 drop-shadow-[2px_2px_0_rgba(70,48,32,0.25)]">{item}</span>}
+                            {!item && index % 5 === 0 && <span className="absolute bottom-1 right-1 h-1 w-1 bg-amber-700/20" />}
                           </div>
                         ))}
                       </div>

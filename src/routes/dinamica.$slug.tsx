@@ -8,6 +8,7 @@ import { BackLink } from '@/components/app/shell';
 import { useAccount } from '@/lib/account';
 import { readMaterial } from '@/lib/access.functions';
 import { supabase } from '@/integrations/supabase/client';
+import { ActivityMaterialsAssistant } from '@/components/app/activity-materials-assistant';
 
 export const Route = createFileRoute('/dinamica/$slug')({
   loader: ({ params }) => { const item = activities.find(a => a.id === params.slug); if (!item) throw notFound(); return item; },
@@ -39,5 +40,6 @@ function Detail() {
     <section className="detail-section"><h2><Package size={19}/>Materiais necessários</h2><p>{item.materials}</p><div className="free-option"><strong>🌱 Opção sem custo</strong><p>{item.free}</p></div></section>
     <section className="detail-section"><h2><ListOrdered size={19}/>Como realizar</h2><ol className="steps">{item.steps.map((step,index)=><li key={step}><span className="step-number">{index+1}</span><p>{step}</p></li>)}</ol></section>
     <section className="leader-tip"><h2><Lightbulb size={19}/>Dica para o líder</h2><p>{item.tip}</p></section>
+    <ActivityMaterialsAssistant item={item} />
     <button className={`primary-button complete-button ${done?'is-complete':''}`} disabled={!progressReady} aria-pressed={done} onClick={()=>toggle(item.id)}><Check size={19}/>{done?'Concluída · desmarcar':'Marcar como concluída'}</button><p className="save-caption" role="status">{done?'Dinâmica concluída. Seu progresso foi atualizado.':'Depois de realizar, marque e acompanhe sua jornada.'}</p><button className="share-button" onClick={share}><Share2 size={16}/>Copiar link da dinâmica</button>{shareMessage&&<p className="save-caption" role="status">{shareMessage}</p>}</>;
 }

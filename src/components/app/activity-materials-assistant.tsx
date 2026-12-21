@@ -925,6 +925,22 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
   }).slice(0, 4);
   const totalTasks = savedMeetings.reduce((sum, meeting) => sum + meeting.tasks.length, 0);
   const completedTasks = savedMeetings.reduce((sum, meeting) => sum + meeting.tasks.filter(task => task.done).length, 0);
+  const pastMeetings = datedMeetings.filter(meeting => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return meeting.localDate < today;
+  });
+  const activityUsage = useMemo(() => {
+    const counts = new Map<string, number>();
+    savedMeetings.forEach(meeting => meeting.activities.forEach(activity => {
+      counts.set(activity.title, (counts.get(activity.title) || 0) + 1);
+    }));
+    return Array.from(counts.entries())
+      .map(([title, count]) => ({ title, count }))
+      .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, 'pt-BR'))
+      .slice(0, 5);
+  }, [savedMeetings]);
+  const taskProgress = totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
   const contextualSuggestion = useMemo<PackKey>(() => {
     const byGoal: Record<string, PackKey> = {
@@ -1403,6 +1419,21 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
                 </div>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Progresso das tarefas dos encontros" aria-valuemin={0} aria-valuemax={totalTasks} aria-valuenow={completedTasks}>
                   <div className="h-full rounded-full bg-sky-200 transition-all" style={{ width: totalTasks ? `${(completedTasks / totalTasks) * 100}%` : '0%' }}/>
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-lg bg-white/[0.045] p-3"><p className="text-[9px] font-bold text-slate-400">ENCONTROS NA AGENDA</p><p className="mt-1 text-xl font-black text-white">{savedMeetings.length}</p><p className="text-[9px] text-slate-500">{datedMeetings.length} com data definida</p></div>
+                  <div className="rounded-lg bg-white/[0.045] p-3"><p className="text-[9px] font-bold text-slate-400">HISTÓRICO COM DATA</p><p className="mt-1 text-xl font-black text-white">{pastMeetings.length}</p><p className="text-[9px] text-slate-500">Encontros com data anterior a hoje</p></div>
+                  <div className="rounded-lg bg-white/[0.045] p-3"><p className="text-[9px] font-bold text-slate-400">TAREFAS CONCLUÍDAS</p><p className="mt-1 text-xl font-black text-white">{taskProgress}%</p><p className="text-[9px] text-slate-500">{completedTasks} de {totalTasks}</p></div>
+                </div>
+                <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.025] p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[10px] font-bold text-white">Atividades mais utilizadas</p><span className="text-[9px] text-slate-500">Com base nos encontros guardados</span></div>
+                  {activityUsage.length ? <ol className="mt-2 space-y-2">
+                    {activityUsage.map((activity, index) => <li key={activity.title} className="flex items-center gap-2">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-200/10 text-[9px] font-bold text-sky-100">{index + 1}</span>
+                      <span className="min-w-0 flex-1 truncate text-[10px] text-slate-200">{activity.title}</span>
+                      <span className="text-[9px] text-slate-400">{activity.count} uso(s)</span>
+                    </li>)}
+                  </ol> : <p className="mt-2 text-[9px] text-slate-400">Adicione atividades aos encontros para formar este resumo.</p>}
                 </div>
               </div>
             )}

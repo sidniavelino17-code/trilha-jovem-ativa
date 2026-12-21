@@ -832,6 +832,16 @@ export function CardDuelGame() {
             <div><p className="text-[10px] font-black tracking-[.2em] text-cyan-200">CONSTRUTOR DE BARALHO</p><p className="text-[9px] text-slate-400">Escolha as cartas que deseja levar para o próximo duelo. Mínimo: 8 tipos.</p></div>
             <span className="rounded-full bg-cyan-300/10 px-3 py-1 text-[10px] font-black text-cyan-100">{selectedDeckIds.length}/{cardLibrary.length} selecionadas</span>
           </div>
+          <div className="mb-3 grid grid-cols-3 gap-2">
+            {(['monster', 'spell', 'trap'] as CardType[]).map(type => {
+              const count = cardLibrary.filter(card => card.type === type && selectedDeckIds.includes(card.id)).length;
+              return <div key={type} className="rounded-lg border border-white/10 bg-black/20 px-2 py-2 text-center">
+                <span className="block text-[8px] font-black tracking-widest text-slate-500">{typeLabels[type]}</span>
+                <strong className="text-sm text-cyan-100">{count}</strong>
+                <span className="block text-[8px] text-slate-500">tipos escolhidos</span>
+              </div>;
+            })}
+          </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {cardLibrary.map(card => <button key={card.id} type="button" onClick={() => toggleDeckCard(card.id)} className={'flex min-w-0 items-center gap-2 rounded-xl border p-2 text-left transition ' + (selectedDeckIds.includes(card.id) ? 'border-cyan-200/40 bg-cyan-300/10' : 'border-white/10 bg-black/20 opacity-60')}>
               <span className={'flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-black ' + (selectedDeckIds.includes(card.id) ? 'bg-cyan-300 text-slate-950' : 'bg-white/10 text-slate-400')}>{selectedDeckIds.includes(card.id) ? '✓' : '+'}</span>

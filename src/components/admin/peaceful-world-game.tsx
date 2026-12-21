@@ -638,6 +638,16 @@ export function PeacefulWorldGame() {
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={journalOpen} onClick={() => setJournalOpen(value => !value)}>📖 {journalOpen ? 'Fechar diário' : 'Diário de exploração'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm active:scale-95" onClick={() => { interactPressed.current = true; }}>✋ Interagir (E)</button>
       </div>
+      <div className="flex flex-col items-center gap-1 rounded-2xl border border-border bg-card p-3 sm:hidden" aria-label="Controles de movimento por toque">
+        <p className="mb-1 text-xs font-medium text-muted-foreground">Controles para celular</p>
+        <button type="button" aria-label="Caminhar para cima" className="h-12 w-14 touch-none rounded-xl border border-border bg-muted text-xl active:bg-primary/20" onPointerDown={() => press('arrowup')} onPointerUp={() => release('arrowup')} onPointerLeave={() => release('arrowup')} onPointerCancel={() => release('arrowup')}>▲</button>
+        <div className="flex items-center gap-2">
+          <button type="button" aria-label="Caminhar para esquerda" className="h-12 w-14 touch-none rounded-xl border border-border bg-muted text-xl active:bg-primary/20" onPointerDown={() => press('arrowleft')} onPointerUp={() => release('arrowleft')} onPointerLeave={() => release('arrowleft')} onPointerCancel={() => release('arrowleft')}>◀</button>
+          <button type="button" aria-label="Caminhar para baixo" className="h-12 w-14 touch-none rounded-xl border border-border bg-muted text-xl active:bg-primary/20" onPointerDown={() => press('arrowdown')} onPointerUp={() => release('arrowdown')} onPointerLeave={() => release('arrowdown')} onPointerCancel={() => release('arrowdown')}>▼</button>
+          <button type="button" aria-label="Caminhar para direita" className="h-12 w-14 touch-none rounded-xl border border-border bg-muted text-xl active:bg-primary/20" onPointerDown={() => press('arrowright')} onPointerUp={() => release('arrowright')} onPointerLeave={() => release('arrowright')} onPointerCancel={() => release('arrowright')}>▶</button>
+        </div>
+        <p className="mt-1 text-center text-xs text-muted-foreground">Segure uma direção para caminhar. Use Interagir para conversar e coletar.</p>
+      </div>
       {farmOpen && (
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3" aria-label="Fazenda e animais">
           <div><h3 className="font-bold text-foreground">Fazenda dos Amigos</h3><p className="text-sm text-muted-foreground">Uma horta e um pequeno sítio para cuidar sem pressa.</p></div>

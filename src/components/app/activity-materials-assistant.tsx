@@ -12,7 +12,7 @@ type ActivityInput = {
   steps: string[];
 };
 
-type PackKey = 'tongueTwisters' | 'questions' | 'actions' | 'storyStarts' | 'faithPrompts' | 'riddles' | 'wordGames' | 'memoryChallenges' | 'logicPuzzles' | 'sentenceChallenges' | 'teamChallenges' | 'biblicalQuiz' | 'creativePrompts';
+type PackKey = 'tongueTwisters' | 'questions' | 'actions' | 'storyStarts' | 'faithPrompts' | 'riddles' | 'wordGames' | 'memoryChallenges' | 'logicPuzzles' | 'sentenceChallenges' | 'teamChallenges' | 'biblicalQuiz' | 'creativePrompts' | 'integrationPrompts' | 'drawingChallenges' | 'cooperationChallenges' | 'reflectionPrompts' | 'bibleDiscovery' | 'eventChallenges';
 
 const packs: Record<PackKey, { title: string; description: string; items: string[] }> = {
   tongueTwisters: {
@@ -174,8 +174,7 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'Como receber alguém novo sem pressionar sua participação?',
       'Qual versículo você gostaria de estudar com mais calma?'
     ]
-  }
-
+  },
   riddles: {
     title: 'Charadas e adivinhas',
     description: 'Leia a pista, dê tempo para pensar e revele a resposta depois.',
@@ -268,7 +267,7 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'Recordação positiva: cada pessoa cita uma ideia ou aprendizado mencionado durante o encontro.',
       'Desafio dos detalhes: descrevam um caminho conhecido usando cinco pontos de referência, sem informar endereço.'
     ]
-  },,
+  },
   logicPuzzles: {
     title: 'Desafios de lógica',
     description: 'Enigmas para pensar em grupo; dê tempo para encontrar a solução.',
@@ -424,6 +423,163 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Crie uma mensagem curta para acolher alguém que está chegando pela primeira vez."
     ]
   }
+
+  integrationPrompts: {
+    title: 'Integração e conexão',
+    description: 'Dinâmicas de conversa para aproximar pessoas e descobrir afinidades.',
+    items: [
+      "Em duplas, descubram três interesses em comum em dois minutos.",
+      "Cada pessoa escolhe uma palavra que represente o que espera do encontro.",
+      "Conte uma habilidade que gostaria de aprender com alguém do grupo.",
+      "Formem uma roda e digam uma qualidade que ajuda uma equipe a acolher bem.",
+      "Em duplas, inventem um cumprimento respeitoso que não precise de contato físico.",
+      "Descubram uma atividade que todos da dupla gostariam de experimentar.",
+      "Cada participante completa: 'Uma coisa que posso ensinar é…'.",
+      "Façam uma rodada de nomes e uma preferência simples, sem repetir respostas.",
+      "Em pequenos grupos, encontrem um tema sobre o qual todos gostariam de conversar.",
+      "Cada pessoa indica uma música, livro ou atividade que recomenda, sem precisar explicar.",
+      "Criem um lema de quatro palavras para representar a união do grupo.",
+      "Em duplas, contem uma pequena conquista que desejam compartilhar.",
+      "Descubram uma forma simples de incluir quem está chegando pela primeira vez.",
+      "Cada pessoa diz uma atitude que faz uma conversa ser respeitosa.",
+      "Em grupo, encontrem cinco coisas que podem fazer juntos sem gastar dinheiro.",
+      "Escolham uma palavra positiva e expliquem diferentes maneiras de colocá-la em prática.",
+      "Façam uma corrente de agradecimentos por atitudes coletivas, sem obrigar ninguém a falar.",
+      "Em duplas, cada um apresenta uma ideia de passeio ou atividade acessível para o grupo.",
+      "Criem três perguntas leves para receber novos participantes.",
+      "Concluam com uma frase coletiva que comece por: 'Aqui, podemos…'."
+    ]
+  },
+  drawingChallenges: {
+    title: 'Desafios de desenho',
+    description: 'Propostas para desenhar, descrever e interpretar. Também funcionam com desenho no ar.',
+    items: [
+      "Desenhe uma casa usando apenas cinco formas geométricas.",
+      "Represente amizade sem desenhar pessoas.",
+      "Desenhe um caminho com três obstáculos e uma solução para cada um.",
+      "Faça um desenho de olhos fechados e deixe o grupo imaginar o que é.",
+      "Desenhe um objeto comum visto de um ângulo inesperado.",
+      "Em dupla, uma pessoa descreve uma figura simples e a outra desenha sem ver o modelo.",
+      "Desenhe uma ponte que represente cooperação.",
+      "Crie um símbolo para o encontro e explique o significado.",
+      "Desenhe uma árvore em que cada galho represente uma qualidade positiva.",
+      "Represente uma história conhecida usando apenas três símbolos.",
+      "Desenhe um mapa fictício com quatro lugares e dê nomes criativos a eles.",
+      "Faça um desenho usando somente linhas retas.",
+      "Desenhe uma invenção que ajude a comunidade.",
+      "Represente uma emoção por meio de cores e formas, sem escrever seu nome.",
+      "Em equipe, cada pessoa acrescenta uma parte ao mesmo desenho.",
+      "Desenhe um animal imaginário e invente um nome para ele.",
+      "Faça um desenho de memória após observar um objeto por alguns segundos.",
+      "Desenhe uma cena com começo, meio e fim em três quadros.",
+      "Crie um logotipo simples para uma equipe fictícia.",
+      "Desenhe no ar uma forma e convide o grupo a adivinhar."
+    ]
+  },
+  cooperationChallenges: {
+    title: 'Missões de cooperação',
+    description: 'Desafios em que o resultado depende de escuta, planejamento e participação de todos.',
+    items: [
+      "Em equipe, organizem uma sequência de cinco tarefas imaginárias para preparar um evento.",
+      "Criem uma solução para acolher alguém novo sem exigir que fale em público.",
+      "Construam uma história em que cada pessoa acrescenta uma frase e respeita a ideia anterior.",
+      "Escolham três regras para que um jogo seja justo e inclusivo.",
+      "Planejem uma campanha de gentileza que não precise de dinheiro.",
+      "Resolva em grupo: como dividir uma tarefa grande em pequenas etapas?",
+      "Criem um mapa de talentos fictício e distribuam funções complementares.",
+      "Em roda, passem uma ideia adiante; cada pessoa deve acrescentar uma melhoria.",
+      "Inventem uma ponte imaginária entre duas equipes que discordam e proponham um diálogo.",
+      "Organizem oralmente uma lista de prioridades para um encontro comunitário.",
+      "Criem um desafio em que não exista eliminação e todos tenham uma contribuição.",
+      "Descrevam como montar uma torre de papel, combinando funções antes de começar.",
+      "Em equipe, encontrem três maneiras de resolver um mal-entendido com respeito.",
+      "Criem um plano de cinco passos para cuidar de um espaço compartilhado.",
+      "Cada pessoa sugere uma peça para um quebra-cabeça imaginário; juntem as ideias em uma solução.",
+      "Façam uma rodada em que cada participante resume a ideia anterior antes de acrescentar outra.",
+      "Planejem uma gincana com tarefas de fala, memória, criatividade e cooperação.",
+      "Criem uma mensagem coletiva de incentivo para outra equipe.",
+      "Escolham um problema cotidiano fictício e apresentem duas soluções possíveis.",
+      "Concluam dizendo qual atitude ajudou mais o grupo a trabalhar em conjunto."
+    ]
+  },
+  reflectionPrompts: {
+    title: 'Cartões de reflexão',
+    description: 'Perguntas abertas para pensar e conversar sem exposição ou respostas obrigatórias.',
+    items: [
+      "Que atitude pequena pode tornar o ambiente mais acolhedor?",
+      "O que ajuda você a ouvir alguém com atenção?",
+      "Como podemos transformar uma boa intenção em uma ação concreta?",
+      "Que valor deve orientar nossas escolhas em grupo?",
+      "Qual aprendizado recente você gostaria de levar para a semana?",
+      "Como agir quando duas pessoas têm opiniões diferentes?",
+      "O que significa reconhecer a contribuição de cada pessoa?",
+      "Que hábito simples ajuda a manter bons relacionamentos?",
+      "Como oferecer ajuda sem tirar a autonomia de alguém?",
+      "Qual é uma maneira respeitosa de pedir desculpas?",
+      "O que torna uma conversa segura e agradável?",
+      "Como podemos demonstrar gratidão por atitudes cotidianas?",
+      "Que exemplo positivo você gostaria de seguir?",
+      "Qual pequena mudança pode melhorar nosso próximo encontro?",
+      "Como equilibrar falar e escutar em uma conversa?",
+      "O que significa cumprir um compromisso com responsabilidade?",
+      "Como incentivar alguém sem fazer comparações?",
+      "Que atitude ajuda a construir confiança em uma equipe?",
+      "Qual ensinamento você gostaria de praticar mais nesta semana?",
+      "Complete: 'Quero contribuir com o grupo quando…'."
+    ]
+  },
+  bibleDiscovery: {
+    title: 'Descobertas bíblicas',
+    description: 'Roteiros de observação para explorar o texto bíblico com contexto e participação.',
+    items: [
+      "Leia Marcos 4:35–41. Quais acontecimentos aparecem na passagem e que pergunta os discípulos fazem?",
+      "Leia Lucas 10:25–37. Quais atitudes do samaritano são destacadas no texto?",
+      "Leia Lucas 15:11–24. Como a atitude do pai muda a direção da história?",
+      "Leia João 13:1–17. O que Jesus faz e que exemplo apresenta aos discípulos?",
+      "Leia Mateus 5:1–12. Escolha uma bem-aventurança e explique o que chamou sua atenção.",
+      "Leia Salmo 23. Quais imagens o salmista usa para falar de cuidado?",
+      "Leia Provérbios 15:1–4. O que o texto ensina sobre palavras e respostas?",
+      "Leia Tiago 1:19–22. Quais atitudes são apresentadas como importantes para ouvir e praticar?",
+      "Leia Gálatas 5:22–23. Quais aspectos do fruto do Espírito aparecem na passagem?",
+      "Leia 1 Coríntios 13:4–7. Identifique duas características do amor descritas por Paulo.",
+      "Leia Mateus 7:24–27. Qual diferença existe entre as duas construções da parábola?",
+      "Leia Atos 2:42–47. Que práticas aparecem na vida da primeira comunidade cristã?",
+      "Leia Filipenses 2:1–5. Como o texto orienta a convivência e a consideração pelo próximo?",
+      "Leia Miqueias 6:8. Quais três orientações são destacadas pelo profeta?",
+      "Leia Efésios 4:25–32. Escolha uma orientação prática para a convivência.",
+      "Leia Lucas 19:1–10. O que muda na atitude de Zaqueu após encontrar Jesus?",
+      "Leia Mateus 14:13–21. Como os discípulos participam da situação narrada?",
+      "Leia Rute 1:16–18. Que compromisso aparece nas palavras de Rute?",
+      "Leia Daniel 1:8–16. Como Daniel apresenta sua decisão e conversa sobre ela?",
+      "Leia João 15:1–8. Que relação a imagem da videira apresenta?"
+    ]
+  },
+  eventChallenges: {
+    title: 'Missões para eventos',
+    description: 'Materiais para gincanas, encontros especiais e ações coletivas.',
+    items: [
+      "Missão acolhimento: criem uma recepção de três passos para quem chega pela primeira vez.",
+      "Missão memória: listem cinco momentos positivos que a equipe gostaria de construir.",
+      "Missão criatividade: inventem um tema, um lema e uma atividade para um encontro.",
+      "Missão solidariedade: planejem uma ação útil à comunidade sem expor quem receberá ajuda.",
+      "Missão organização: distribuam as tarefas de um evento em antes, durante e depois.",
+      "Missão comunicação: escrevam oralmente um convite claro com data, horário, local e objetivo fictícios.",
+      "Missão equipe: criem um grito de equipe respeitoso e fácil de lembrar.",
+      "Missão história: contem em grupo uma narrativa sobre uma comunidade que se une para resolver um problema.",
+      "Missão gratidão: preparem uma mensagem coletiva de agradecimento aos voluntários.",
+      "Missão sustentabilidade: proponham três formas de reduzir desperdício em um evento.",
+      "Missão acessibilidade: encontrem maneiras de adaptar uma brincadeira para diferentes participantes.",
+      "Missão tempo: organizem uma programação fictícia de 30 minutos em blocos.",
+      "Missão pistas: criem três pistas sobre um tema positivo para uma caça ao tesouro de papel.",
+      "Missão valores: escolham três valores e criem um exemplo prático para cada um.",
+      "Missão mural: inventem títulos para um mural de aprendizados do grupo.",
+      "Missão talentos: identifiquem funções diferentes que ajudam um evento a acontecer.",
+      "Missão paz: proponham uma forma respeitosa de resolver um desacordo durante a organização.",
+      "Missão celebração: criem uma atividade sem eliminação para incluir todos.",
+      "Missão comunicação visual: desenhem um símbolo simples para divulgar o tema do encontro.",
+      "Missão encerramento: escrevam uma frase coletiva que resuma o propósito do evento."
+    ]
+  },
 };
 
 const packLabels: { key: PackKey; label: string; icon: typeof Mic }[] = [
@@ -439,7 +595,13 @@ const packLabels: { key: PackKey; label: string; icon: typeof Mic }[] = [
   { key: 'sentenceChallenges', label: 'Frases', icon: Quote },
   { key: 'teamChallenges', label: 'Equipe', icon: Users },
   { key: 'biblicalQuiz', label: 'Quiz bíblico', icon: BookOpen },
-  { key: 'creativePrompts', label: 'Criatividade', icon: Sparkles }
+  { key: 'creativePrompts', label: 'Criatividade', icon: Sparkles },
+  { key: 'integrationPrompts', label: 'Integração', icon: Users },
+  { key: 'drawingChallenges', label: 'Desenho', icon: Quote },
+  { key: 'cooperationChallenges', label: 'Cooperação', icon: Users },
+  { key: 'reflectionPrompts', label: 'Reflexões', icon: Lightbulb },
+  { key: 'bibleDiscovery', label: 'Estudo bíblico', icon: BookOpen },
+  { key: 'eventChallenges', label: 'Eventos', icon: Sparkles }
 ];
 
 function normalize(value: string) {
@@ -448,19 +610,36 @@ function normalize(value: string) {
 
 function suggestPack(item: ActivityInput): PackKey {
   const text = normalize([item.id, item.title, item.summary, item.objective, item.materials, ...item.steps].join(' '));
+  const category = normalize(item.category);
+
+  // Primeiro identifica o formato específico da brincadeira.
   if (/trava.?lingua|diccao|pronuncia|frase desafiadora/.test(text)) return 'tongueTwisters';
-  if (/charada|adivinha|enigma/.test(text)) return 'riddles';
+  if (/desenho|ilustrar|esboco|figura|pintura/.test(text)) return 'drawingChallenges';
+  if (/charada|adivinha/.test(text)) return 'riddles';
+  if (/logica|enigma|raciocinio|quebra.?cabeca/.test(text)) return 'logicPuzzles';
   if (/palavra proibida|palavras cruzadas|jogo de palavras|rima|soletrar|alfabeto/.test(text)) return 'wordGames';
   if (/memoria|observacao|atencao|sequencia|lembrar/.test(text)) return 'memoryChallenges';
-  if (/logica|enigma|raciocinio|quebra.?cabeca/.test(text)) return 'logicPuzzles';
-  if (/frase|completar|criacao de texto|palavras/.test(text)) return 'sentenceChallenges';
-  if (/equipe|cooperativ|colabor|grupo|uniao/.test(text)) return 'teamChallenges';
   if (/quiz|perguntas biblicas|conhecimento biblico|gincana biblica/.test(text)) return 'biblicalQuiz';
-  if (/criatividade|imagina|inventar|criacao/.test(text)) return 'creativePrompts';
-  if (/mimica|gesto|acao|maestro|representar|adivinhar|desenho/.test(text)) return 'actions';
+  if (/estudo biblico|detetives do texto|versiculo em contexto|parabola/.test(text)) return 'bibleDiscovery';
+  if (/oracao|estacoes de oracao|salmo em oracao/.test(text)) return 'faithPrompts';
+  if (/torre|ponte|cooperativ|colabor|missao em equipe|desafio coletivo/.test(text)) return 'cooperationChallenges';
+  if (/equipe|grupo|uniao|rede de cuidado|duplas de encorajamento/.test(text)) return 'teamChallenges';
+  if (/mimica|gesto|acao|maestro|representar|adivinhar/.test(text)) return 'actions';
   if (/historia|narrativa|palavra por palavra|conto/.test(text)) return 'storyStarts';
-  if (/biblia|versiculo|oracao|fe e proposito|avivamento|salmo/.test(text)) return 'faithPrompts';
-  if (/pergunta|conversa|apresentacao|afinidade|conhecer|roda|sem material|nenhum./.test(text)) return 'questions';
+  if (/frase|completar|criacao de texto|palavras/.test(text)) return 'sentenceChallenges';
+  if (/criatividade|imagina|inventar|criacao/.test(text)) return 'creativePrompts';
+  if (/reflexao|prioridades|mochila invisivel|espelho de palavras/.test(text)) return 'reflectionPrompts';
+  if (/evento|gincana|capsula|mural|solidariedade/.test(text) || category === 'eventos-especiais') return 'eventChallenges';
+
+  // Depois usa a categoria como orientação para atividades sem palavras-chave claras.
+  if (category === 'integracao' || category === 'conversas-e-conexoes' || category === 'pequenos-grupos-e-celulas') return 'integrationPrompts';
+  if (category === 'jogos-e-desafios') return 'cooperationChallenges';
+  if (category === 'reflexao') return 'reflectionPrompts';
+  if (category === 'com-a-biblia') return 'bibleDiscovery';
+  if (category === 'comunhao') return 'teamChallenges';
+  if (category === 'fe-e-proposito' || category === 'momentos-de-avivamento') return 'faithPrompts';
+  if (category === 'descontracao') return 'creativePrompts';
+  if (/pergunta|conversa|apresentacao|afinidade|conhecer|roda|sem material|nenhum/.test(text)) return 'questions';
   return 'questions';
 }
 

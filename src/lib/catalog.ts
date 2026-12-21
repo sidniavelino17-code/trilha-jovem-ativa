@@ -4254,7 +4254,7 @@ export const activities: ActivitySummary[] = [
       "summary": "Todo o grupo colabora para concluir uma sequência final de tarefas.",
       "people": "10 ou mais",
       "duration": "30 minutos"
-  }
+  },
   {
     id: 'desafio-dos-trava-linguas',
     category: 'quebra-gelo',

@@ -885,6 +885,13 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
   ]);
   const [newPlannerTask, setNewPlannerTask] = useState('');
   const [newTaskResponsible, setNewTaskResponsible] = useState('');
+  const [savedMeetings, setSavedMeetings] = useState<{
+    id: number;
+    title: string;
+    date: string;
+    activities: { id: number; title: string; duration: string }[];
+    tasks: { id: number; title: string; responsible: string; done: boolean }[];
+  }[]>([]);
 
   const contextualSuggestion = useMemo<PackKey>(() => {
     const byGoal: Record<string, PackKey> = {
@@ -1030,6 +1037,58 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
       setFeedback('Roteiro completo copiado para você consultar durante a atividade.');
     } catch {
       setFeedback('Não foi possível copiar automaticamente. Você pode selecionar o roteiro na tela.');
+    }
+  }
+
+  function saveMeetingToAgenda() {
+    const title = plannedTitle.trim();
+    if (!title) {
+      setFeedback('Dê um nome ao encontro antes de adicioná-lo à agenda.');
+      return;
+    }
+    setSavedMeetings(current => [...current, {
+      id: Date.now(),
+      title,
+      date: plannedDate,
+      activities: plannedActivities.map(activity => ({ ...activity })),
+      tasks: plannerTasks.map(task => ({ ...task }))
+    }]);
+    setFeedback('Encontro guardado na agenda desta sessão.');
+  }
+
+  function loadMeetingFromAgenda(meetingId: number) {
+    const meeting = savedMeetings.find(entry => entry.id === meetingId);
+    if (!meeting) return;
+    setPlannedTitle(meeting.title);
+    setPlannedDate(meeting.date);
+    setPlannedActivities(meeting.activities.map(activity => ({ ...activity })));
+    setPlannerTasks(meeting.tasks.map(task => ({ ...task })));
+    setFeedback('Encontro carregado no planejador para edição.');
+  }
+
+  function removeMeetingFromAgenda(meetingId: number) {
+    setSavedMeetings(current => current.filter(meeting => meeting.id !== meetingId));
+  }
+
+  async function copyMeetingAgenda() {
+    const agendaText = savedMeetings.map((meeting, index) => [
+      `${index + 1}. ${meeting.title}`,
+      `Data: ${meeting.date || 'A definir'}`,
+      'Atividades:',
+      ...(meeting.activities.length
+        ? meeting.activities.map((activity, activityIndex) => `  ${activityIndex + 1}. ${activity.title} — ${activity.duration}`)
+        : ['  Nenhuma atividade adicionada']),
+      'Tarefas:',
+      ...(meeting.tasks.length
+        ? meeting.tasks.map(task => `  [${task.done ? 'x' : ' '}] ${task.title} — ${task.responsible}`)
+        : ['  Nenhuma tarefa cadastrada']),
+      ''
+    ].join('\\n')).join('\\n');
+    try {
+      await navigator.clipboard.writeText(agendaText);
+      setFeedback('Agenda de encontros copiada.');
+    } catch {
+      setFeedback('Não foi possível copiar automaticamente a agenda.');
     }
   }
 
@@ -1264,6 +1323,39 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
               <input value={newTaskResponsible} onChange={event => setNewTaskResponsible(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') addPlannerTask(); }} className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-[10px] text-white" placeholder="Responsável (opcional)"/>
               <button type="button" onClick={addPlannerTask} disabled={!newPlannerTask.trim()} className="rounded-lg border border-sky-200/30 bg-sky-200/10 px-3 py-2 text-[10px] font-bold text-sky-100 disabled:cursor-not-allowed disabled:opacity-40">Adicionar tarefa</button>
             </div>
+          </div>
+          <div className="mt-4 rounded-lg border border-sky-200/20 bg-sky-950/30 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-white">Agenda de encontros</p>
+                <p className="mt-1 text-[9px] text-slate-400">Guarde versões de vários encontros nesta sessão.</p>
+              </div>
+              <button type="button" onClick={saveMeetingToAgenda} className="rounded-lg bg-sky-200 px-3 py-2 text-[10px] font-black text-slate-950">Guardar encontro na agenda</button>
+            </div>
+            {savedMeetings.length > 0 ? (
+              <>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[9px] text-slate-400">{savedMeetings.length} encontro(s) nesta sessão</span>
+                  <button type="button" onClick={copyMeetingAgenda} className="rounded-lg border border-white/15 px-3 py-1.5 text-[9px] font-bold text-sky-100">Copiar agenda completa</button>
+                </div>
+                <ol className="mt-2 space-y-2">
+                  {savedMeetings.map((meeting, index) => (
+                    <li key={meeting.id} className="rounded-lg border border-white/10 bg-white/[0.04] p-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-bold text-white">{index + 1}. {meeting.title}</p>
+                          <p className="mt-1 text-[9px] text-slate-400">Data: {meeting.date || 'A definir'} · {meeting.activities.length} atividade(s) · {meeting.tasks.filter(task => task.done).length}/{meeting.tasks.length} tarefa(s) concluída(s)</p>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          <button type="button" onClick={() => loadMeetingFromAgenda(meeting.id)} className="rounded-md border border-sky-200/20 px-2 py-1 text-[9px] font-bold text-sky-100">Carregar para editar</button>
+                          <button type="button" onClick={() => removeMeetingFromAgenda(meeting.id)} className="rounded-md px-2 py-1 text-[9px] text-rose-200">Remover</button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : <p className="mt-2 text-[10px] text-slate-400">Nenhum encontro guardado ainda. Monte os dados acima e toque em “Guardar encontro na agenda”.</p>}
           </div>
           <p className="mt-3 text-[9px] leading-relaxed text-slate-400">Este planejamento funciona nesta tela e ainda não é salvo em banco de dados. Ao atualizar ou sair da página, as alterações podem ser perdidas. Não há sincronização entre dispositivos nesta etapa.</p>
         </div>

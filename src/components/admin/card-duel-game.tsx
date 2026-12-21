@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight, BookOpen, Crown, Flame, Gem, Leaf,
   Orbit, Plus, RefreshCw, Shield, ShieldAlert, Sparkles, Swords, Target,
-  Trophy, WandSparkles, Waves,
+  Trophy, WandSparkles, Waves, Zap,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -14,7 +14,7 @@ type Card = {
   effect?: Effect; art: string;
 };
 type GameState = {
-  playerHp: number; enemyHp: number; hand: Card[]; deck: Card[];
+  playerHp: number; enemyHp: number; energy: number; maxEnergy: number; hand: Card[]; deck: Card[];
   enemyDeck: Card[]; playerField: (Card | null)[]; enemyField: (Card | null)[];
   traps: (Card | null)[]; turn: 'player' | 'enemy' | 'ended'; round: number;
   summonUsed: boolean; attacked: number[]; boost: number; log: string[];
@@ -71,7 +71,7 @@ function createGame(): GameState {
   const deck = makeDeck('player');
   const enemyDeck = makeDeck('rival');
   return {
-    playerHp: 4000, enemyHp: 4000, hand: deck.slice(0, 5), deck: deck.slice(5),
+    playerHp: 4000, enemyHp: 4000, energy: 3, maxEnergy: 3, hand: deck.slice(0, 5), deck: deck.slice(5),
     enemyDeck, playerField: [null, null, null], enemyField: [null, null, null],
     traps: [null, null, null], turn: 'player', round: 1, summonUsed: false,
     attacked: [], boost: 0, log: ['O duelo começou. Sua vez: invoque uma criatura ou prepare uma estratégia.'],
@@ -158,12 +158,13 @@ export function CardDuelGame() {
     if (!canPlay || selectedHand === null) return;
     const card = game.hand[selectedHand];
     if (!card) return;
+    if (card.cost > game.energy) { setNotice('Energia insuficiente. Encerre o turno para recarregar e aumentar sua energia máxima.'); return; }
     if (card.type === 'monster') {
       if (game.summonUsed) { setNotice('Você já invocou um monstro neste turno.'); return; }
       const slot = game.playerField.findIndex(item => item === null);
       if (slot < 0) { setNotice('Seu campo de monstros está cheio.'); return; }
       const summoned = { ...card, atk: card.atk + game.boost };
-      const next = { ...game, hand: game.hand.filter((_, index) => index !== selectedHand), playerField: game.playerField.map((item, index) => index === slot ? summoned : item), summonUsed: true, boost: 0 };
+      const next = { ...game, energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), playerField: game.playerField.map((item, index) => index === slot ? summoned : item), summonUsed: true, boost: 0 };
       setGame(updateLog(next, summoned.name + ' entrou no campo!'));
       setNotice('Monstro invocado! Você pode atacar ou preparar uma armadilha.');
       setSelectedHand(null);
@@ -172,13 +173,13 @@ export function CardDuelGame() {
     if (card.type === 'trap') {
       const slot = game.traps.findIndex(item => item === null);
       if (slot < 0) { setNotice('Todas as zonas de armadilha estão ocupadas.'); return; }
-      const next = { ...game, hand: game.hand.filter((_, index) => index !== selectedHand), traps: game.traps.map((item, index) => index === slot ? card : item) };
+      const next = { ...game, energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), traps: game.traps.map((item, index) => index === slot ? card : item) };
       setGame(updateLog(next, 'Uma armadilha foi preparada em segredo.'));
       setNotice('Armadilha preparada. Ela será ativada quando o rival atacar.');
       setSelectedHand(null);
       return;
     }
-    let next: GameState = { ...game, hand: game.hand.filter((_, index) => index !== selectedHand) };
+    let next: GameState = { ...game, energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand) };
     if (card.effect === 'heal') next.playerHp = Math.min(4000, next.playerHp + 700);
     if (card.effect === 'burn') next.enemyHp = Math.max(0, next.enemyHp - 650);
     if (card.effect === 'draw') {
@@ -245,7 +246,7 @@ export function CardDuelGame() {
       if (trapIndex >= 0) {
         const trap = next.traps[trapIndex];
         next.traps = next.traps.map((item, index) => index === trapIndex ? null : item);
-        next.enemyHp = Math.max(0, next.enemyHp - 500);
+        next.enemyHp = Math.max(0, next.enemyHp - (trap?.id === 'thorn-prison' ? 700 : 500));
         next = updateLog(next, (trap?.name ?? 'Armadilha') + ' foi ativada! O ataque inimigo foi anulado.');
       } else {
         const playerTarget = next.playerField.findIndex(Boolean);
@@ -275,7 +276,7 @@ export function CardDuelGame() {
     if (next.result) { setGame(next); return; }
     const drawn = next.deck[0];
     next = {
-      ...next, turn: 'player', round: next.round + 1, summonUsed: false, attacked: [],
+      ...next, turn: 'player', round: next.round + 1, summonUsed: false, attacked: [], maxEnergy: Math.min(10, next.maxEnergy + 1), energy: Math.min(10, next.maxEnergy + 1),
       deck: next.deck.slice(drawn ? 1 : 0),
       hand: drawn ? [...next.hand, drawn] : next.hand,
     };
@@ -342,7 +343,7 @@ export function CardDuelGame() {
         </div>
 
         <div className="mt-3 rounded-2xl border border-white/10 bg-slate-900/80 p-3">
-          <div className="mb-2 flex items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.2em] text-amber-200">SUA MÃO</p><p className="text-[9px] text-slate-500">{game.hand.length} cartas disponíveis · {monstersOnField}/3 monstros no campo</p></div><span className="rounded-full bg-white/5 px-2 py-1 text-[9px] font-bold text-slate-300">{game.turn === 'player' ? 'SEU TURNO' : game.turn === 'enemy' ? 'TURNO DO RIVAL' : 'DUELO ENCERRADO'}</span></div>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.2em] text-amber-200">SUA MÃO</p><p className="text-[9px] text-slate-500">{game.hand.length} cartas disponíveis · {monstersOnField}/3 monstros no campo</p></div><span className="rounded-full border border-cyan-200/20 bg-cyan-300/10 px-2 py-1 text-[9px] font-black text-cyan-100"><Zap size={11} className="mr-1 inline"/>ENERGIA {game.energy}/{game.maxEnergy}</span><span className="rounded-full bg-white/5 px-2 py-1 text-[9px] font-bold text-slate-300">{game.turn === 'player' ? 'SEU TURNO' : game.turn === 'enemy' ? 'TURNO DO RIVAL' : 'DUELO ENCERRADO'}</span></div>
           <div className="flex gap-2 overflow-x-auto px-1 pb-3 pt-1">
             {game.hand.map((card, index) => <CardFace key={card.uid} card={card} selected={selectedHand === index} onClick={() => { setSelectedHand(index); setNotice(card.name + ' selecionada. ' + card.description); }} disabled={!canPlay}/>)}
             {!game.hand.length && <p className="w-full py-8 text-center text-xs text-slate-500">Sua mão está vazia. Encerre o turno para comprar uma carta.</p>}

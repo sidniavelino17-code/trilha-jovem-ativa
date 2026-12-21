@@ -826,3 +826,50 @@ body {
 .journey-map-step.is-locked{opacity:.7}
 .journey-map-next{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:12px;padding:11px;border-radius:10px;background:var(--secondary);color:var(--muted-foreground);font-size:9px}
 .journey-map-next svg,.journey-map-next strong{color:var(--accent-ink)}
+
+
+/* Renovação visual global — layout responsivo mantendo as cores da marca */
+.app-frame:not(.is-welcome){width:100%;max-width:none;min-height:100dvh;margin:0;background:var(--background);box-shadow:none;display:flex;align-items:stretch}
+.app-content{min-width:0;flex:1;min-height:100dvh}
+.app-frame:not(.is-welcome) .brand-header{display:flex;align-items:center;min-height:76px;padding:13px clamp(20px,4vw,54px);background:var(--card);color:var(--foreground);border-bottom:1px solid var(--border)}
+.app-frame:not(.is-welcome) .brand-link{gap:11px}
+.app-frame:not(.is-welcome) .brand-mark{width:42px;height:42px;border-radius:13px;background:var(--primary);color:var(--primary-foreground)}
+.app-frame:not(.is-welcome) .brand-link strong{font-size:16px}
+.app-frame:not(.is-welcome) .brand-subtitle{margin-top:1px;color:var(--muted-foreground);font-size:9px;letter-spacing:.35px}
+.app-frame:not(.is-welcome) .header-spark{display:none}
+.app-frame:not(.is-welcome) .page-main{width:min(100%,1120px);min-height:calc(100dvh - 76px);margin:0 auto;padding:clamp(22px,4vw,48px) clamp(18px,4vw,54px) 54px}
+.desktop-sidebar{display:none}
+.app-frame:not(.is-welcome) .page-heading{margin-bottom:28px}
+.app-frame:not(.is-welcome) .page-heading h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.1px}
+.app-frame:not(.is-welcome) .page-heading p{max-width:680px;font-size:13px}
+.app-frame:not(.is-welcome) .section-heading h2{font-size:11px;letter-spacing:.45px}
+.app-frame:not(.is-welcome) .bottom-nav{width:100%;max-width:none;left:0;transform:none;justify-content:space-around;gap:4px;padding:8px 7px max(9px,env(safe-area-inset-bottom));border:1px solid var(--border);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -8px 28px oklch(0 0 0 / .07)}
+.app-frame:not(.is-welcome) .nav-item{min-width:0;flex:1;gap:4px;padding:5px 2px;font-size:9px}
+.app-frame:not(.is-welcome) .nav-item.active{background:var(--accent-soft);border-radius:11px}
+.app-frame:not(.is-welcome) .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.app-frame:not(.is-welcome) .home-feature-card{min-height:160px;padding:17px;border-radius:17px}
+.app-frame:not(.is-welcome) .activity-card,.app-frame:not(.is-welcome) .journey-map,.app-frame:not(.is-welcome) .journey-overview,.app-frame:not(.is-welcome) .journey-goal{border-radius:17px}
+@media(min-width:900px){
+ .desktop-sidebar{position:sticky;top:0;display:flex;flex-direction:column;flex:0 0 248px;width:248px;height:100dvh;padding:24px 15px 18px;background:var(--card);border-right:1px solid var(--border)}
+ .sidebar-brand{display:flex;align-items:center;gap:11px;padding:5px 9px 25px;color:var(--foreground);text-decoration:none}
+ .sidebar-brand>span:last-child{display:grid;gap:3px}.sidebar-brand strong{font:800 19px 'Manrope',sans-serif}.sidebar-brand small{font-size:8px;letter-spacing:1px;color:var(--muted-foreground);font-weight:800}
+ .sidebar-caption{padding:12px 11px 9px;color:var(--muted-foreground);font-size:8px;font-weight:800;letter-spacing:1.1px}
+ .desktop-sidebar nav{display:grid;gap:5px}
+ .sidebar-link{position:relative;display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;color:var(--muted-foreground);font-size:11px;font-weight:650;text-decoration:none;transition:background .15s,color .15s}
+ .sidebar-link:hover,.sidebar-link.active{background:var(--accent-soft);color:var(--accent-ink)}
+ .sidebar-link i{width:5px;height:5px;margin-left:auto;border-radius:50%;background:var(--accent)}
+ .sidebar-note{display:grid;gap:7px;margin-top:auto;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--secondary);color:var(--accent-ink)}
+ .sidebar-note strong{font-size:11px;color:var(--foreground)}.sidebar-note small{font-size:9px;line-height:1.5;color:var(--muted-foreground)}
+ .app-frame:not(.is-welcome) .brand-header{min-height:70px}
+ .app-frame:not(.is-welcome) .page-main{min-height:calc(100dvh - 70px);padding:40px clamp(30px,5vw,70px) 65px}
+ .app-frame:not(.is-welcome) .bottom-nav{display:none}
+ .app-frame:not(.is-welcome) .home-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app-frame:not(.is-welcome) .journey-badge-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .app-frame:not(.is-welcome) .brand-header{min-height:65px;padding:10px 17px}
+ .app-frame:not(.is-welcome) .page-main{padding:22px 16px 100px}
+ .app-frame:not(.is-welcome) .home-feature-grid{gap:9px}
+ .app-frame:not(.is-welcome) .home-feature-card{min-height:145px;padding:13px}
+ .app-frame:not(.is-welcome) .nav-item svg{width:19px;height:19px}
+}

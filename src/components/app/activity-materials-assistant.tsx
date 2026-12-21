@@ -1083,7 +1083,7 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
         ? meeting.tasks.map(task => `  [${task.done ? 'x' : ' '}] ${task.title} — ${task.responsible}`)
         : ['  Nenhuma tarefa cadastrada']),
       ''
-    ].join('\\n')).join('\\n');
+    ].join(String.fromCharCode(10))).join(String.fromCharCode(10));
     try {
       await navigator.clipboard.writeText(agendaText);
       setFeedback('Agenda de encontros copiada.');

@@ -716,6 +716,37 @@ export function PeacefulWorldGame() {
             const breezeY = 70 + (i * 53) % (HEIGHT - 100);
             ctx.beginPath(); ctx.moveTo(breezeX, breezeY); ctx.lineTo(breezeX + 13, breezeY - 2); ctx.stroke();
           }
+          // Pequenas folhas acompanham a brisa, sem atrapalhar a leitura do mapa.
+          ctx.fillStyle = 'rgba(190,215,145,0.72)';
+          for (let i = 0; i < 9; i++) {
+            const leafX = (i * 121 + time * 0.045) % (WIDTH + 24) - 12;
+            const leafY = 92 + (i * 61) % (HEIGHT - 130) + Math.sin(time / 420 + i) * 5;
+            ctx.save(); ctx.translate(leafX, leafY); ctx.rotate(Math.sin(time / 350 + i) * 0.45);
+            ctx.fillRect(-3, -1, 7, 3); ctx.restore();
+          }
+        }
+        // Sol e lua deixam a passagem do tempo mais fácil de perceber.
+        if (currentPeriod !== 'Noite') {
+          const sunX = currentPeriod === 'Manhã' ? 125 : currentPeriod === 'Tarde' ? 485 : 820;
+          const sunY = currentPeriod === 'Entardecer' ? 142 : 76;
+          const sunColor = currentPeriod === 'Entardecer' ? 'rgba(255,177,112,0.88)' : 'rgba(255,226,137,0.88)';
+          ctx.fillStyle = currentPeriod === 'Entardecer' ? 'rgba(255,170,105,0.12)' : 'rgba(255,225,135,0.12)';
+          ctx.beginPath(); ctx.arc(sunX, sunY, 34, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = sunColor; ctx.beginPath(); ctx.arc(sunX, sunY, 15, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = 'rgba(245,242,210,0.82)';
+          ctx.beginPath(); ctx.arc(820, 76, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(25,35,78,0.92)';
+          ctx.beginPath(); ctx.arc(828, 69, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,250,220,0.78)';
+          for (let i = 0; i < 24; i++) {
+            const starX = (i * 149 + 37) % WIDTH;
+            const starY = 24 + (i * 67) % 190;
+            const twinkle = 0.35 + (Math.sin(time / 380 + i * 1.7) + 1) * 0.28;
+            ctx.globalAlpha = twinkle;
+            ctx.fillRect(starX, starY, i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2);
+          }
+          ctx.globalAlpha = 1;
         }
       }
       if (paused) {

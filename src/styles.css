@@ -897,3 +897,219 @@ body {
 .home-feature-card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 20px oklch(from var(--primary) l c h / .055)}
 @media(min-width:900px){.home-journey-card{padding:24px 26px}.home-journey-card h2{font-size:23px}.home-journey-card>p{font-size:12px}.home-feature-card{padding:19px;min-height:175px}}
 @media(prefers-reduced-motion:reduce){.home-journey-track span,.home-feature-card{transition:none}}
+
+
+/* Refinamento visual das áreas de atividades, quiz, torneios e progresso */
+.app-frame:not(.is-welcome) .stats-grid{
+  gap:10px;
+  margin:18px 0 20px;
+}
+.app-frame:not(.is-welcome) .stats-grid>div,
+.app-frame:not(.is-welcome) .stats-grid>a{
+  min-width:0;
+  padding:15px 13px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--card);
+  text-decoration:none;
+  transition:border-color .18s ease,transform .18s ease;
+}
+.app-frame:not(.is-welcome) .stats-grid>a:hover{
+  border-color:var(--accent);
+  transform:translateY(-2px);
+}
+.app-frame:not(.is-welcome) .stats-grid strong{
+  display:block;
+  margin-bottom:4px;
+  color:var(--accent-ink);
+  font:800 22px 'Manrope',sans-serif;
+}
+.app-frame:not(.is-welcome) .stats-grid span{
+  display:block;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.65px;
+}
+.app-frame:not(.is-welcome) .search-field{
+  min-height:52px;
+  border-radius:14px;
+  padding-inline:15px;
+}
+.app-frame:not(.is-welcome) .category-list{gap:10px}
+.app-frame:not(.is-welcome) .category-card{
+  min-height:76px;
+  padding:12px 14px;
+  border-radius:15px;
+}
+.app-frame:not(.is-welcome) .category-card:focus-visible,
+.app-frame:not(.is-welcome) .stats-grid>a:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+.app-frame:not(.is-welcome) .progress-panel,
+.app-frame:not(.is-welcome) .tournament-setup,
+.app-frame:not(.is-welcome) .tournament-result{
+  border-radius:19px;
+  padding:clamp(17px,3vw,25px);
+  box-shadow:0 10px 28px oklch(from var(--primary) l c h / .07);
+}
+.app-frame:not(.is-welcome) .progress-panel>strong{
+  display:block;
+  margin:8px 0;
+  color:var(--accent-ink);
+  font:800 clamp(34px,5vw,48px) 'Manrope',sans-serif;
+  letter-spacing:-1.5px;
+}
+.app-frame:not(.is-welcome) .progress-track{
+  height:9px;
+  overflow:hidden;
+  border-radius:999px;
+}
+.app-frame:not(.is-welcome) .progress-track span{
+  border-radius:inherit;
+  transition:width .3s ease;
+}
+.app-frame:not(.is-welcome) .quiz-category-label{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  width:max-content;
+  max-width:100%;
+  margin:18px 0 10px;
+  padding:7px 10px;
+  border:1px solid oklch(from var(--accent) l c h / .25);
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-size:10px;
+  font-weight:800;
+}
+.app-frame:not(.is-welcome) .progress-panel h2,
+.app-frame:not(.is-welcome) .tournament-question h2{
+  margin:13px 0 17px;
+  font-size:clamp(17px,2vw,22px);
+  line-height:1.5;
+  letter-spacing:-.25px;
+}
+.app-frame:not(.is-welcome) .quiz-options{gap:10px}
+.app-frame:not(.is-welcome) .quiz-option{
+  min-height:53px;
+  gap:11px;
+  padding:11px 13px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--background);
+  color:var(--foreground);
+  font-size:12px;
+  line-height:1.45;
+  text-align:left;
+  transition:border-color .16s ease,background .16s ease,transform .16s ease;
+}
+.app-frame:not(.is-welcome) .quiz-option:not(:disabled):hover{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  transform:translateY(-1px);
+}
+.app-frame:not(.is-welcome) .quiz-option>span{
+  display:grid;
+  place-items:center;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  background:var(--secondary);
+  color:var(--accent-ink);
+  font-size:10px;
+  font-weight:900;
+}
+.app-frame:not(.is-welcome) .quiz-option.correct{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+}
+.app-frame:not(.is-welcome) .quiz-option.incorrect{
+  border-color:#d97787;
+  background:color-mix(in srgb,#d97787 10%,var(--card));
+}
+.app-frame:not(.is-welcome) .quiz-feedback{
+  padding:16px;
+  border-radius:15px;
+  box-shadow:0 7px 20px oklch(from var(--primary) l c h / .06);
+}
+.app-frame:not(.is-welcome) .quiz-feedback p{
+  font-size:12px;
+  line-height:1.65;
+}
+.app-frame:not(.is-welcome) .tournament-setup select{
+  min-height:47px;
+  border-radius:12px;
+}
+.app-frame:not(.is-welcome) .tournament-setup .primary-button,
+.app-frame:not(.is-welcome) .tournament-result .primary-button{
+  min-height:46px;
+  justify-content:center;
+  border-radius:12px;
+}
+.app-frame:not(.is-welcome) .tournament-history{
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:17px;
+  background:var(--card);
+}
+.app-frame:not(.is-welcome) .tournament-history-row:last-child{border-bottom:0}
+.app-frame:not(.is-welcome) .progress-explanation{
+  margin:20px 0;
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--card);
+}
+.app-frame:not(.is-welcome) .progress-explanation h2{
+  margin-bottom:7px;
+  color:var(--foreground);
+  font-size:15px;
+}
+.app-frame:not(.is-welcome) .progress-explanation p{
+  font-size:11px;
+  line-height:1.65;
+}
+.app-frame:not(.is-welcome) .category-progress{
+  display:grid;
+  gap:8px;
+}
+.app-frame:not(.is-welcome) .category-progress a{
+  min-height:47px;
+  padding:11px 13px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--card);
+  font-size:11px;
+  text-decoration:none;
+}
+.app-frame:not(.is-welcome) .empty-progress{
+  margin-top:20px;
+  padding:24px 18px;
+  border:1px dashed var(--border);
+  border-radius:17px;
+  background:var(--card);
+  text-align:center;
+}
+.app-frame:not(.is-welcome) .empty-progress .primary-button{
+  margin:15px auto 0;
+  justify-content:center;
+}
+@media(min-width:760px){
+  .app-frame:not(.is-welcome) .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .app-frame:not(.is-welcome) .progress-panel{padding:26px}
+  .app-frame:not(.is-welcome) .quiz-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .app-frame:not(.is-welcome) .stats-grid>div,
+  .app-frame:not(.is-welcome) .stats-grid>a{padding:12px 9px}
+  .app-frame:not(.is-welcome) .stats-grid strong{font-size:19px}
+  .app-frame:not(.is-welcome) .quiz-option{min-height:50px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-frame:not(.is-welcome) .quiz-option,
+  .app-frame:not(.is-welcome) .stats-grid>a,
+  .app-frame:not(.is-welcome) .progress-track span{transition:none}
+}

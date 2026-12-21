@@ -411,6 +411,34 @@ export function PeacefulWorldGame() {
             ctx.fillStyle = '#e7d18a'; ctx.fillRect(sx + 23, sy + 11, 2, 2);
             ctx.fillStyle = '#f0e4bd'; ctx.fillRect(sx + 24, sy + 10, 1, 1);
           }
+          // Identidade visual das regiões: detalhes estáticos e leves no chão.
+          const inForest = x > 26 && x < 48 && y > 8 && y < 49;
+          const nearLake = x > 47 && x < 67 && y > 12 && y < 31;
+          const orchard = x >= 44 && x <= 52 && y >= 44 && y <= 50;
+          const meadow = x >= 73 && x <= 80 && y >= 39 && y <= 46;
+          if (inForest && variation > 0.38) {
+            ctx.fillStyle = '#477f50';
+            ctx.fillRect(sx + 5 + Math.floor(variation * 9), sy + 22, 5, 2);
+            ctx.fillStyle = '#8bbd78';
+            if (variation > 0.72) ctx.fillRect(sx + 20, sy + 7, 3, 2);
+            if (variation > 0.91) {
+              ctx.fillStyle = '#b77d91'; ctx.fillRect(sx + 8, sy + 25, 3, 3);
+              ctx.fillStyle = '#e4b4c0'; ctx.fillRect(sx + 9, sy + 24, 1, 1);
+            }
+          }
+          if (nearLake && variation > 0.56) {
+            ctx.fillStyle = '#6aab70';
+            ctx.fillRect(sx + 4, sy + 26, 2, 5);
+            ctx.fillRect(sx + 7, sy + 24, 2, 7);
+            ctx.fillStyle = '#b8d8a0';
+            if (variation > 0.84) ctx.fillRect(sx + 8, sy + 23, 2, 2);
+          }
+          if ((orchard || meadow) && variation > 0.62) {
+            ctx.fillStyle = '#a5cc76';
+            ctx.fillRect(sx + 5, sy + 6, 3, 2);
+            ctx.fillStyle = '#e8d58b';
+            if (variation > 0.88) ctx.fillRect(sx + 23, sy + 19, 2, 2);
+          }
         }
         if (type === 'flower') {
           const petal = ['#f3a5a7', '#f7d56c', '#d4b4e9'][Math.floor(variation * 3)];

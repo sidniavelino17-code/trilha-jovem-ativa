@@ -880,7 +880,10 @@ export function CardDuelGame() {
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-50" style={{ backgroundImage: 'radial-gradient(ellipse at 15% 30%, rgba(37,99,235,.35), transparent 42%), radial-gradient(ellipse at 85% 30%, rgba(220,38,38,.34), transparent 42%), repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,255,255,.025) 23px 24px)' }}/>
           <div className="relative mb-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/35 px-3 py-2">
             <div className="flex min-w-0 items-center gap-2 text-sky-200"><Shield size={18}/><span className="truncate text-[9px] font-black tracking-[.2em] sm:text-[10px]">BASTIÃO AZUL · VOCÊ</span></div>
-            <div className="shrink-0 rounded-full border border-amber-200/30 bg-black/40 px-3 py-1 text-[8px] font-black tracking-[.22em] text-amber-100 sm:text-[9px]">ARENA DO ÉTER</div>
+            <div className="flex shrink-0 flex-col items-center rounded-xl border border-amber-200/30 bg-black/55 px-3 py-1.5 shadow-[0_0_18px_rgba(251,191,36,.10)]">
+              <span className="text-[8px] font-black tracking-[.22em] text-amber-100 sm:text-[9px]">ARENA DO ÉTER</span>
+              <span className="mt-0.5 flex items-center gap-1.5 text-[7px] font-bold tracking-[.16em] text-slate-300"><span className={`h-1.5 w-1.5 rounded-full ${game.turn === 'player' ? 'bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,.9)]' : game.turn === 'enemy' ? 'bg-rose-300 shadow-[0_0_8px_rgba(253,164,175,.9)]' : 'bg-slate-500'}`}/>{game.turn === 'player' ? 'SEU TURNO' : game.turn === 'enemy' ? 'TURNO DO RIVAL' : 'DUELO ENCERRADO'} · RODADA {game.round}</span>
+            </div>
             <div className="flex min-w-0 items-center gap-2 text-rose-200"><span className="truncate text-[9px] font-black tracking-[.2em] sm:text-[10px]">GUARDIÃO SOMBRIO</span><Orbit size={18}/></div>
           </div>
           <div className="relative grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-3">

@@ -811,6 +811,60 @@ function suggestPack(item: ActivityInput): PackKey {
   return 'questions';
 }
 
+type MeetingTemplateKey = 'welcome' | 'teamwork' | 'bible' | 'creative';
+
+const meetingTemplates: Record<MeetingTemplateKey, {
+  title: string;
+  purpose: string;
+  estimatedTime: string;
+  blocks: { name: string; time: string; guidance: string; lead: string }[];
+}> = {
+  welcome: {
+    title: 'Encontro de acolhimento',
+    purpose: 'Criar um ambiente respeitoso, aproximar participantes e apresentar o objetivo do encontro.',
+    estimatedTime: '25 a 30 minutos',
+    blocks: [
+      { name: 'Recepção', time: '5 min', guidance: 'Cumprimente cada pessoa, apresente o espaço e explique brevemente a programação.', lead: 'Equipe de acolhimento' },
+      { name: 'Quebra-gelo', time: '5 min', guidance: 'Use uma pergunta leve ou uma proposta de integração. Ninguém precisa responder se não quiser.', lead: 'Pessoa que conduz' },
+      { name: 'Atividade principal', time: '10 a 15 min', guidance: 'Use a atividade selecionada nesta página, adaptando as regras ao grupo.', lead: 'Pessoa responsável pela atividade' },
+      { name: 'Fechamento', time: '5 min', guidance: 'Agradeça a presença e convide quem desejar a compartilhar uma impressão ou sugestão.', lead: 'Pessoa que conduz' }
+    ]
+  },
+  teamwork: {
+    title: 'Encontro de cooperação',
+    purpose: 'Praticar comunicação, divisão equilibrada de tarefas e colaboração.',
+    estimatedTime: '30 a 40 minutos',
+    blocks: [
+      { name: 'Abertura e objetivo', time: '5 min', guidance: 'Apresente o desafio e combine respeito, escuta e participação voluntária.', lead: 'Pessoa que conduz' },
+      { name: 'Organização das equipes', time: '5 min', guidance: 'Forme duplas ou pequenos grupos e distribua funções sem sobrecarregar ninguém.', lead: 'Apoio aos grupos' },
+      { name: 'Desafio cooperativo', time: '15 a 20 min', guidance: 'Realize a atividade selecionada ou escolha uma proposta de cooperação do assistente.', lead: 'Facilitadores dos grupos' },
+      { name: 'Compartilhamento e fechamento', time: '5 a 10 min', guidance: 'Conversem sobre o que ajudou a equipe e o que pode melhorar no próximo encontro.', lead: 'Pessoa que conduz' }
+    ]
+  },
+  bible: {
+    title: 'Encontro de descoberta bíblica',
+    purpose: 'Ler um trecho bíblico, observar seu contexto e conversar sobre aprendizados práticos com respeito.',
+    estimatedTime: '30 a 40 minutos',
+    blocks: [
+      { name: 'Boas-vindas', time: '5 min', guidance: 'Apresente o tema e explique que perguntas e diferentes ritmos de participação são bem-vindos.', lead: 'Pessoa que conduz' },
+      { name: 'Leitura e observação', time: '10 min', guidance: 'Escolha previamente uma passagem, leia o texto e identifique personagens, acontecimentos e palavras importantes.', lead: 'Responsável pela leitura' },
+      { name: 'Conversa e atividade', time: '10 a 15 min', guidance: 'Use uma pergunta de reflexão ou a atividade selecionada. Convide, sem pressionar, à participação.', lead: 'Facilitador da conversa' },
+      { name: 'Aplicação e encerramento', time: '5 a 10 min', guidance: 'Resuma os pontos principais e convide cada pessoa a pensar em uma aplicação possível.', lead: 'Pessoa que conduz' }
+    ]
+  },
+  creative: {
+    title: 'Encontro de criatividade',
+    purpose: 'Estimular ideias, expressão e construção coletiva usando recursos disponíveis.',
+    estimatedTime: '25 a 35 minutos',
+    blocks: [
+      { name: 'Apresentação do tema', time: '5 min', guidance: 'Explique o tema e mostre que ideias diferentes podem contribuir.', lead: 'Pessoa que conduz' },
+      { name: 'Geração de ideias', time: '5 a 10 min', guidance: 'Reúna sugestões oralmente ou por escrito, conforme os recursos e a preferência do grupo.', lead: 'Pessoa que registra' },
+      { name: 'Criação em grupo', time: '10 a 15 min', guidance: 'Use a atividade selecionada ou uma proposta criativa do assistente para desenvolver uma ideia.', lead: 'Apoio aos grupos' },
+      { name: 'Apresentação opcional e fechamento', time: '5 min', guidance: 'Quem desejar pode mostrar o resultado. Agradeça as contribuições e registre ideias para outro encontro.', lead: 'Pessoa que conduz' }
+    ]
+  }
+};
+
 export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
   const suggested = useMemo(() => suggestPack(item), [item]);
   const [chosen, setChosen] = useState<PackKey | 'auto'>('auto');
@@ -820,6 +874,7 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
   const [timeAvailable, setTimeAvailable] = useState('any');
   const [groupSize, setGroupSize] = useState('any');
   const [resources, setResources] = useState('any');
+  const [meetingTemplateKey, setMeetingTemplateKey] = useState<MeetingTemplateKey>('welcome');
 
   const contextualSuggestion = useMemo<PackKey>(() => {
     const byGoal: Record<string, PackKey> = {
@@ -910,6 +965,31 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     resources === 'none' ? 'Sem materiais: use explicação oral, memória, conversa ou gestos; não dependa de objetos.' : resources === 'paper' ? 'Com papel e caneta: use-os para registrar ideias, sem tornar a escrita obrigatória.' : resources === 'basic' ? 'Com objetos simples: substitua itens específicos por materiais comuns e seguros já disponíveis.' : 'Recursos não definidos: confira o que realmente existe no local antes de iniciar.',
     timeAvailable === 'short' ? 'Pouco tempo: faça uma demonstração, uma rodada principal e um agradecimento breve.' : timeAvailable === 'long' ? 'Mais tempo: inclua demonstração, rodadas adicionais e conversa opcional no final.' : timeAvailable === 'medium' ? 'Tempo médio: reserve espaço para explicar, realizar a atividade e encerrar sem acelerar.' : 'Tempo não definido: combine um limite aproximado antes de começar e avise o grupo.'
   ];
+
+  const selectedMeetingTemplate = meetingTemplates[meetingTemplateKey];
+  const meetingTemplateText = [
+    `MODELO DE ENCONTRO: ${selectedMeetingTemplate.title}`,
+    `OBJETIVO: ${selectedMeetingTemplate.purpose}`,
+    `DURAÇÃO ESTIMADA: ${selectedMeetingTemplate.estimatedTime}`,
+    `ATIVIDADE DESTA PÁGINA: ${item.title}`,
+    `MATERIAIS CADASTRADOS: ${item.materials?.trim() || 'Confira a descrição da atividade.'}`,
+    '',
+    ...selectedMeetingTemplate.blocks.flatMap((block, index) => [
+      `${index + 1}. ${block.name} (${block.time})`,
+      block.guidance,
+      `Responsável sugerido: ${block.lead}`,
+      ''
+    ])
+  ].join('\\n');
+
+  async function copyMeetingTemplate() {
+    try {
+      await navigator.clipboard.writeText(meetingTemplateText);
+      setFeedback('Modelo completo do encontro copiado.');
+    } catch {
+      setFeedback('Não foi possível copiar automaticamente. Você pode selecionar o modelo na tela.');
+    }
+  }
 
   const meetingAgenda = [
     { stage: '1. Recepção e preparação', time: 'Antes de começar', detail: 'Receba o grupo, apresente o objetivo do encontro e confira se o espaço está pronto.', materials: item.materials?.trim() || 'Nenhum material específico cadastrado; confira a descrição.', responsible: roleSuggestions[2] || roleSuggestions[0] },
@@ -1043,6 +1123,40 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
             ))}
           </ol>
           <p className="mt-3 text-[9px] leading-relaxed text-slate-400">Os tempos são referências flexíveis, não uma regra fixa. Ajuste a programação ao tempo real, ao espaço e ao ritmo dos participantes.</p>
+        </div>
+        <div className="rounded-xl border border-sky-200/20 bg-slate-950/55 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div><p className="text-[10px] font-black tracking-widest text-sky-200">MODELOS COMPLETOS DE ENCONTRO</p><p className="mt-1 text-[10px] text-slate-300">Escolha um tema e adapte a programação ao seu grupo.</p></div>
+            <button type="button" onClick={copyMeetingTemplate} className="inline-flex items-center gap-2 rounded-lg border border-sky-200/30 bg-sky-200/10 px-3 py-2 text-[10px] font-bold text-sky-100"><Copy size={13}/>Copiar encontro</button>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {([
+              ['welcome', 'Acolhimento'],
+              ['teamwork', 'Cooperação'],
+              ['bible', 'Estudo bíblico'],
+              ['creative', 'Criatividade']
+            ] as [MeetingTemplateKey, string][]).map(([key, label]) => (
+              <button key={key} type="button" onClick={() => setMeetingTemplateKey(key)} className={`rounded-full border px-3 py-2 text-[10px] font-bold ${meetingTemplateKey === key ? 'border-sky-200 bg-sky-200 text-slate-950' : 'border-white/15 bg-white/5 text-slate-200'}`}>{label}</button>
+            ))}
+          </div>
+          <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-black text-white">{selectedMeetingTemplate.title}</p><span className="rounded-full bg-white/10 px-2 py-1 text-[9px] text-slate-300">{selectedMeetingTemplate.estimatedTime}</span></div>
+            <p className="mt-2 text-[10px] leading-relaxed text-slate-300">{selectedMeetingTemplate.purpose}</p>
+            <p className="mt-2 text-[9px] text-sky-100">Atividade vinculada: {item.title}</p>
+          </div>
+          <ol className="mt-3 space-y-2">
+            {selectedMeetingTemplate.blocks.map((block, index) => (
+              <li key={block.name} className="flex gap-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-200/15 text-[10px] font-black text-sky-100">{index + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold text-white">{block.name}</p><span className="text-[9px] text-sky-100">{block.time}</span></div>
+                  <p className="mt-1 text-[10px] leading-relaxed text-slate-300">{block.guidance}</p>
+                  <p className="mt-1 text-[9px] text-slate-400">Responsável sugerido: {block.lead}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-[9px] leading-relaxed text-slate-400">Modelo flexível: os tempos são estimativas. Confira os materiais e as instruções da atividade vinculada; substitua-a se não combinar com o tema.</p>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
           <p className="text-[10px] font-black text-amber-200">DICA PARA O LÍDER</p>

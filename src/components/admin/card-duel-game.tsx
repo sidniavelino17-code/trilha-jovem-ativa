@@ -218,7 +218,7 @@ export function CardDuelGame() {
       const cardLevel = Math.min(5, Math.floor((mastery[card.id] ?? 0) / 100) + 1);
       const cardBonus = (cardLevel - 1) * 50;
       const summoned = { ...card, stance: 'attack' as const, atk: card.atk + game.boost + cardBonus, def: card.def + cardBonus };
-      const next = { ...game, usedCardIds: [...game.usedCardIds, card.id], energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), playerField: game.playerField.map((item, index) => index === slot ? summoned : item), summonUsed: true, boost: 0 };
+      let next: GameState = { ...game, usedCardIds: [...game.usedCardIds, card.id], energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), playerField: game.playerField.map((item, index) => index === slot ? summoned : item), summonUsed: true, boost: 0 };
       if (summoned.summonEffect === 'restore') next.playerHp = Math.min(4000, next.playerHp + 400);
       if (summoned.summonEffect === 'eclipse') next.enemyHp = Math.max(0, next.enemyHp - 350);
       next = updateLog(next, summoned.name + ' entrou no campo!' + (summoned.summonEffect === 'restore' ? ' Sua habilidade restaurou 400 PV.' : summoned.summonEffect === 'eclipse' ? ' Sua habilidade causou 350 de dano ao rival.' : ''));

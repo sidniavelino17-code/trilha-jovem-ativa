@@ -3,6 +3,7 @@ import { extraActivityMaterials } from '@/lib/activity-materials-expansion';
 import '@/lib/activity-materials-meeting-expansion';
 import '@/lib/activity-materials-meeting-expansion-2';
 import '@/lib/activity-materials-meeting-expansion-3';
+import '@/lib/activity-materials-meeting-expansion-4';
 import { BookOpen, Brain, Copy, Lightbulb, MessageCircle, Mic, Puzzle, Search, Shuffle, Sparkles, Theater, Users, Calculator, Quote } from 'lucide-react';
 
 type ActivityInput = {

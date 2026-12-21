@@ -410,14 +410,25 @@ function CardFace({ card, compact = false, selected = false, onClick, disabled =
         <div className="pointer-events-none absolute -bottom-12 -right-8 h-36 w-36 rounded-full border border-white/20" />
         <div className="pointer-events-none absolute inset-x-3 top-3 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
         <div className="pointer-events-none absolute inset-x-3 bottom-3 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="absolute h-[82%] w-[82%] rounded-full border border-white/20" style={{ transform: `rotate(${(card.id.length * 17) % 90}deg) scaleX(.72)` }} />
+          <div className="absolute h-[68%] w-[68%] rotate-45 border border-white/20" />
+          <div className="absolute h-[48%] w-[48%] rounded-full border border-white/25 shadow-[0_0_34px_rgba(255,255,255,.2)]" />
+          <div className="absolute left-[16%] top-[24%] opacity-35" style={{ transform: `rotate(-${(card.id.length * 11) % 35}deg)` }}>
+            <Art className={compact ? 'h-5 w-5 text-white' : 'h-7 w-7 text-white'} strokeWidth={1} />
+          </div>
+          <div className="absolute bottom-[22%] right-[15%] opacity-30" style={{ transform: `rotate(${(card.name.length * 7) % 45}deg)` }}>
+            <Art className={compact ? 'h-4 w-4 text-white' : 'h-6 w-6 text-white'} strokeWidth={1} />
+          </div>
           <div className="relative flex items-center justify-center">
-            <div className="absolute h-[4.6rem] w-[4.6rem] rounded-full border border-white/35 shadow-[0_0_30px_rgba(255,255,255,.25)]" />
-            <div className="absolute h-[3.8rem] w-[3.8rem] rotate-45 rounded-xl border border-white/30" />
-            <div className="relative rounded-full border border-white/60 bg-slate-950/25 p-3 shadow-2xl backdrop-blur-sm">
-              <Art className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} text-white drop-shadow-[0_3px_10px_rgba(0,0,0,.8)] transition-transform duration-500 group-hover:scale-125`} strokeWidth={1.2} />
+            <div className="absolute h-[5.4rem] w-[5.4rem] rounded-full bg-white/10 blur-xl" />
+            <div className="relative rounded-full border border-white/65 bg-slate-950/30 p-3 shadow-[0_0_28px_rgba(255,255,255,.32)] backdrop-blur-sm transition-transform duration-500 group-hover:scale-110"
+              style={{ transform: `rotate(${(card.id.charCodeAt(0) || 0) % 13 - 6}deg)` }}>
+              <Art className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} text-white drop-shadow-[0_3px_10px_rgba(0,0,0,.8)]`} strokeWidth={1.25} />
             </div>
           </div>
+          <div className="absolute inset-x-[12%] top-1/2 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+          <div className="absolute left-1/2 top-[12%] h-[76%] w-px bg-gradient-to-b from-transparent via-white/25 to-transparent" />
         </div>
         {card.rarity === 'Lendária' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-amber-100/75 shadow-[inset_0_0_30px_rgba(253,230,138,.42)]" />}
         {card.rarity === 'Épica' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-violet-100/65 shadow-[inset_0_0_24px_rgba(196,181,253,.32)]" />}

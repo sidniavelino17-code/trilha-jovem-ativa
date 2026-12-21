@@ -67,17 +67,19 @@ function shuffle<T,>(items: T[]): T[] {
   return result;
 }
 
-function makeDeck(prefix: string): Card[] {
-  const copies = cardLibrary.flatMap((card, index) =>
-    Array.from({ length: card.type === 'monster' ? 2 : 1 }, (_, copy) => ({
+function makeDeck(prefix: string, selectedIds?: string[]): Card[] {
+  const selected = selectedIds ? cardLibrary.filter(card => selectedIds.includes(card.id)) : cardLibrary;
+  const copies = selected.flatMap(card => {
+    const index = cardLibrary.findIndex(item => item.id === card.id);
+    return Array.from({ length: card.type === 'monster' ? 2 : 1 }, (_, copy) => ({
       ...card, uid: prefix + '-' + index + '-' + copy,
-    })),
-  );
+    }));
+  });
   return shuffle(copies);
 }
 
-function createGame(): GameState {
-  const deck = makeDeck('player');
+function createGame(selectedIds?: string[]): GameState {
+  const deck = makeDeck('player', selectedIds);
   const enemyDeck = makeDeck('rival');
   return {
     usedCardIds: [],
@@ -143,11 +145,21 @@ export function CardDuelGame() {
   const [wins, setWins] = useState(0);
   const [losses, setLosses] = useState(0);
   const [mastery, setMastery] = useState<CardMastery>({});
+  const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>(() => cardLibrary.map(card => card.id));
+  const [deckEditorOpen, setDeckEditorOpen] = useState(false);
   const processedResult = useRef<string | null>(null);
   const selectedCard = selectedHand === null ? null : game.hand[selectedHand] ?? null;
 
   useEffect(() => {
     try {
+      const savedDeck = window.localStorage.getItem('trilha-ether-custom-deck-v1');
+      if (savedDeck) {
+        const parsed = JSON.parse(savedDeck);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter((id): id is string => typeof id === 'string' && cardLibrary.some(card => card.id === id));
+          if (valid.length >= 8) setSelectedDeckIds(valid);
+        }
+      }
       const saved = window.localStorage.getItem('trilha-ether-card-mastery-v1');
       if (saved) setMastery(JSON.parse(saved) as CardMastery);
     } catch { setMastery({}); }
@@ -358,9 +370,22 @@ export function CardDuelGame() {
     setNotice('Seu turno começou. Planeje sua próxima jogada.');
   }
 
+  function toggleDeckCard(id: string) {
+    setSelectedDeckIds(current => {
+      const exists = current.includes(id);
+      if (exists && current.length <= 8) {
+        setNotice('Seu baralho precisa ter pelo menos 8 tipos de cartas.');
+        return current;
+      }
+      const updated = exists ? current.filter(item => item !== id) : [...current, id];
+      try { window.localStorage.setItem('trilha-ether-custom-deck-v1', JSON.stringify(updated)); } catch { /* armazenamento pode estar indisponível */ }
+      return updated;
+    });
+  }
+
   function restart() {
     processedResult.current = null;
-    setGame(createGame());
+    setGame(createGame(selectedDeckIds));
     setSelectedHand(null);
     setNotice('Novo duelo iniciado. Boa estratégia!');
   }
@@ -383,12 +408,28 @@ export function CardDuelGame() {
             <div><p className="text-[9px] font-black tracking-[.32em] text-amber-200/80">DUEL ARENA · EDIÇÃO MASTER</p><h3 className="text-xl font-black tracking-tight sm:text-2xl">Lendas do Éter</h3><p className="text-xs text-slate-400">Duelo estratégico de monstros, magias e armadilhas</p></div>
           </div>
           <div className="flex gap-2">
+            <button type="button" onClick={() => setDeckEditorOpen(value => !value)} className="rounded-xl border border-cyan-200/25 bg-cyan-300/10 px-3 py-2 text-xs font-bold text-cyan-100 hover:bg-cyan-300/20"><Shield size={14} className="mr-1 inline"/>Montar baralho</button>
             <button type="button" onClick={() => setShowRules(value => !value)} className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/10"><BookOpen size={14} className="mr-1 inline"/>Regras</button>
             <button type="button" onClick={restart} className="rounded-xl border border-amber-200/30 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-300/20"><RefreshCw size={14} className="mr-1 inline"/>Novo duelo</button>
           </div>
         </div>
 
         {showRules && <div className="mb-4 rounded-2xl border border-cyan-200/20 bg-cyan-950/30 p-3 text-xs leading-relaxed text-slate-200"><strong className="text-cyan-200">Como jogar:</strong> invoque um monstro por turno, alterne entre posição de ataque e defesa antes de atacar, use magias para mudar o duelo e prepare armadilhas para deter o rival. Seus monstros atacam uma vez por turno. Em posição de defesa, o monstro usa DEF e não causa perda de PV ao ser superado. Quando não houver defensor inimigo, o ataque atinge os pontos de vida do rival. Vença reduzindo os 4.000 PV dele a zero.</div>}
+
+        {deckEditorOpen && <div className="mb-4 rounded-2xl border border-cyan-200/25 bg-slate-900/95 p-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div><p className="text-[10px] font-black tracking-[.2em] text-cyan-200">CONSTRUTOR DE BARALHO</p><p className="text-[9px] text-slate-400">Escolha as cartas que deseja levar para o próximo duelo. Mínimo: 8 tipos.</p></div>
+            <span className="rounded-full bg-cyan-300/10 px-3 py-1 text-[10px] font-black text-cyan-100">{selectedDeckIds.length}/{cardLibrary.length} selecionadas</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {cardLibrary.map(card => <button key={card.id} type="button" onClick={() => toggleDeckCard(card.id)} className={'flex min-w-0 items-center gap-2 rounded-xl border p-2 text-left transition ' + (selectedDeckIds.includes(card.id) ? 'border-cyan-200/40 bg-cyan-300/10' : 'border-white/10 bg-black/20 opacity-60')}>
+              <span className={'flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-black ' + (selectedDeckIds.includes(card.id) ? 'bg-cyan-300 text-slate-950' : 'bg-white/10 text-slate-400')}>{selectedDeckIds.includes(card.id) ? '✓' : '+'}</span>
+              <span className="min-w-0"><span className="block truncate text-[9px] font-bold text-white">{card.name}</span><span className="block text-[8px] text-slate-400">{typeLabels[card.type]} · {card.rarity}</span></span>
+            </button>)}
+          </div>
+          <p className="mt-3 text-[9px] text-emerald-200">Baralho salvo automaticamente neste dispositivo. As alterações entram no próximo duelo.</p>
+          <button type="button" onClick={() => setDeckEditorOpen(false)} className="mt-2 w-full rounded-xl bg-cyan-300/15 px-3 py-2 text-[10px] font-black text-cyan-100">CONCLUIR BARALHO</button>
+        </div>}
 
         <div className="mb-3 grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-white/10 bg-white/[.04] p-2"><span className="block text-[8px] font-bold tracking-widest text-slate-500">RODADA</span><strong className="text-lg">{game.round}</strong></div>

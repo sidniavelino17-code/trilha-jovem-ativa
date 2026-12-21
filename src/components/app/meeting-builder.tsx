@@ -194,6 +194,10 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
             {focusOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
+        {currentActivity.title && <label className="flex items-start gap-2 rounded-lg border border-white/10 bg-white/[0.035] p-3 text-[10px] text-slate-200">
+          <input type="checkbox" checked={useCurrentActivity} onChange={event => setUseCurrentActivity(event.target.checked)} className="mt-0.5 h-4 w-4 accent-sky-200"/>
+          <span><strong className="block text-sky-100">Usar a atividade que está aberta</strong>{currentActivity.title} será aproveitada como atividade principal do roteiro.</span>
+        </label>}
         <label className="flex items-start gap-2 rounded-lg border border-white/10 bg-white/[0.035] p-3 text-[10px] text-slate-200">
           <input type="checkbox" checked={includeBible} onChange={event => setIncludeBible(event.target.checked)} className="mt-0.5 h-4 w-4 accent-sky-200"/>
           <span><strong className="block text-sky-100">Incluir reflexão bíblica</strong>Adiciona leitura, observação do texto e uma pergunta para conversar.</span>

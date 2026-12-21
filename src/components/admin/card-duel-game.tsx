@@ -145,6 +145,8 @@ export function CardDuelGame() {
   const [wins, setWins] = useState(0);
   const [losses, setLosses] = useState(0);
   const [mastery, setMastery] = useState<CardMastery>({});
+  const [shards, setShards] = useState(0);
+  const [packReveal, setPackReveal] = useState<Card[]>([]);
   const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>(() => cardLibrary.map(card => card.id));
   const [deckEditorOpen, setDeckEditorOpen] = useState(false);
   const processedResult = useRef<string | null>(null);

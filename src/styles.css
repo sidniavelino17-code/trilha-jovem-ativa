@@ -808,3 +808,21 @@ body {
 .tournament-history{margin:22px 0}.tournament-history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--border)}.tournament-history-row>span{display:grid;gap:4px;min-width:0}.tournament-history-row strong{font-size:11px}.tournament-history-row small{font-size:9px;color:var(--muted-foreground)}.tournament-history-row>strong{font-family:'Manrope',sans-serif;font-size:14px;color:var(--accent-ink);white-space:nowrap}
 .tournament-history .section-heading>a{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--accent-ink);text-decoration:none}
 @media(max-width:360px){.journey-badge-grid{grid-template-columns:1fr}.journey-overview-top{align-items:flex-start;flex-direction:column}}
+
+/* Mapa visual da evolução pessoal */
+.journey-map{margin:24px 0;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.journey-map-track{position:relative;display:grid;gap:0;margin:15px 0 8px;padding-left:2px}
+.journey-map-track::before{content:"";position:absolute;left:18px;top:19px;bottom:19px;width:2px;background:var(--border)}
+.journey-map-step{position:relative;display:flex;align-items:flex-start;gap:12px;padding:9px 0;min-height:68px}
+.journey-map-node{z-index:1;display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:2px solid var(--border);border-radius:50%;background:var(--background);color:var(--muted-foreground)}
+.journey-map-step>div{display:grid;gap:4px;min-width:0;padding:2px 0}
+.journey-map-index{font-size:8px;font-weight:800;letter-spacing:.6px;color:var(--muted-foreground)}
+.journey-map-step strong{font-size:11px;color:var(--foreground)}
+.journey-map-step small{font-size:9px;line-height:1.45;color:var(--muted-foreground)}
+.journey-map-step.is-done .journey-map-node{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.journey-map-step.is-done .journey-map-index{color:var(--accent-ink)}
+.journey-map-step.is-next .journey-map-node{border-color:var(--accent);border-style:dashed;color:var(--accent-ink)}
+.journey-map-step.is-next strong{color:var(--accent-ink)}
+.journey-map-step.is-locked{opacity:.7}
+.journey-map-next{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:12px;padding:11px;border-radius:10px;background:var(--secondary);color:var(--muted-foreground);font-size:9px}
+.journey-map-next svg,.journey-map-next strong{color:var(--accent-ink)}

@@ -437,23 +437,46 @@ export function PeacefulWorldGame() {
 
     const drawPerson = (x: number, y: number, color: string, direction: Direction, moving: boolean) => {
       const sx = x - camera.current.x, sy = y - camera.current.y;
-      const step = moving && Math.floor(walkTick / 8) % 2 ? 2 : 0;
-      // Sombra suave e sprite com contorno de um pixel para leitura nítida.
-      ctx.fillStyle = 'rgba(35,55,42,0.28)'; ctx.fillRect(sx + 4, sy + 27, 24, 5);
-      ctx.fillStyle = '#44352f'; ctx.fillRect(sx + 7, sy + 3, 18, 17);
-      ctx.fillStyle = '#6b4938'; ctx.fillRect(sx + 9, sy + 2, 14, 5);
-      ctx.fillStyle = '#f0c49b'; ctx.fillRect(sx + 9, sy + 8, 14, 11);
-      ctx.fillStyle = '#d99f7b'; ctx.fillRect(sx + 8, sy + 13, 2, 4); ctx.fillRect(sx + 22, sy + 13, 2, 4);
-      ctx.fillStyle = '#fff0d7'; ctx.fillRect(sx + 10, sy + 9, 4, 2); ctx.fillRect(sx + 18, sy + 9, 4, 2);
-      ctx.fillStyle = color; ctx.fillRect(sx + 6, sy + 18, 20, 11);
-      ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(sx + 8, sy + 19, 4, 7);
-      ctx.fillStyle = '#394c70'; ctx.fillRect(sx + 8, sy + 28, 6, 5 + step); ctx.fillRect(sx + 19, sy + 28, 6, 5 - step);
-      ctx.fillStyle = '#f1d7ae'; ctx.fillRect(sx + 7, sy + 27, 7, 2); ctx.fillRect(sx + 19, sy + 27, 7, 2);
-      ctx.fillStyle = '#453b37';
-      if (direction === 'down') { ctx.fillRect(sx + 11, sy + 13, 2, 2); ctx.fillRect(sx + 19, sy + 13, 2, 2); }
-      if (direction === 'left') ctx.fillRect(sx + 10, sy + 13, 2, 2);
-      if (direction === 'right') ctx.fillRect(sx + 20, sy + 13, 2, 2);
-      if (direction === 'up') { ctx.fillStyle = '#2f2928'; ctx.fillRect(sx + 9, sy + 5, 14, 5); }
+      const step = moving && Math.floor(walkTick / 7) % 2 ? 2 : 0;
+      // Sprite em camadas: contorno escuro, roupa com textura e acessórios.
+      ctx.fillStyle = 'rgba(35,55,42,0.3)'; ctx.fillRect(sx + 3, sy + 28, 26, 5);
+      ctx.fillStyle = '#342c2b'; ctx.fillRect(sx + 6, sy + 3, 20, 18);
+      ctx.fillStyle = '#684632'; ctx.fillRect(sx + 8, sy + 2, 16, 7);
+      ctx.fillStyle = '#8b5a3e'; ctx.fillRect(sx + 9, sy + 4, 5, 3);
+      ctx.fillStyle = '#f3cda5'; ctx.fillRect(sx + 9, sy + 8, 14, 11);
+      ctx.fillStyle = '#d99f7b'; ctx.fillRect(sx + 7, sy + 12, 2, 4); ctx.fillRect(sx + 23, sy + 12, 2, 4);
+      // Franja e brilho do cabelo variam com a direção do personagem.
+      ctx.fillStyle = '#80543b';
+      if (direction === 'up') {
+        ctx.fillRect(sx + 8, sy + 5, 16, 8);
+        ctx.fillStyle = '#a8754d'; ctx.fillRect(sx + 10, sy + 6, 5, 3);
+      } else {
+        ctx.fillRect(sx + 9, sy + 6, 14, 4);
+        ctx.fillStyle = '#b17b51'; ctx.fillRect(sx + 11, sy + 6, 5, 2);
+      }
+      if (direction === 'down') {
+        ctx.fillStyle = '#fff3dd'; ctx.fillRect(sx + 10, sy + 10, 4, 3); ctx.fillRect(sx + 18, sy + 10, 4, 3);
+        ctx.fillStyle = '#4b3b35'; ctx.fillRect(sx + 12, sy + 11, 2, 3); ctx.fillRect(sx + 19, sy + 11, 2, 3);
+        ctx.fillStyle = '#d77f78'; ctx.fillRect(sx + 14, sy + 16, 4, 1);
+      } else if (direction === 'left') {
+        ctx.fillStyle = '#fff3dd'; ctx.fillRect(sx + 9, sy + 11, 5, 3);
+        ctx.fillStyle = '#4b3b35'; ctx.fillRect(sx + 10, sy + 12, 2, 2);
+      } else if (direction === 'right') {
+        ctx.fillStyle = '#fff3dd'; ctx.fillRect(sx + 18, sy + 11, 5, 3);
+        ctx.fillStyle = '#4b3b35'; ctx.fillRect(sx + 21, sy + 12, 2, 2);
+      }
+      // Mochila lateral e roupa com gola, faixa e pequenos pontos de luz.
+      ctx.fillStyle = '#4e654d'; ctx.fillRect(sx + (direction === 'left' ? 22 : 4), sy + 19, 5, 9);
+      ctx.fillStyle = '#d6b477'; ctx.fillRect(sx + 5, sy + 18, 22, 12);
+      ctx.fillStyle = color; ctx.fillRect(sx + 7, sy + 18, 18, 10);
+      ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(sx + 9, sy + 19, 4, 7);
+      ctx.fillStyle = '#f0d39a'; ctx.fillRect(sx + 14, sy + 18, 4, 3);
+      ctx.fillStyle = '#6e5545'; ctx.fillRect(sx + 15, sy + 22, 2, 4);
+      // Pernas alternam durante a caminhada; botas têm uma faixa clara.
+      ctx.fillStyle = '#394c70';
+      ctx.fillRect(sx + 8, sy + 28, 6, 5 + step); ctx.fillRect(sx + 19, sy + 28, 6, 5 - step);
+      ctx.fillStyle = '#e9c99b';
+      ctx.fillRect(sx + 7, sy + 27 + step, 7, 2); ctx.fillRect(sx + 19, sy + 27 - step, 7, 2);
     };
 
     const blocked = (px: number, py: number) => {

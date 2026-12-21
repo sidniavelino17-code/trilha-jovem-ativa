@@ -4255,6 +4255,14 @@ export const activities: ActivitySummary[] = [
       "people": "10 ou mais",
       "duration": "30 minutos"
   }
+  {
+    id: 'desafio-dos-trava-linguas',
+    category: 'quebra-gelo',
+    title: 'Desafio dos Trava-Línguas',
+    summary: 'Frases divertidas testam a clareza e a concentração do grupo.',
+    people: '4 a 30 pessoas',
+    duration: '10–15 min'
+  },
 ];
 export const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
 export function searchActivities(query: string, category?: string) { const q = normalize(query); return activities.filter(item => (!category || item.category === category) && normalize(`${item.title} ${categories.find(c => c.id === item.category)?.name ?? ''}`).includes(q)); }

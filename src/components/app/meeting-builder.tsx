@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, CheckCircle2, Clock3, Copy, Lightbulb, RefreshCw, Sparkles, Users } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock3, Copy, Lightbulb, Sparkles, Users } from 'lucide-react';
 
 type PackLibrary = Record<string, {
   title: string;
@@ -44,16 +44,19 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
   const [generation, setGeneration] = useState(0);
   const [feedback, setFeedback] = useState('');
 
-  function pick(keys: string[], offset: number) {
-    const candidates = keys.flatMap(key => packs[key]?.items ?? []);
-    if (!candidates.length) return 'Escolha uma proposta do acervo e adapte-a ao objetivo do grupo.';
-    return candidates[(generation + offset) % candidates.length];
-  }
-
   function generateMeeting() {
     const total = Number(duration);
     const theme = topic.trim() || focusOptions.find(option => option.value === focus)?.label || 'Encontro do grupo';
     const nextGeneration = generation + 1;
+    const weights = includeBible ? [0.10, 0.15, 0.30, 0.20, 0.15, 0.10] : [0.12, 0.18, 0.42, 0.16, 0.12];
+    const allocatedMinutes = weights.map(weight => Math.floor(total * weight));
+    let remainingMinutes = total - allocatedMinutes.reduce((sum, value) => sum + value, 0);
+    for (let index = 0; remainingMinutes > 0; index = (index + 1) % allocatedMinutes.length) {
+      allocatedMinutes[index] += 1;
+      remainingMinutes -= 1;
+    }
+    let timeIndex = 0;
+    const nextMinutes = () => allocatedMinutes[timeIndex++];
     const choose = (keys: string[], offset: number) => {
       const candidates = keys.flatMap(key => packs[key]?.items ?? []);
       return candidates.length ? candidates[(nextGeneration * 3 + offset) % candidates.length] : 'Escolha uma proposta do acervo e adapte-a ao grupo.';
@@ -80,18 +83,18 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
     const blocks: MeetingBlock[] = [
       {
         title: 'Acolhida e apresentação do tema',
-        minutes: Math.max(3, Math.round(total * 0.10)),
+        minutes: nextMinutes(),
         guidance: `Receba as pessoas, apresente o tema “${theme}” e explique em poucas frases o propósito do encontro. ${groupGuidance}`
       },
       {
         title: 'Quebra-gelo',
-        minutes: Math.max(4, Math.round(total * 0.15)),
+        minutes: nextMinutes(),
         guidance: 'Apresente a proposta abaixo. Dê tempo para pensar e deixe claro que falar ou participar é voluntário.',
         activity: icebreaker
       },
       {
         title: 'Atividade principal',
-        minutes: Math.max(7, Math.round(total * (includeBible ? 0.30 : 0.40))),
+        minutes: nextMinutes(),
         guidance: `Conecte a atividade ao tema “${theme}”. Explique as regras, faça uma demonstração curta e adapte a condução ao espaço e aos recursos disponíveis. ${groupGuidance}`,
         activity: mainActivity
       }
@@ -99,7 +102,7 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
     if (includeBible) {
       blocks.push({
         title: 'Reflexão bíblica',
-        minutes: Math.max(5, Math.round(total * 0.20)),
+        minutes: nextMinutes(),
         guidance: 'Leia a passagem indicada na proposta usando uma Bíblia. Observe o contexto, identifique o que o texto realmente afirma e convide o grupo a conversar sem pressionar ninguém.',
         activity: biblePrompt
       });
@@ -107,13 +110,13 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
     blocks.push(
       {
         title: 'Perguntas e participação',
-        minutes: Math.max(4, Math.round(total * 0.15)),
+        minutes: nextMinutes(),
         guidance: 'Use a pergunta como ponto de partida. Aceite respostas diferentes, permita que alguém passe a vez e conecte as contribuições ao objetivo do encontro.',
         activity: discussion
       },
       {
         title: 'Encerramento e próximo passo',
-        minutes: Math.max(2, Math.round(total * 0.10)),
+        minutes: nextMinutes(),
         guidance: 'Retome uma ideia importante, agradeça a participação e proponha uma atitude simples e possível para a semana. A partilha final deve ser voluntária.',
         activity: closing
       }

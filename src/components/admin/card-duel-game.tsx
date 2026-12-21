@@ -713,6 +713,10 @@ export function CardDuelGame() {
         const defender = next.playerField[playerTarget];
         if (!defender) continue;
         const defendingValue = defender.stance === 'defense' ? defender.def : defender.atk;
+        if (enemyAttacker.atk < defendingValue) {
+          next = updateLog(next, enemyAttacker.name + ' avaliou a defesa de ' + defender.name + ' e recuou para evitar perder o confronto.');
+          continue;
+        }
         if (enemyAttacker.atk > defendingValue) {
           next.playerField = next.playerField.map((item, index) => index === playerTarget ? null : item);
           if (defender.stance !== 'defense') next.playerHp = Math.max(0, next.playerHp - (enemyAttacker.atk - defendingValue));

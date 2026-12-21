@@ -577,7 +577,15 @@ export function CardDuelGame() {
     const attacker = game.playerField[index];
     if (!attacker) return;
     if (attacker.stance === 'defense') { setNotice('Mude o monstro para posição de ataque antes de atacar.'); return; }
-    const targetIndex = game.enemyField.findIndex(Boolean);
+    const targetIndex = game.enemyField.reduce((bestIndex, card, index, field) => {
+      if (!card) return bestIndex;
+      if (bestIndex < 0) return index;
+      const current = field[bestIndex];
+      if (!current) return index;
+      const currentValue = current.stance === 'defense' ? current.def : current.atk;
+      const candidateValue = card.stance === 'defense' ? card.def : card.atk;
+      return candidateValue < currentValue ? index : bestIndex;
+    }, -1);
     let next: GameState = { ...game, attacked: [...game.attacked, index] };
     if (targetIndex < 0) {
       next.enemyHp = Math.max(0, next.enemyHp - attacker.atk);
@@ -612,10 +620,15 @@ export function CardDuelGame() {
       const availableMonsters = next.enemyDeck
         .filter(card => card.type === 'monster')
         .sort((a, b) => (b.atk + b.def * 0.35) - (a.atk + a.def * 0.35));
-      const chosen = availableMonsters[0];
+      // O rival escolhe entre boas opções para não repetir sempre a carta mais forte.
+      const candidatePool = availableMonsters.slice(0, Math.min(5, availableMonsters.length));
+      const chosen = candidatePool.length
+        ? candidatePool[Math.floor(Math.random() * candidatePool.length)]
+        : undefined;
       if (chosen) {
         const strongestPlayer = next.playerField.filter(Boolean).reduce((best, card) => Math.max(best, card?.atk ?? 0), 0);
-        const stance = strongestPlayer > chosen.atk ? 'defense' as const : 'attack' as const;
+        const canHoldInDefense = strongestPlayer > chosen.atk && chosen.def >= strongestPlayer;
+        const stance = canHoldInDefense ? 'defense' as const : 'attack' as const;
         const card = { ...chosen, stance };
         next.enemyDeck = next.enemyDeck.filter(item => item.uid !== chosen.uid);
         next.enemyField = next.enemyField.map((item, index) => index === emptyEnemySlot ? card : item);

@@ -656,7 +656,24 @@ export function PeacefulWorldGame() {
           else {
             dx = deltaX / distance;
             dy = deltaY / distance;
-            if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0;
+            if (Math.abs(dx) > Math.abs(dy)) {
+              dy = 0;
+              const step = 2.5 * dt;
+              // Se houver um obstáculo no eixo preferido, tenta contorná-lo pelo outro eixo.
+              if (blocked(p.x + Math.sign(dx) * step, p.y)) {
+                dx = 0;
+                dy = Math.sign(deltaY);
+                if (dy && blocked(p.x, p.y + dy * step)) dy = 0;
+              }
+            } else {
+              dx = 0;
+              const step = 2.5 * dt;
+              if (blocked(p.x, p.y + Math.sign(dy) * step)) {
+                dy = 0;
+                dx = Math.sign(deltaX);
+                if (dx && blocked(p.x + dx * step, p.y)) dx = 0;
+              }
+            }
           }
         }
         if (dx && dy) { dx *= 0.707; dy *= 0.707; }

@@ -290,9 +290,9 @@ function suggestPack(item: ActivityInput): PackKey {
   const text = normalize([item.id, item.title, item.summary, item.objective, item.materials, ...item.steps].join(' '));
   if (/trava.?lingua|diccao|pronuncia|frase desafiadora/.test(text)) return 'tongueTwisters';
   if (/charada|adivinha|enigma/.test(text)) return 'riddles';
-  if (/palavra proibida|jogo de palavras|rima|soletrar|alfabeto/.test(text)) return 'wordGames';
+  if (/palavra proibida|palavras cruzadas|jogo de palavras|rima|soletrar|alfabeto/.test(text)) return 'wordGames';
   if (/memoria|observacao|atencao|sequencia|lembrar/.test(text)) return 'memoryChallenges';
-  if (/mimica|gesto|acao|maestro|representar|adivinhar/.test(text)) return 'actions';
+  if (/mimica|gesto|acao|maestro|representar|adivinhar|desenho/.test(text)) return 'actions';
   if (/historia|narrativa|palavra por palavra|conto/.test(text)) return 'storyStarts';
   if (/biblia|versiculo|oracao|fe e proposito|avivamento|salmo/.test(text)) return 'faithPrompts';
   if (/pergunta|conversa|apresentacao|afinidade|conhecer|roda|sem material|nenhum./.test(text)) return 'questions';

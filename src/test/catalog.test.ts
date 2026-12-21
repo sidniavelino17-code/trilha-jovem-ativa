@@ -3,10 +3,10 @@ import { categories, searchActivities, completionLabel, validCompleted, toggleCo
 import { activities } from '@/lib/catalog-content.server';
 
 describe('Acervo e progresso', () => {
-  it('tem 530 dinâmicas com IDs únicos e quantidades iguais às dos PDFs', () => {
-    expect(activities).toHaveLength(530);
+  it('tem 531 dinâmicas, incluindo a nova atividade, com IDs únicos', () => {
+    expect(activities).toHaveLength(531);
     expect(categories).toHaveLength(12);
-    expect(new Set(activities.map(a => a.id)).size).toBe(530);
+    expect(new Set(activities.map(a => a.id)).size).toBe(531);
     expect(activities.filter(a => a.category === 'quebra-gelo')).toHaveLength(45);
     for (const id of ['integracao', 'descontracao', 'reflexao', 'jogos-e-desafios', 'comunhao', 'fe-e-proposito', 'com-a-biblia', 'conversas-e-conexoes', 'pequenos-grupos-e-celulas']) {
       expect(activities.filter(a => a.category === id)).toHaveLength(45);

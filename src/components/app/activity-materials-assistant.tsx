@@ -892,6 +892,39 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     activities: { id: number; title: string; duration: string }[];
     tasks: { id: number; title: string; responsible: string; done: boolean }[];
   }[]>([]);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const today = new Date();
+    return new Date(today.getFullYear(), today.getMonth(), 1);
+  });
+
+  const calendarCells = useMemo(() => {
+    const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+    const mondayOffset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+    const cells = Array.from({ length: 42 }, (_, index) => {
+      const day = index - mondayOffset + 1;
+      if (day < 1 || day > daysInMonth) return null;
+      const date = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
+      const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
+      return { day, key };
+    });
+    return cells;
+  }, [calendarMonth]);
+
+  const datedMeetings = useMemo(() => savedMeetings
+    .filter(meeting => /^\\d{4}-\\d{2}-\\d{2}$/.test(meeting.date))
+    .map(meeting => {
+      const [year, month, day] = meeting.date.split('-').map(Number);
+      return { ...meeting, localDate: new Date(year, month - 1, day) };
+    })
+    .sort((a, b) => a.localDate.getTime() - b.localDate.getTime()), [savedMeetings]);
+  const upcomingMeetings = datedMeetings.filter(meeting => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return meeting.localDate >= today;
+  }).slice(0, 4);
+  const totalTasks = savedMeetings.reduce((sum, meeting) => sum + meeting.tasks.length, 0);
+  const completedTasks = savedMeetings.reduce((sum, meeting) => sum + meeting.tasks.filter(task => task.done).length, 0);
 
   const contextualSuggestion = useMemo<PackKey>(() => {
     const byGoal: Record<string, PackKey> = {
@@ -1332,6 +1365,47 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
               </div>
               <button type="button" onClick={saveMeetingToAgenda} className="rounded-lg bg-sky-200 px-3 py-2 text-[10px] font-black text-slate-950">Guardar encontro na agenda</button>
             </div>
+            {savedMeetings.length > 0 && (
+              <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/45 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div><p className="text-xs font-bold text-white">Painel geral de encontros</p><p className="mt-1 text-[9px] text-slate-400">Calendário, próximos compromissos e andamento das tarefas guardadas nesta sessão.</p></div>
+                  <div className="rounded-lg bg-white/[0.06] px-3 py-2 text-[9px] text-slate-200">{completedTasks}/{totalTasks} tarefas concluídas</div>
+                </div>
+                <div className="mt-3 grid gap-3 lg:grid-cols-[1.15fr_0.85fr]">
+                  <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <button type="button" onClick={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} className="rounded-md border border-white/10 px-2 py-1 text-xs text-slate-200" aria-label="Mês anterior">‹</button>
+                      <p className="text-[11px] font-bold capitalize text-sky-100">{calendarMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</p>
+                      <button type="button" onClick={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} className="rounded-md border border-white/10 px-2 py-1 text-xs text-slate-200" aria-label="Próximo mês">›</button>
+                    </div>
+                    <div className="grid grid-cols-7 gap-1 text-center">
+                      {['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((day, index) => <span key={index} className="py-1 text-[9px] font-bold text-slate-500">{day}</span>)}
+                      {calendarCells.map((cell, index) => {
+                        const count = cell ? datedMeetings.filter(meeting => meeting.date === cell.key).length : 0;
+                        return <div key={index} className={`relative flex min-h-8 items-center justify-center rounded-md text-[10px] ${cell ? 'bg-white/[0.035] text-slate-200' : 'text-transparent'}`}>
+                          {cell?.day ?? ' '}
+                          {count > 0 && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-sky-200" title={`${count} encontro(s)`}/>}
+                        </div>;
+                      })}
+                    </div>
+                    <p className="mt-2 text-[9px] text-slate-500">Ponto azul indica dia com encontro planejado.</p>
+                  </div>
+                  <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
+                    <p className="text-[10px] font-bold text-white">Próximos compromissos</p>
+                    {upcomingMeetings.length ? <ol className="mt-2 space-y-2">
+                      {upcomingMeetings.map(meeting => <li key={meeting.id} className="rounded-md bg-white/[0.045] p-2">
+                        <p className="text-[10px] font-semibold text-slate-100">{meeting.title}</p>
+                        <p className="mt-1 text-[9px] text-sky-100">{meeting.localDate.toLocaleDateString('pt-BR')}</p>
+                        <p className="mt-1 text-[9px] text-slate-400">{meeting.activities.length} atividade(s) · {meeting.tasks.filter(task => task.done).length}/{meeting.tasks.length} tarefas concluídas</p>
+                      </li>)}
+                    </ol> : <p className="mt-2 text-[9px] leading-relaxed text-slate-400">Nenhum compromisso futuro com data definida. Adicione uma data ao planejar um encontro.</p>}
+                  </div>
+                </div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Progresso das tarefas dos encontros" aria-valuemin={0} aria-valuemax={totalTasks} aria-valuenow={completedTasks}>
+                  <div className="h-full rounded-full bg-sky-200 transition-all" style={{ width: totalTasks ? `${(completedTasks / totalTasks) * 100}%` : '0%' }}/>
+                </div>
+              </div>
+            )}
             {savedMeetings.length > 0 ? (
               <>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">

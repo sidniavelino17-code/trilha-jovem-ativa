@@ -875,7 +875,15 @@ export function CardDuelGame() {
           <div className="rounded-xl border border-white/10 bg-white/[.04] p-2 text-right"><span className="block text-[8px] font-bold tracking-widest text-slate-500">VITÓRIAS</span><strong className="text-lg text-amber-200">{wins}</strong><span className="text-[9px] text-slate-500"> / {losses} derrotas</span></div>
         </div>
 
-        <div className="rounded-2xl border border-rose-300/15 bg-gradient-to-br from-rose-950/50 via-slate-900/90 to-slate-950 p-3 shadow-inner">
+        <div className="relative isolate mb-4 overflow-hidden rounded-[26px] border border-slate-500/30 p-2 shadow-[0_25px_70px_rgba(0,0,0,.55)] sm:p-3" style={{ background: 'radial-gradient(circle at 50% 0%, rgba(226,232,240,.20), transparent 24%), linear-gradient(90deg, rgba(8,35,76,.96) 0%, rgba(10,19,37,.98) 49.5%, rgba(54,12,22,.98) 50.5%, rgba(76,12,22,.96) 100%), repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 42px)' }}>
+          <div className="pointer-events-none absolute inset-0 -z-10 opacity-50" style={{ backgroundImage: 'radial-gradient(ellipse at 15% 30%, rgba(37,99,235,.35), transparent 42%), radial-gradient(ellipse at 85% 30%, rgba(220,38,38,.34), transparent 42%), repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,255,255,.025) 23px 24px)' }}/>
+          <div className="relative mb-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/35 px-3 py-2">
+            <div className="flex min-w-0 items-center gap-2 text-sky-200"><Shield size={18}/><span className="truncate text-[9px] font-black tracking-[.2em] sm:text-[10px]">BASTIÃO AZUL · VOCÊ</span></div>
+            <div className="shrink-0 rounded-full border border-amber-200/30 bg-black/40 px-3 py-1 text-[8px] font-black tracking-[.22em] text-amber-100 sm:text-[9px]">ARENA DO ÉTER</div>
+            <div className="flex min-w-0 items-center gap-2 text-rose-200"><span className="truncate text-[9px] font-black tracking-[.2em] sm:text-[10px]">GUARDIÃO SOMBRIO</span><Orbit size={18}/></div>
+          </div>
+          <div className="relative grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-3">
+        <div className="order-2 rounded-2xl border border-rose-300/30 bg-black/30 p-3 shadow-inner lg:order-2">
           <div className="mb-2 flex items-center gap-2"><div className="rounded-lg bg-rose-400/15 p-1.5 text-rose-200"><Orbit size={16}/></div><div className="min-w-0 flex-1"><p className="text-[10px] font-black tracking-[.2em] text-rose-200">RIVAL · GUARDIÃO SOMBRIO</p><p className="text-[9px] text-slate-500">Oponente controlado pelo jogo</p></div><span className="rounded-full border border-rose-200/20 bg-rose-300/10 px-2 py-1 text-[9px] font-bold text-rose-200">OPONENTE</span></div>
           <LifeBar label="Pontos de vida" hp={game.enemyHp}/>
           <div className="mt-3 grid grid-cols-3 gap-2">
@@ -885,9 +893,9 @@ export function CardDuelGame() {
           </div>
         </div>
 
-        <div className="my-2 flex items-center justify-center gap-3 text-[9px] font-black tracking-[.24em] text-amber-200/60"><span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-200/30"/><Swords size={15}/> CAMPO DE DUELO <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-200/30"/></div>
+        <div className="my-2 flex items-center justify-center gap-3 text-[9px] font-black tracking-[.24em] text-amber-200/60 lg:hidden"><span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-200/30"/><Swords size={15}/> CAMPO DE DUELO <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-200/30"/></div>
 
-        <div className="rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-950/40 via-slate-900/90 to-slate-950 p-3 shadow-inner">
+        <div className="order-1 rounded-2xl border border-sky-300/30 bg-black/30 p-3 shadow-inner lg:order-1">
           <div className="mb-2 flex items-center gap-2"><div className="rounded-lg bg-emerald-300/15 p-1.5 text-emerald-200"><Shield size={16}/></div><div className="min-w-0 flex-1"><p className="text-[10px] font-black tracking-[.2em] text-emerald-200">SEU CAMPO · ESTRATEGISTA</p><p className="text-[9px] text-slate-500">Prepare sua linha de defesa e ataque</p></div><span className="rounded-full border border-emerald-200/20 bg-emerald-300/10 px-2 py-1 text-[9px] font-bold text-emerald-200">VOCÊ</span></div>
           <LifeBar label="Pontos de vida" hp={game.playerHp} player/>
           <div className="mt-3 grid grid-cols-3 gap-2">
@@ -899,6 +907,12 @@ export function CardDuelGame() {
             {game.traps.map((card, index) => <div key={index} className="flex min-h-[42px] items-center justify-center rounded-lg border border-dashed border-violet-200/20 bg-violet-950/20 px-1 text-center">
               {card ? <span className="flex items-center gap-1 text-[9px] font-bold text-violet-200"><ShieldAlert size={12}/>Armadilha preparada</span> : <span className="text-[8px] font-bold tracking-widest text-violet-100/25">ZONA DE ARMADILHA</span>}
             </div>)}
+          </div>
+        </div>
+          <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 lg:flex">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-amber-200/60 bg-slate-950/95 text-amber-100 shadow-[0_0_28px_rgba(251,191,36,.28)]">
+              <Swords size={30}/>
+            </div>
           </div>
         </div>
 

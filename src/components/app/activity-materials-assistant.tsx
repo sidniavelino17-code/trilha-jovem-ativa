@@ -892,6 +892,25 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     'ENCERRAMENTO: Agradeça a participação e convide o grupo, sem obrigar ninguém, a compartilhar o que aprendeu ou percebeu.'
   ].filter(Boolean).join('\\n');
 
+  const preparationChecklist = [
+    'Leia a descrição e confirme as regras antes do encontro.',
+    'Confira se o espaço está livre e adequado à atividade.',
+    item.materials?.trim() ? `Separe e teste os materiais: ${item.materials}` : 'Confirme se a atividade exige algum material.',
+    item.free?.trim() ? `Deixe pronta a alternativa: ${item.free}` : 'Pense em uma versão simples caso algum recurso não esteja disponível.',
+    'Combine quem explica as regras, quem acompanha o tempo e quem apoia os participantes, se houver equipe.',
+    'Prepare uma adaptação para quem preferir observar ou participar de outra maneira.'
+  ];
+  const roleSuggestions = groupSize === 'large'
+    ? ['Líder da explicação', 'Apoio aos subgrupos', 'Pessoa responsável pelo tempo', 'Acolhimento e dúvidas']
+    : groupSize === 'small'
+      ? ['Pessoa que explica e conduz', 'Pessoa que acompanha o tempo e ajuda quem precisar']
+      : ['Quem conduz a atividade', 'Quem apoia e observa a participação'];
+  const adaptationTips = [
+    groupSize === 'large' ? 'Grupo grande: forme equipes menores, repita as instruções em cada grupo e combine um sinal para reunir todos.' : groupSize === 'small' ? 'Grupo pequeno: faça uma única roda ou duplas flexíveis; cada pessoa pode contribuir no próprio ritmo.' : 'Tamanho não definido: escolha entre roda, duplas ou pequenos grupos conforme o espaço.',
+    resources === 'none' ? 'Sem materiais: use explicação oral, memória, conversa ou gestos; não dependa de objetos.' : resources === 'paper' ? 'Com papel e caneta: use-os para registrar ideias, sem tornar a escrita obrigatória.' : resources === 'basic' ? 'Com objetos simples: substitua itens específicos por materiais comuns e seguros já disponíveis.' : 'Recursos não definidos: confira o que realmente existe no local antes de iniciar.',
+    timeAvailable === 'short' ? 'Pouco tempo: faça uma demonstração, uma rodada principal e um agradecimento breve.' : timeAvailable === 'long' ? 'Mais tempo: inclua demonstração, rodadas adicionais e conversa opcional no final.' : timeAvailable === 'medium' ? 'Tempo médio: reserve espaço para explicar, realizar a atividade e encerrar sem acelerar.' : 'Tempo não definido: combine um limite aproximado antes de começar e avise o grupo.'
+  ];
+
   async function copyLeaderGuide() {
     try {
       await navigator.clipboard.writeText(leaderGuide);
@@ -968,6 +987,21 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
               {leaderSteps.length > 0 ? <ol className="mt-2 space-y-2">{leaderSteps.map((step, index) => <li key={index} className="flex gap-2 text-xs leading-relaxed text-slate-200"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-200/15 text-[10px] font-black text-sky-100">{index + 1}</span><span>{step}</span></li>)}</ol> : <p className="mt-1 text-xs leading-relaxed text-slate-300">As etapas detalhadas não estão cadastradas nesta atividade. Consulte a descrição original e confirme a sequência antes de conduzir.</p>}
             </div>
             <div><p className="text-[9px] font-black tracking-wider text-sky-200">ENCERRAMENTO SUGERIDO</p><p className="mt-1 text-xs leading-relaxed text-slate-200">Agradeça a participação. Se o grupo desejar, abra espaço para uma breve reflexão: “O que podemos levar desta atividade para nosso próximo encontro?”</p></div>
+          </div>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+          <p className="text-[10px] font-black tracking-widest text-sky-200">PREPARAÇÃO ANTES DO ENCONTRO</p>
+          <ul className="mt-3 space-y-2">
+            {preparationChecklist.map((task, index) => <li key={index} className="flex gap-2 text-xs leading-relaxed text-slate-200"><span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-sky-200/40 text-[9px] text-sky-100">✓</span><span>{task}</span></li>)}
+          </ul>
+          <div className="mt-4 border-t border-white/10 pt-3">
+            <p className="text-[9px] font-black tracking-wider text-sky-200">DIVISÃO DE FUNÇÕES SUGERIDA</p>
+            <ul className="mt-2 grid gap-2 sm:grid-cols-2">{roleSuggestions.map((role, index) => <li key={role} className="rounded-lg bg-white/[0.04] px-3 py-2 text-[10px] text-slate-200"><span className="mr-2 font-black text-sky-200">{index + 1}.</span>{role}</li>)}</ul>
+            <p className="mt-2 text-[9px] text-slate-400">Em equipes pequenas, uma pessoa pode acumular funções. Ajuste conforme a disponibilidade dos voluntários.</p>
+          </div>
+          <div className="mt-4 border-t border-white/10 pt-3">
+            <p className="text-[9px] font-black tracking-wider text-sky-200">ADAPTAÇÕES PARA ESTE ENCONTRO</p>
+            <ul className="mt-2 space-y-2">{adaptationTips.map((tip, index) => <li key={index} className="flex gap-2 text-[10px] leading-relaxed text-slate-300"><span className="text-sky-200">•</span><span>{tip}</span></li>)}</ul>
           </div>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">

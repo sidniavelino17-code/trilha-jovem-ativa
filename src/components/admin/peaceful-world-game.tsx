@@ -641,7 +641,32 @@ export function PeacefulWorldGame() {
                 <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.celebrations ?? 0}</strong><span className="text-muted-foreground">Comemorações</span></div>
                 <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.plans ?? 0}</strong><span className="text-muted-foreground">Planos feitos</span></div>
               </div>
-              {relationship.married && <p className="text-xs text-muted-foreground">A casa de vocês é um espaço de parceria: dividir tarefas, organizar os ambientes, conversar sobre decisões e celebrar as conquistas.</p>}
+              {relationship.married && (
+                <div className="space-y-2">
+                  <p className="text-sm font-semibold">🎨 Escolher o estilo do lar</p>
+                  <select
+                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    value={relationship.homeStyle ?? 'Aconchegante'}
+                    onChange={event => {
+                      const homeStyle = event.target.value;
+                      setRelationships(current => ({
+                        ...current,
+                        [selectedPerson]: { ...(current[selectedPerson] ?? relationship), homeStyle }
+                      }));
+                      setMessage('O lar agora tem o estilo ' + homeStyle + '. Essa escolha ficou salva!');
+                    }}
+                  >
+                    <option value="Aconchegante">🪴 Aconchegante — plantas e tons suaves</option>
+                    <option value="Jardim">🌻 Jardim — flores e natureza</option>
+                    <option value="Clássica">🪵 Clássica — madeira e decoração simples</option>
+                  </select>
+                  <div className="rounded-lg bg-background p-3">
+                    <p className="font-semibold text-sm">🏡 Casa {relationship.homeStyle ?? 'Aconchegante'}</p>
+                    <p className="text-xs text-muted-foreground">Estilo escolhido para representar o lar de vocês. Vocês podem mudar a decoração quando quiserem.</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground">A casa de vocês é um espaço de parceria: dividir tarefas, organizar os ambientes, conversar sobre decisões e celebrar as conquistas.</p>
+                </div>
+              )}
             </div>
           )}
           <p className="text-xs text-muted-foreground">Romance leve e respeitoso: carinho por palavras, presentes, apoio e momentos compartilhados. O relacionamento avança por decisões conversadas e respeita os limites de cada personagem.</p>

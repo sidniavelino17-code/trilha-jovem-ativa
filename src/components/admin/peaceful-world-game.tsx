@@ -127,6 +127,7 @@ export function PeacefulWorldGame() {
   const [worldPeriod, setWorldPeriod] = useState('Manhã');
   const [worldWeather, setWorldWeather] = useState('Ensolarado');
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calendarMemories, setCalendarMemories] = useState<string[]>([]);
   const weekDays = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
   const specialDays = ['Dia do Jardim', 'Feira da Vila', 'Dia da Amizade', 'Dia do Pomar', 'Feira de Artes', 'Festa das Luzes', 'Dia do Descanso'];
   const weatherDescriptions: Record<string, string> = {
@@ -136,6 +137,27 @@ export function PeacefulWorldGame() {
     'Ventania leve': 'Uma brisa passa pelas árvores e movimenta as folhas.'
   };
   const dayIndex = (worldDay - 1) % 7;
+  const todayMemory = 'Dia ' + worldDay + ' · ' + specialDays[dayIndex];
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('trilha-mundo-sereno-memorias-v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setCalendarMemories(parsed.filter((item: unknown) => typeof item === 'string'));
+      }
+    } catch { /* Álbum opcional; o jogo continua normalmente. */ }
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem('trilha-mundo-sereno-memorias-v1', JSON.stringify(calendarMemories)); }
+    catch { /* O álbum continua disponível durante esta sessão. */ }
+  }, [calendarMemories]);
+
+  function saveTodayMemory() {
+    setCalendarMemories(current => current.includes(todayMemory) ? current : [...current, todayMemory]);
+    setMessage('Lembrança guardada no álbum da Vila Serena!');
+  }
 
   const missions = [
     { id: 'flowers-3', title: 'Cores pelo caminho', description: 'Colete 3 flores durante suas caminhadas.', progress: flowers, goal: 3, reward: '2 madeiras', rewardType: 'wood' as const },
@@ -867,6 +889,22 @@ export function PeacefulWorldGame() {
                 <p className="mt-1 text-xs">{WEATHER_BY_DAY[index] === 'Chuva suave' ? '🌧️' : WEATHER_BY_DAY[index] === 'Nublado' ? '☁️' : WEATHER_BY_DAY[index] === 'Ventania leve' ? '🍃' : '☀️'} {WEATHER_BY_DAY[index]}</p>
               </div>
             ))}
+          </div>
+          <div className="space-y-2 rounded-xl border border-border bg-background p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-semibold text-sm">📔 Álbum de lembranças</p>
+                <p className="text-xs text-muted-foreground">Guarde os dias especiais que você viveu na vila.</p>
+              </div>
+              <button type="button" disabled={calendarMemories.includes(todayMemory)} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50" onClick={saveTodayMemory}>
+                {calendarMemories.includes(todayMemory) ? '✓ Dia guardado' : 'Guardar lembrança de hoje'}
+              </button>
+            </div>
+            {calendarMemories.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {calendarMemories.map(memory => <span key={memory} className="rounded-full bg-muted px-3 py-1 text-xs">{memory}</span>)}
+              </div>
+            ) : <p className="text-xs text-muted-foreground">Seu álbum está vazio. Quando quiser, guarde uma lembrança do dia atual.</p>}
           </div>
           <p className="text-xs text-muted-foreground">O calendário é fictício e não usa a data real do aparelho. Não há eventos obrigatórios, prazos ou tarefas que se perdem.</p>
         </div>

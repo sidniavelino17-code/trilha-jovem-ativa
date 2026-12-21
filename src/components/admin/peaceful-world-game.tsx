@@ -96,6 +96,8 @@ export function PeacefulWorldGame() {
   const choppedTrees = useRef(new Set<string>());
   const minedRocks = useRef(new Set<string>());
   const interactPressed = useRef(false);
+  const tapTarget = useRef<{ x: number; y: number } | null>(null);
+  const activeCanvasPointer = useRef<number | null>(null);
   const npcPositions = useRef(people.map(person => ({ x: person.x * TILE, y: person.y * TILE, targetX: person.x * TILE, targetY: person.y * TILE, pauseUntil: 0, direction: 'down' as Direction, route: [] as { x: number; y: number }[], routeIndex: 0, stopIndex: 0 })));
   const region = useRef<Region>('vila');
   const [regionLabel, setRegionLabel] = useState('Vila Serena');
@@ -645,13 +647,27 @@ export function PeacefulWorldGame() {
       const left = keys.current.has('arrowleft') || keys.current.has('a'), right = keys.current.has('arrowright') || keys.current.has('d');
       if (!paused) {
         let dx = Number(right) - Number(left), dy = Number(down) - Number(up);
+        if (dx || dy) tapTarget.current = null;
+        if (!dx && !dy && tapTarget.current) {
+          const target = tapTarget.current;
+          const deltaX = target.x - p.x, deltaY = target.y - p.y;
+          const distance = Math.hypot(deltaX, deltaY);
+          if (distance < 7) tapTarget.current = null;
+          else {
+            dx = deltaX / distance;
+            dy = deltaY / distance;
+            if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0;
+          }
+        }
         if (dx && dy) { dx *= 0.707; dy *= 0.707; }
         p.moving = Boolean(dx || dy);
         if (dx || dy) {
           if (Math.abs(dx) > Math.abs(dy)) p.direction = dx > 0 ? 'right' : 'left'; else p.direction = dy > 0 ? 'down' : 'up';
           const speed = 2.5 * dt;
-          if (!blocked(p.x + dx * speed, p.y)) p.x += dx * speed;
-          if (!blocked(p.x, p.y + dy * speed)) p.y += dy * speed;
+          let moved = false;
+          if (!blocked(p.x + dx * speed, p.y)) { p.x += dx * speed; moved = true; }
+          if (!blocked(p.x, p.y + dy * speed)) { p.y += dy * speed; moved = true; }
+          if (!moved && tapTarget.current) tapTarget.current = null;
           walkTick += dt;
         }
         p.x = Math.max(TILE, Math.min((MAP_W - 2) * TILE, p.x)); p.y = Math.max(TILE, Math.min((MAP_H - 2) * TILE, p.y));
@@ -1037,9 +1053,45 @@ export function PeacefulWorldGame() {
         </div>
       </div>
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="block w-full" style={{ aspectRatio: '16 / 9', imageRendering: 'pixelated' }} aria-label="Mundo aberto 2D com visão de cima. Use as setas ou WASD para caminhar e E para interagir." />
+        <canvas
+          ref={canvasRef}
+          width={WIDTH}
+          height={HEIGHT}
+          className="block w-full touch-none"
+          style={{ aspectRatio: '16 / 9', imageRendering: 'pixelated' }}
+          aria-label="Mundo aberto 2D. Toque no local para onde deseja caminhar; arraste o dedo para mudar o destino."
+          onPointerDown={event => {
+            if (paused || homeInterior) return;
+            event.preventDefault();
+            activeCanvasPointer.current = event.pointerId;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            const rect = event.currentTarget.getBoundingClientRect();
+            const scaleX = WIDTH / rect.width, scaleY = HEIGHT / rect.height;
+            tapTarget.current = {
+              x: event.nativeEvent.offsetX * scaleX + camera.current.x,
+              y: event.nativeEvent.offsetY * scaleY + camera.current.y,
+            };
+            keys.current.clear();
+          }}
+          onPointerMove={event => {
+            if (activeCanvasPointer.current !== event.pointerId || paused || homeInterior) return;
+            event.preventDefault();
+            const rect = event.currentTarget.getBoundingClientRect();
+            const scaleX = WIDTH / rect.width, scaleY = HEIGHT / rect.height;
+            tapTarget.current = {
+              x: event.nativeEvent.offsetX * scaleX + camera.current.x,
+              y: event.nativeEvent.offsetY * scaleY + camera.current.y,
+            };
+          }}
+          onPointerUp={event => {
+            if (activeCanvasPointer.current === event.pointerId) activeCanvasPointer.current = null;
+          }}
+          onPointerCancel={event => {
+            if (activeCanvasPointer.current === event.pointerId) activeCanvasPointer.current = null;
+          }}
+        />
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-3 py-3">
-          <p className="text-xs text-muted-foreground">Setas/WASD caminhar · E conversar e coletar</p>
+          <p className="text-xs text-muted-foreground">Toque no mapa para caminhar · Arraste para mudar a direção · Interagir para conversar e coletar</p>
           <div className="flex gap-2">
             <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted" onClick={() => setPaused(value => !value)}>{paused ? 'Continuar' : 'Pausar'}</button>
             <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted" onClick={resetPosition}>Voltar à vila</button>
@@ -1093,7 +1145,7 @@ export function PeacefulWorldGame() {
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={socialOpen} onClick={() => setSocialOpen(value => !value)}>💛 {socialOpen ? 'Fechar relações' : 'Relacionamentos'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={missionsOpen} onClick={() => setMissionsOpen(value => !value)}>🧭 {missionsOpen ? 'Fechar missões' : 'Missões'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={journalOpen} onClick={() => setJournalOpen(value => !value)}>📖 {journalOpen ? 'Fechar diário' : 'Diário de exploração'}</button>
-        <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm active:scale-95" onClick={() => { interactPressed.current = true; }}>✋ Interagir (E)</button>
+        <button type="button" className="min-h-12 rounded-xl border border-primary bg-primary/10 px-5 py-3 text-sm font-bold shadow-sm active:scale-95" onClick={() => { tapTarget.current = null; interactPressed.current = true; }}>✋ Interagir / Conversar / Coletar</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={calendarOpen} onClick={() => setCalendarOpen(value => !value)}>📅 {calendarOpen ? 'Fechar calendário' : 'Calendário'}</button>
       </div>
       {calendarOpen && (
@@ -1181,7 +1233,7 @@ export function PeacefulWorldGame() {
           <button type="button" aria-label="Caminhar para baixo" className="h-12 w-14 touch-none rounded-xl border border-border bg-muted text-xl active:bg-primary/20" onPointerDown={() => press('arrowdown')} onPointerUp={() => release('arrowdown')} onPointerLeave={() => release('arrowdown')} onPointerCancel={() => release('arrowdown')}>▼</button>
           <button type="button" aria-label="Caminhar para direita" className="h-12 w-14 touch-none rounded-xl border border-border bg-muted text-xl active:bg-primary/20" onPointerDown={() => press('arrowright')} onPointerUp={() => release('arrowright')} onPointerLeave={() => release('arrowright')} onPointerCancel={() => release('arrowright')}>▶</button>
         </div>
-        <p className="mt-1 text-center text-xs text-muted-foreground">Segure uma direção para caminhar. Use Interagir para conversar e coletar.</p>
+        <p className="mt-1 text-center text-xs text-muted-foreground">Toque no mapa para ir até o local desejado ou segure uma seta. Todos os botões também funcionam por toque.</p>
       </div>
       {farmOpen && (
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3" aria-label="Fazenda e animais">

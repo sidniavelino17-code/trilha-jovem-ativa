@@ -873,3 +873,27 @@ body {
  .app-frame:not(.is-welcome) .home-feature-card{min-height:145px;padding:13px}
  .app-frame:not(.is-welcome) .nav-item svg{width:19px;height:19px}
 }
+
+
+/* Painel inicial — visão rápida da jornada pessoal */
+.home-journey-card{display:block;margin:0 0 23px;padding:18px;border:1px solid oklch(from var(--accent) l c h / .34);border-radius:18px;background:linear-gradient(145deg,var(--accent-soft),var(--card) 78%);box-shadow:0 10px 28px oklch(from var(--primary) l c h / .045)}
+.home-journey-top{display:flex;align-items:center;gap:9px;color:var(--accent-ink)}
+.home-journey-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:var(--card)}
+.home-journey-kicker{flex:1;font-size:9px;font-weight:800;letter-spacing:1px}
+.home-journey-card h2{margin:15px 0 5px;color:var(--primary);font-size:19px;letter-spacing:-.45px}
+.home-journey-card>p{max-width:560px;color:var(--muted-foreground);font-size:11px;line-height:1.6}
+.home-journey-progress{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px}
+.home-journey-progress>div{display:flex;align-items:baseline;gap:7px}
+.home-journey-progress strong{font:800 21px 'Manrope',sans-serif;color:var(--primary)}
+.home-journey-progress span{font-size:10px;color:var(--muted-foreground)}
+.home-journey-progress>span{font-weight:800;color:var(--accent-ink)}
+.home-journey-track{height:7px;margin-top:8px;overflow:hidden;border-radius:20px;background:var(--border)}
+.home-journey-track span{display:block;height:100%;border-radius:inherit;background:var(--accent-ink);transition:width .25s ease}
+.home-journey-action{display:flex;align-items:center;gap:5px;margin-top:13px;color:var(--accent-ink);font-size:10px;font-weight:800}
+.home-shortcut-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.home-shortcut-heading>span{display:flex;align-items:center;gap:7px;color:var(--accent-ink);font-size:10px;font-weight:800;letter-spacing:.8px}
+.home-shortcut-heading small{color:var(--muted-foreground);font-size:9px}
+.home-feature-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.home-feature-card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 20px oklch(from var(--primary) l c h / .055)}
+@media(min-width:900px){.home-journey-card{padding:24px 26px}.home-journey-card h2{font-size:23px}.home-journey-card>p{font-size:12px}.home-feature-card{padding:19px;min-height:175px}}
+@media(prefers-reduced-motion:reduce){.home-journey-track span,.home-feature-card{transition:none}}

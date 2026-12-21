@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react';
 import { extraActivityMaterials } from '@/lib/activity-materials-expansion';
+import '@/lib/activity-materials-meeting-expansion';
+import '@/lib/activity-materials-meeting-expansion-2';
+import '@/lib/activity-materials-meeting-expansion-3';
+import '@/lib/activity-materials-meeting-expansion-4';
+import '@/lib/activity-materials-meeting-expansion-5';
+import '@/lib/activity-materials-meeting-expansion-6';
+import '@/lib/activity-materials-meeting-expansion-7';
+import '@/lib/activity-materials-meeting-expansion-8';
+import '@/lib/activity-materials-meeting-expansion-9';
+import '@/lib/activity-materials-meeting-expansion-10';
+import '@/lib/activity-materials-meeting-expansion-11';
 import { BookOpen, Brain, Copy, Lightbulb, MessageCircle, Mic, Puzzle, Search, Shuffle, Sparkles, Theater, Users, Calculator, Quote } from 'lucide-react';
 
 type ActivityInput = {

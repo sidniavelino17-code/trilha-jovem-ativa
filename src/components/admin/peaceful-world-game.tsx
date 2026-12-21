@@ -551,6 +551,21 @@ export function PeacefulWorldGame() {
     setMessage('Você voltou para a Vila Serena. Seus itens continuam guardados.');
   }
 
+  const roomScenes: Record<string, string[]> = {
+    Sala: ['🪴', '', '🖼️', '', '🛋️', '', '', '📚', '', '🧺', '', '💡'],
+    Cozinha: ['🪟', '', '🌿', '', '🧊', '🍲', '🥣', '', '', '🪑', '🪑', '🧺'],
+    Quarto: ['🪟', '', '🪴', '', '🛏️', '🛏️', '', '🗄️', '', '🧸', '', '💡'],
+    Jardim: ['🌳', '', '🌷', '', '🪑', '', '🌼', '', '', '🪴', '', '🌻'],
+  };
+  const roomBase = roomScenes[homeRoom] ?? roomScenes.Sala;
+  const decorIcons: Record<string, string> = {
+    'Sofá confortável': '🛋️', 'Estante de livros': '📚', 'Mesa de refeições': '🍽️',
+    'Vasos de flores': '🪴', Luminária: '💡', 'Quadro da vila': '🖼️',
+  };
+  const selectedDecor = relationship.homeDecor ?? [];
+  const roomDecor = selectedDecor.map(item => decorIcons[item]).filter(Boolean);
+  const roomTiles = roomBase.map((item, index) => item || (roomDecor[index % Math.max(1, roomDecor.length)] ?? ''));
+
   return (
     <section className="space-y-4" aria-label="Jogo Mundo Sereno">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -700,6 +715,20 @@ export function PeacefulWorldGame() {
                     <div className="rounded-lg bg-muted/50 p-3">
                       <p className="font-semibold text-sm">{homeRoom === 'Sala' ? '🛋️ Sala de estar' : homeRoom === 'Cozinha' ? '🍲 Cozinha' : homeRoom === 'Quarto' ? '🛏️ Quarto do casal' : '🌷 Jardim da casa'}</p>
                       <p className="text-xs text-muted-foreground">{homeRoom === 'Sala' ? 'Um espaço para conversar, ler e receber visitas.' : homeRoom === 'Cozinha' ? 'Um cantinho para preparar refeições e compartilhar receitas.' : homeRoom === 'Quarto' ? 'Um ambiente tranquilo para descansar e organizar os planos do dia seguinte.' : 'Um espaço ao ar livre para cuidar das plantas e apreciar as flores.'}</p>
+                    </div>
+                    <div className="rounded-xl border border-border bg-muted/30 p-3">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Visão do cômodo</p>
+                        <span className="text-xs text-muted-foreground">Vista de cima · estilo pixel</span>
+                      </div>
+                      <div className={`mx-auto grid max-w-sm grid-cols-4 gap-1 overflow-hidden rounded-lg border-4 p-2 ${homeRoom === 'Jardim' ? 'border-emerald-800/50 bg-emerald-100/70' : 'border-amber-900/40 bg-amber-100/80'}`}>
+                        {roomTiles.map((item, index) => (
+                          <div key={index} className={`flex aspect-square items-center justify-center rounded-md border text-2xl shadow-inner ${homeRoom === 'Jardim' ? 'border-emerald-700/20 bg-emerald-200/70' : 'border-amber-800/15 bg-amber-50/90'}`} aria-label={item ? 'Móvel ou decoração' : 'Espaço livre'}>
+                            {item}
+                          </div>
+                        ))}
+                      </div>
+                      <p className="mt-2 text-center text-xs text-muted-foreground">Os móveis e detalhes escolhidos aparecem nesta prévia do ambiente.</p>
                     </div>
                     <div>
                       <p className="mb-2 text-sm font-semibold">🪴 Decoração que vocês escolheram</p>

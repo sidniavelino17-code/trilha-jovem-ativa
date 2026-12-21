@@ -365,10 +365,17 @@ export function PeacefulWorldGame() {
         ctx.fillStyle = '#817bd0'; ctx.fillRect(sx + 8, sy + 19, 5, 9); ctx.fillRect(sx + 20, sy + 17, 5, 11);
         ctx.fillStyle = 'rgba(190,184,255,0.22)'; ctx.fillRect(sx + 3, sy + 3, 26, 26);
       } else if (type === 'water') {
-        ctx.fillStyle = '#5badd0'; ctx.fillRect(sx, sy, TILE, TILE);
+        const ripple = Math.floor(walkTick / 5 + x * 3 + y * 2) % 12;
+        ctx.fillStyle = '#438fb9'; ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = '#5badd0'; ctx.fillRect(sx + 1, sy + 1, TILE - 2, TILE - 2);
         ctx.fillStyle = '#79c4dc';
-        if (variation > 0.45) { ctx.fillRect(sx + 6, sy + 9, 10, 2); ctx.fillRect(sx + 20, sy + 23, 7, 2); }
-        if (variation > 0.82) { ctx.fillStyle = '#d0eff0'; ctx.fillRect(sx + 11, sy + 17, 5, 2); }
+        ctx.fillRect(sx + ripple, sy + 7 + (variation > 0.5 ? 8 : 0), 8, 2);
+        ctx.fillRect(sx + ((ripple + 13) % 23), sy + 23, 6, 2);
+        if (variation > 0.35) { ctx.fillRect(sx + 4, sy + 15, 4, 1); ctx.fillRect(sx + 23, sy + 4, 5, 1); }
+        ctx.fillStyle = '#d0eff0';
+        if (variation > 0.82) ctx.fillRect(sx + ((ripple + 8) % 26), sy + 17, 3, 2);
+        ctx.fillStyle = 'rgba(224,249,239,0.28)';
+        ctx.fillRect(sx + ((ripple * 2) % 29), sy + 2, 2, 1);
       } else if (type === 'path') {
         ctx.fillStyle = '#d7bd83'; ctx.fillRect(sx, sy, TILE, TILE); ctx.fillStyle = '#c6a66d';
         if (variation > 0.45) ctx.fillRect(sx + 7, sy + 8, 3, 3);
@@ -387,10 +394,18 @@ export function PeacefulWorldGame() {
         ctx.fillStyle = '#b1d985';
         if (variation > 0.76) { ctx.fillRect(sx + 15, sy + 4, 2, 2); ctx.fillRect(sx + 8, sy + 23, 2, 2); }
         if (type === 'flower') {
-          ctx.fillStyle = '#43864e'; ctx.fillRect(sx + 15, sy + 17, 2, 9);
-          ctx.fillStyle = ['#f3a5a7', '#f7d56c', '#d4b4e9'][Math.floor(variation * 3)];
-          ctx.fillRect(sx + 11, sy + 11, 5, 5); ctx.fillRect(sx + 17, sy + 11, 5, 5);
-          ctx.fillStyle = '#f6d36b'; ctx.fillRect(sx + 15, sy + 13, 4, 4);
+          const petal = ['#f3a5a7', '#f7d56c', '#d4b4e9'][Math.floor(variation * 3)];
+          ctx.fillStyle = '#347447'; ctx.fillRect(sx + 15, sy + 16, 3, 11);
+          ctx.fillRect(sx + 12, sy + 22, 4, 2); ctx.fillRect(sx + 17, sy + 19, 4, 2);
+          ctx.fillStyle = '#65a85d'; ctx.fillRect(sx + 13, sy + 18, 3, 3);
+          ctx.fillStyle = '#397d4a'; ctx.fillRect(sx + 9, sy + 25, 14, 2);
+          // Pétalas em cruz, com luz no topo e miolo dourado.
+          ctx.fillStyle = petal;
+          ctx.fillRect(sx + 13, sy + 8, 5, 5); ctx.fillRect(sx + 18, sy + 12, 5, 5);
+          ctx.fillRect(sx + 13, sy + 17, 5, 4); ctx.fillRect(sx + 8, sy + 12, 5, 5);
+          ctx.fillStyle = 'rgba(255,255,255,0.48)'; ctx.fillRect(sx + 14, sy + 9, 3, 2); ctx.fillRect(sx + 9, sy + 13, 2, 2);
+          ctx.fillStyle = '#f6d36b'; ctx.fillRect(sx + 14, sy + 12, 5, 5);
+          ctx.fillStyle = '#fff0ad'; ctx.fillRect(sx + 15, sy + 13, 2, 2);
         }
         if (type === 'fruit') {
           ctx.fillStyle = '#80543d'; ctx.fillRect(sx + 15, sy + 7, 3, 8);
@@ -399,9 +414,12 @@ export function PeacefulWorldGame() {
           ctx.fillStyle = '#f4b17e'; ctx.fillRect(sx + 12, sy + 15, 3, 3);
         }
         if (type === 'rock') {
-          ctx.fillStyle = '#87959a'; ctx.fillRect(sx + 7, sy + 13, 19, 14);
-          ctx.fillStyle = '#c4d0ce'; ctx.fillRect(sx + 11, sy + 12, 9, 5);
-          ctx.fillStyle = '#687c83'; ctx.fillRect(sx + 8, sy + 24, 17, 3);
+          ctx.fillStyle = 'rgba(43,61,59,0.2)'; ctx.fillRect(sx + 5, sy + 26, 23, 4);
+          ctx.fillStyle = '#647b80'; ctx.fillRect(sx + 6, sy + 17, 21, 10);
+          ctx.fillStyle = '#879da0'; ctx.fillRect(sx + 8, sy + 12, 17, 13);
+          ctx.fillStyle = '#aebfba'; ctx.fillRect(sx + 11, sy + 10, 10, 8);
+          ctx.fillStyle = '#d5e0d4'; ctx.fillRect(sx + 13, sy + 11, 5, 3);
+          ctx.fillStyle = '#71898b'; ctx.fillRect(sx + 8, sy + 22, 5, 3); ctx.fillRect(sx + 20, sy + 19, 5, 4);
         }
         if (type === 'tree') {
           // Copa em camadas, com contorno, sombras e pequenos brilhos de pixel.

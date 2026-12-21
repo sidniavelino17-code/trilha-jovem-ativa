@@ -816,8 +816,38 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
   const [chosen, setChosen] = useState<PackKey | 'auto'>('auto');
   const [position, setPosition] = useState(0);
   const [feedback, setFeedback] = useState('');
-  const activeKey = chosen === 'auto' ? suggested : chosen;
+  const [goal, setGoal] = useState('auto');
+  const [timeAvailable, setTimeAvailable] = useState('any');
+  const [groupSize, setGroupSize] = useState('any');
+  const [resources, setResources] = useState('any');
+
+  const contextualSuggestion = useMemo<PackKey>(() => {
+    const byGoal: Record<string, PackKey> = {
+      integration: 'integrationPrompts',
+      cooperation: 'cooperationChallenges',
+      reasoning: 'logicPuzzles',
+      biblical: 'bibleDiscovery',
+      creativity: 'creativePrompts',
+      conversation: 'questions',
+      movement: 'actions'
+    };
+    let key = goal === 'auto' ? suggested : (byGoal[goal] || suggested);
+    if (resources === 'none' && key === 'drawingChallenges') key = 'creativePrompts';
+    if (resources === 'none' && key === 'bibleDiscovery') key = 'faithPrompts';
+    if (resources === 'paper' && key === 'actions') key = 'drawingChallenges';
+    if (timeAvailable === 'short' && key === 'storyStarts') key = 'questions';
+    if (groupSize === 'small' && key === 'eventChallenges') key = 'integrationPrompts';
+    if (groupSize === 'large' && key === 'reflectionPrompts') key = 'teamChallenges';
+    return key;
+  }, [goal, groupSize, resources, suggested, timeAvailable]);
+
+  const activeKey = chosen === 'auto' ? contextualSuggestion : chosen;
   const pack = packs[activeKey];
+  const contextAdvice = [
+    timeAvailable === 'short' ? 'Tempo curto: escolha uma rodada e explique em poucas frases.' : timeAvailable === 'medium' ? 'Tempo médio: reserve alguns minutos para instruções, atividade e fechamento.' : timeAvailable === 'long' ? 'Tempo maior: divida em etapas e inclua uma conversa final.' : '',
+    groupSize === 'small' ? 'Grupo pequeno: priorize duplas ou uma roda de conversa.' : groupSize === 'large' ? 'Grupo grande: organize subgrupos e explique como todos podem participar.' : '',
+    resources === 'none' ? 'Sem materiais: prefira propostas orais, de observação ou mímica.' : resources === 'paper' ? 'Com papel e caneta: você pode registrar ideias e respostas.' : resources === 'basic' ? 'Materiais simples: adapte usando objetos comuns que já estejam disponíveis.' : ''
+  ].filter(Boolean).join(' ');
   const current = pack.items[position % pack.items.length];
 
   function changePack(key: PackKey | 'auto') {
@@ -854,9 +884,32 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
       <div className="border-b border-white/10 bg-white/[0.04] p-4 sm:p-5">
         <div className="flex items-center gap-2 text-sky-200"><Sparkles size={18}/><span className="text-[10px] font-black tracking-[.18em]">ASSISTENTE DE MATERIAIS</span></div>
         <h2 className="mt-2 text-lg font-black text-white">Prepare esta brincadeira sem improvisar tudo</h2>
-        <p className="mt-1 text-xs leading-relaxed text-slate-300">Materiais prontos para o líder usar, adaptar e compartilhar. A sugestão inicial considera o tipo de atividade: <strong className="text-sky-100">{packs[suggested].title}</strong>.</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-300">Materiais prontos para o líder usar, adaptar e compartilhar. A sugestão considera a atividade e os filtros escolhidos: <strong className="text-sky-100">{packs[contextualSuggestion].title}</strong>.</p>
       </div>
       <div className="space-y-4 p-4 sm:p-5">
+        <div className="grid gap-3 rounded-xl border border-sky-200/15 bg-white/[0.04] p-3 sm:grid-cols-2">
+          <label className="text-[10px] font-bold text-slate-200">Objetivo da atividade
+            <select value={goal} onChange={event => { setGoal(event.target.value); setChosen('auto'); setPosition(0); }} className="mt-1 w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white">
+              <option value="auto">Deixar o assistente sugerir</option><option value="integration">Integração e acolhimento</option><option value="cooperation">Cooperação e equipe</option><option value="reasoning">Raciocínio e lógica</option><option value="biblical">Aprendizado bíblico</option><option value="creativity">Criatividade</option><option value="conversation">Conversa e perguntas</option><option value="movement">Mímica e movimento leve</option>
+            </select>
+          </label>
+          <label className="text-[10px] font-bold text-slate-200">Tempo disponível
+            <select value={timeAvailable} onChange={event => { setTimeAvailable(event.target.value); setChosen('auto'); setPosition(0); }} className="mt-1 w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white">
+              <option value="any">Não definido</option><option value="short">Até 10 minutos</option><option value="medium">10 a 20 minutos</option><option value="long">Mais de 20 minutos</option>
+            </select>
+          </label>
+          <label className="text-[10px] font-bold text-slate-200">Tamanho do grupo
+            <select value={groupSize} onChange={event => { setGroupSize(event.target.value); setChosen('auto'); setPosition(0); }} className="mt-1 w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white">
+              <option value="any">Não definido</option><option value="small">Até 8 pessoas</option><option value="medium">9 a 20 pessoas</option><option value="large">Mais de 20 pessoas</option>
+            </select>
+          </label>
+          <label className="text-[10px] font-bold text-slate-200">Materiais disponíveis
+            <select value={resources} onChange={event => { setResources(event.target.value); setChosen('auto'); setPosition(0); }} className="mt-1 w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white">
+              <option value="any">Qualquer recurso</option><option value="none">Nenhum material</option><option value="basic">Objetos simples</option><option value="paper">Papel e caneta</option>
+            </select>
+          </label>
+          {contextAdvice && <p className="text-[10px] leading-relaxed text-sky-100 sm:col-span-2">{contextAdvice}</p>}
+        </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => changePack('auto')} className={`rounded-full border px-3 py-2 text-[10px] font-bold ${chosen === 'auto' ? 'border-sky-200 bg-sky-200 text-slate-950' : 'border-white/15 bg-white/5 text-slate-200'}`}>Sugestão automática</button>
           {packLabels.map(({key,label,icon:Icon}) => <button key={key} type="button" onClick={() => changePack(key)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10px] font-bold ${activeKey === key && chosen !== 'auto' ? 'border-sky-200 bg-sky-200 text-slate-950' : 'border-white/15 bg-white/5 text-slate-200'}`}><Icon size={13}/>{label}</button>)}
@@ -881,7 +934,7 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
           <p className="text-[10px] font-black text-amber-200">DICA PARA O LÍDER</p>
           <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Leia as instruções da brincadeira antes de começar. Escolha materiais adequados à idade e ao tamanho do grupo, explique que qualquer pessoa pode passar a vez e adapte o ritmo para que todos participem com tranquilidade.</p>
         </div>
-        <p className="text-[9px] leading-relaxed text-slate-500">Biblioteca inicial pronta para uso, sem chamada a serviços externos. A geração por IA conectada poderá ser adicionada em uma etapa futura.</p>
+        <p className="text-[9px] leading-relaxed text-slate-500">Assistente local com sugestões por objetivo, tempo, tamanho do grupo e recursos disponíveis. Não usa um modelo externo de IA nem envia dados para serviços externos.</p>
       </div>
     </section>
   );

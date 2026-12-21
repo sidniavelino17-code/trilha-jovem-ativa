@@ -435,18 +435,23 @@ export function PeacefulWorldGame() {
       }
     };
 
-    const drawPerson = (x: number, y: number, color: string, direction: Direction, moving: boolean) => {
+    const drawPerson = (x: number, y: number, color: string, direction: Direction, moving: boolean, variant = 0) => {
       const sx = x - camera.current.x, sy = y - camera.current.y;
+      const hairColors = ['#684632', '#302b35', '#a85f3e', '#d5a34e', '#51413a', '#8a5546', '#49372f', '#c0a078', '#333d48', '#79533b', '#283b58'];
+      const skinTones = ['#f3cda5', '#d99f7b', '#e8b991', '#c98968', '#f0c49b'];
+      const hairColor = hairColors[variant % hairColors.length];
+      const skinColor = skinTones[variant % skinTones.length];
+      const accentColor = ['#e7c36d', '#8cc4d2', '#d78e9e', '#a6c77b', '#b6a0df'][variant % 5];
       const step = moving && Math.floor(walkTick / 7) % 2 ? 2 : 0;
       // Sprite em camadas: contorno escuro, roupa com textura e acessórios.
       ctx.fillStyle = 'rgba(35,55,42,0.3)'; ctx.fillRect(sx + 3, sy + 28, 26, 5);
       ctx.fillStyle = '#342c2b'; ctx.fillRect(sx + 6, sy + 3, 20, 18);
-      ctx.fillStyle = '#684632'; ctx.fillRect(sx + 8, sy + 2, 16, 7);
+      ctx.fillStyle = hairColor; ctx.fillRect(sx + 8, sy + 2, 16, 7);
       ctx.fillStyle = '#8b5a3e'; ctx.fillRect(sx + 9, sy + 4, 5, 3);
-      ctx.fillStyle = '#f3cda5'; ctx.fillRect(sx + 9, sy + 8, 14, 11);
+      ctx.fillStyle = skinColor; ctx.fillRect(sx + 9, sy + 8, 14, 11);
       ctx.fillStyle = '#d99f7b'; ctx.fillRect(sx + 7, sy + 12, 2, 4); ctx.fillRect(sx + 23, sy + 12, 2, 4);
       // Franja e brilho do cabelo variam com a direção do personagem.
-      ctx.fillStyle = '#80543b';
+      ctx.fillStyle = hairColor;
       if (direction === 'up') {
         ctx.fillRect(sx + 8, sy + 5, 16, 8);
         ctx.fillStyle = '#a8754d'; ctx.fillRect(sx + 10, sy + 6, 5, 3);
@@ -464,6 +469,18 @@ export function PeacefulWorldGame() {
       } else if (direction === 'right') {
         ctx.fillStyle = '#fff3dd'; ctx.fillRect(sx + 18, sy + 11, 5, 3);
         ctx.fillStyle = '#4b3b35'; ctx.fillRect(sx + 21, sy + 12, 2, 2);
+      }
+      // Acessórios identificam cada morador sem alterar sua paleta de roupa.
+      if (variant % 4 === 0) {
+        ctx.fillStyle = '#704a35'; ctx.fillRect(sx + 7, sy + 3, 18, 4);
+        ctx.fillStyle = accentColor; ctx.fillRect(sx + 12, sy + 2, 8, 3);
+      } else if (variant % 4 === 1) {
+        ctx.fillStyle = accentColor; ctx.fillRect(sx + 21, sy + 8, 4, 4);
+      } else if (variant % 4 === 2) {
+        ctx.fillStyle = '#e6b9c4'; ctx.fillRect(sx + 7, sy + 5, 4, 4);
+        ctx.fillRect(sx + 21, sy + 5, 4, 4);
+      } else {
+        ctx.fillStyle = accentColor; ctx.fillRect(sx + 13, sy + 17, 5, 3);
       }
       // Mochila lateral e roupa com gola, faixa e pequenos pontos de luz.
       ctx.fillStyle = '#4e654d'; ctx.fillRect(sx + (direction === 'left' ? 22 : 4), sy + 19, 5, 9);
@@ -766,7 +783,7 @@ export function PeacefulWorldGame() {
       if (region.current === 'vila') for (let i = 0; i < people.length; i++) {
         const n = people[i], position = npcPositions.current[i];
         const near = Math.hypot(position.x - p.x, position.y - p.y) < 95;
-        drawPerson(position.x, position.y, n.color, position.direction, Math.hypot(position.targetX - position.x, position.targetY - position.y) > 2);
+        drawPerson(position.x, position.y, n.color, position.direction, Math.hypot(position.targetX - position.x, position.targetY - position.y) > 2, i);
         if (near) {
           const nx = position.x - camera.current.x, ny = position.y - camera.current.y;
           ctx.fillStyle = '#fff8df'; ctx.fillRect(nx + 8, ny - 13, 18, 10);
@@ -811,7 +828,7 @@ export function PeacefulWorldGame() {
       ctx.fillStyle = '#79553c'; ctx.fillRect(signX + 13, signY + 12, 5, 17);
       ctx.fillStyle = '#f1d58c'; ctx.fillRect(signX + 3, signY + 4, 25, 12);
       if (region.current === 'vila') { ctx.fillStyle = '#79553c'; ctx.font = '8px sans-serif'; ctx.fillText('VILA', signX + 7, signY + 13); }
-      drawPerson(p.x, p.y, '#4f79ae', p.direction, p.moving);
+      drawPerson(p.x, p.y, '#4f79ae', p.direction, p.moving, 10);
       if (region.current === 'vila') {
         const tint = currentPeriod === 'Manhã' ? 'rgba(255,225,155,0.07)' : currentPeriod === 'Entardecer' ? 'rgba(239,133,91,0.13)' : currentPeriod === 'Noite' ? 'rgba(25,35,78,0.34)' : 'rgba(255,255,255,0.015)';
         ctx.fillStyle = tint;

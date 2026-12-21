@@ -1,0 +1,377 @@
+import { useMemo, useState } from 'react';
+import {
+  ArrowDown, ArrowUpRight, BookOpen, Crown, Flame, Gem, Heart, Leaf,
+  Orbit, Plus, RefreshCw, Shield, ShieldAlert, Sparkles, Swords, Target,
+  Trophy, WandSparkles, Waves, Zap,
+  type LucideIcon,
+} from 'lucide-react';
+
+type CardType = 'monster' | 'spell' | 'trap';
+type Effect = 'heal' | 'burn' | 'draw' | 'boost' | 'snare';
+type Card = {
+  uid: string; id: string; name: string; type: CardType; element: string;
+  atk: number; def: number; cost: number; rarity: string; description: string;
+  effect?: Effect; art: string;
+};
+type GameState = {
+  playerHp: number; enemyHp: number; hand: Card[]; deck: Card[];
+  enemyDeck: Card[]; playerField: (Card | null)[]; enemyField: (Card | null)[];
+  traps: (Card | null)[]; turn: 'player' | 'enemy' | 'ended'; round: number;
+  summonUsed: boolean; attacked: number[]; boost: number; log: string[];
+  result: 'victory' | 'defeat' | null;
+};
+
+const cardLibrary: Omit<Card, 'uid'>[] = [
+  { id: 'ember-guardian', name: 'Guardião Ígneo', type: 'monster', element: 'Fogo', atk: 1800, def: 1200, cost: 4, rarity: 'Épica', description: 'Quando entra no campo, fortalece sua próxima investida.', art: 'fire' },
+  { id: 'tide-oracle', name: 'Oráculo das Marés', type: 'monster', element: 'Água', atk: 1300, def: 1900, cost: 3, rarity: 'Rara', description: 'Uma sentinela resistente que protege a linha de frente.', art: 'water' },
+  { id: 'wild-stag', name: 'Cervo Ancestral', type: 'monster', element: 'Natureza', atk: 1500, def: 1600, cost: 3, rarity: 'Rara', description: 'A força da floresta cresce quando tudo parece perdido.', art: 'nature' },
+  { id: 'storm-hawk', name: 'Falcão da Tempestade', type: 'monster', element: 'Vento', atk: 2000, def: 900, cost: 5, rarity: 'Épica', description: 'Atacante veloz, ideal para abrir caminho.', art: 'wind' },
+  { id: 'crystal-golem', name: 'Golem de Cristal', type: 'monster', element: 'Cristal', atk: 1100, def: 2200, cost: 4, rarity: 'Rara', description: 'Uma muralha viva que resiste a grandes impactos.', art: 'crystal' },
+  { id: 'dawn-phoenix', name: 'Fênix do Alvorecer', type: 'monster', element: 'Luz', atk: 2300, def: 1500, cost: 6, rarity: 'Lendária', description: 'Uma criatura lendária que renasce em cada amanhecer.', art: 'light' },
+  { id: 'shadow-wolf', name: 'Lobo do Crepúsculo', type: 'monster', element: 'Sombra', atk: 1700, def: 1300, cost: 4, rarity: 'Épica', description: 'Caçador silencioso que ronda as fronteiras do campo.', art: 'shadow' },
+  { id: 'iron-turtle', name: 'Tartaruga de Ferro', type: 'monster', element: 'Metal', atk: 900, def: 2400, cost: 4, rarity: 'Rara', description: 'Defesa extraordinária para proteger seus pontos de vida.', art: 'metal' },
+  { id: 'healing-spring', name: 'Fonte Restauradora', type: 'spell', element: 'Luz', atk: 0, def: 0, cost: 2, rarity: 'Comum', description: 'Recupere 700 pontos de vida.', effect: 'heal', art: 'water' },
+  { id: 'meteor-burst', name: 'Explosão Celeste', type: 'spell', element: 'Fogo', atk: 0, def: 0, cost: 3, rarity: 'Rara', description: 'Cause 650 pontos de dano ao oponente.', effect: 'burn', art: 'fire' },
+  { id: 'ancient-wisdom', name: 'Sabedoria Antiga', type: 'spell', element: 'Cristal', atk: 0, def: 0, cost: 2, rarity: 'Épica', description: 'Compre duas cartas do seu baralho.', effect: 'draw', art: 'crystal' },
+  { id: 'warrior-blessing', name: 'Bênção do Guardião', type: 'spell', element: 'Natureza', atk: 0, def: 0, cost: 2, rarity: 'Comum', description: 'Seu próximo monstro recebe +400 de ataque.', effect: 'boost', art: 'nature' },
+  { id: 'mirror-seal', name: 'Selo do Espelho', type: 'trap', element: 'Cristal', atk: 0, def: 0, cost: 2, rarity: 'Rara', description: 'Quando sofrer um ataque, anule-o e cause 500 de dano.', effect: 'snare', art: 'crystal' },
+  { id: 'thorn-prison', name: 'Prisão de Espinhos', type: 'trap', element: 'Natureza', atk: 0, def: 0, cost: 2, rarity: 'Épica', description: 'Interrompa o ataque inimigo e cause 700 de dano.', effect: 'snare', art: 'nature' },
+];
+
+const artIcons: Record<string, LucideIcon> = {
+  fire: Flame, water: Waves, nature: Leaf, wind: Orbit, crystal: Gem,
+  light: Sparkles, shadow: Orbit, metal: Shield,
+};
+const typeLabels: Record<CardType, string> = { monster: 'MONSTRO', spell: 'MAGIA', trap: 'ARMADILHA' };
+const typeColors: Record<CardType, string> = {
+  monster: 'from-amber-300 via-orange-500 to-rose-800',
+  spell: 'from-cyan-300 via-blue-600 to-indigo-950',
+  trap: 'from-fuchsia-300 via-violet-600 to-slate-950',
+};
+
+function shuffle<T,>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function makeDeck(prefix: string): Card[] {
+  const copies = cardLibrary.flatMap((card, index) =>
+    Array.from({ length: card.type === 'monster' ? 2 : 1 }, (_, copy) => ({
+      ...card, uid: prefix + '-' + index + '-' + copy,
+    })),
+  );
+  return shuffle(copies);
+}
+
+function createGame(): GameState {
+  const deck = makeDeck('player');
+  const enemyDeck = makeDeck('rival');
+  return {
+    playerHp: 4000, enemyHp: 4000, hand: deck.slice(0, 5), deck: deck.slice(5),
+    enemyDeck, playerField: [null, null, null], enemyField: [null, null, null],
+    traps: [null, null, null], turn: 'player', round: 1, summonUsed: false,
+    attacked: [], boost: 0, log: ['O duelo começou. Sua vez: invoque uma criatura ou prepare uma estratégia.'],
+    result: null,
+  };
+}
+
+function CardFace({ card, compact = false, selected = false, onClick, disabled = false }: {
+  card: Card; compact?: boolean; selected?: boolean; onClick?: () => void; disabled?: boolean;
+}) {
+  const Art = artIcons[card.art] ?? Sparkles;
+  return (
+    <button type="button" onClick={onClick} disabled={disabled || !onClick}
+      className={`group relative flex shrink-0 flex-col overflow-hidden rounded-xl border text-left transition-all duration-200 ${compact ? 'w-[112px] min-h-[164px]' : 'w-full min-h-[154px]'} ${selected ? 'z-10 -translate-y-2 border-amber-300 shadow-[0_0_24px_rgba(251,191,36,.5)]' : 'border-white/20 hover:-translate-y-1 hover:border-amber-200/70'} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
+      style={{ background: 'linear-gradient(155deg,#18243d 0%,#0a1022 55%,#111a31 100%)' }}>
+      <div className={`relative mx-1 mt-1 overflow-hidden rounded-lg bg-gradient-to-br ${typeColors[card.type]} ${compact ? 'h-[75px]' : 'h-[72px]'}`}>
+        <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(circle at 20% 20%, white 0 1px, transparent 2px), radial-gradient(circle at 70% 65%, white 0 1px, transparent 2px)', backgroundSize: '17px 17px' }} />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="rounded-full border border-white/40 bg-black/15 p-3 shadow-2xl backdrop-blur-sm">
+            <Art className="h-9 w-9 text-white drop-shadow-[0_2px_5px_rgba(0,0,0,.6)]" strokeWidth={1.5} />
+          </div>
+        </div>
+        <span className="absolute bottom-1 right-1 rounded bg-black/40 px-1.5 py-0.5 text-[8px] font-black tracking-widest text-white">{card.element.toUpperCase()}</span>
+      </div>
+      <div className="flex flex-1 flex-col px-2 pb-2 pt-1.5">
+        <div className="flex items-center justify-between gap-1">
+          <span className="line-clamp-1 text-[10px] font-black leading-tight text-white">{card.name}</span>
+          {card.rarity === 'Lendária' && <Crown className="h-3 w-3 shrink-0 text-amber-300" />}
+        </div>
+        <span className="mt-1 text-[8px] font-bold tracking-[.16em] text-cyan-200/80">{typeLabels[card.type]}</span>
+        <p className="mt-1 line-clamp-2 text-[9px] leading-snug text-slate-300/80">{card.description}</p>
+        {card.type === 'monster' ? (
+          <div className="mt-auto flex justify-between border-t border-white/10 pt-1.5 text-[9px] font-black">
+            <span className="text-rose-300">ATQ {card.atk}</span><span className="text-sky-200">DEF {card.def}</span>
+          </div>
+        ) : <span className="mt-auto pt-1.5 text-[8px] font-bold text-amber-200">{card.rarity.toUpperCase()}</span>}
+      </div>
+      <span className="absolute right-2 top-2 rounded-full border border-white/40 bg-slate-950/70 px-1.5 py-0.5 text-[9px] font-black text-amber-200">{card.cost}</span>
+    </button>
+  );
+}
+
+function LifeBar({ label, hp, player }: { label: string; hp: number; player?: boolean }) {
+  return <div className="min-w-0 flex-1">
+    <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-300">
+      <span>{label}</span><span className={player ? 'text-emerald-300' : 'text-rose-300'}>{hp.toLocaleString('pt-BR')} PV</span>
+    </div>
+    <div className="h-2.5 overflow-hidden rounded-full border border-white/10 bg-black/40">
+      <div className={`h-full rounded-full transition-all duration-500 ${player ? 'bg-gradient-to-r from-emerald-500 to-cyan-300' : 'bg-gradient-to-r from-rose-600 to-orange-300'}`} style={{ width: Math.max(0, hp / 4000 * 100) + '%' }} />
+    </div>
+  </div>;
+}
+
+export function CardDuelGame() {
+  const [game, setGame] = useState<GameState>(createGame);
+  const [selectedHand, setSelectedHand] = useState<number | null>(null);
+  const [notice, setNotice] = useState('Escolha uma carta da sua mão para começar.');
+  const [showRules, setShowRules] = useState(false);
+  const [wins, setWins] = useState(0);
+  const [losses, setLosses] = useState(0);
+  const selectedCard = selectedHand === null ? null : game.hand[selectedHand] ?? null;
+  const monstersOnField = game.playerField.filter(Boolean).length;
+  const canPlay = game.turn === 'player' && !game.result;
+
+  const lastLogs = useMemo(() => game.log.slice(-4).reverse(), [game.log]);
+
+  function updateLog(state: GameState, message: string): GameState {
+    return { ...state, log: [...state.log, message].slice(-12) };
+  }
+
+  function finishIfNeeded(state: GameState): GameState {
+    if (state.enemyHp <= 0) {
+      setWins(value => value + 1);
+      return { ...state, enemyHp: 0, turn: 'ended', result: 'victory', log: [...state.log, 'Vitória! Você dominou o campo com estratégia.'] };
+    }
+    if (state.playerHp <= 0) {
+      setLosses(value => value + 1);
+      return { ...state, playerHp: 0, turn: 'ended', result: 'defeat', log: [...state.log, 'Fim do duelo. Ajuste sua estratégia e tente novamente.'] };
+    }
+    return state;
+  }
+
+  function playSelected() {
+    if (!canPlay || selectedHand === null) return;
+    const card = game.hand[selectedHand];
+    if (!card) return;
+    if (card.type === 'monster') {
+      if (game.summonUsed) { setNotice('Você já invocou um monstro neste turno.'); return; }
+      const slot = game.playerField.findIndex(item => item === null);
+      if (slot < 0) { setNotice('Seu campo de monstros está cheio.'); return; }
+      const summoned = { ...card, atk: card.atk + game.boost };
+      const next = { ...game, hand: game.hand.filter((_, index) => index !== selectedHand), playerField: game.playerField.map((item, index) => index === slot ? summoned : item), summonUsed: true, boost: 0 };
+      setGame(updateLog(next, summoned.name + ' entrou no campo!'));
+      setNotice('Monstro invocado! Você pode atacar ou preparar uma armadilha.');
+      setSelectedHand(null);
+      return;
+    }
+    if (card.type === 'trap') {
+      const slot = game.traps.findIndex(item => item === null);
+      if (slot < 0) { setNotice('Todas as zonas de armadilha estão ocupadas.'); return; }
+      const next = { ...game, hand: game.hand.filter((_, index) => index !== selectedHand), traps: game.traps.map((item, index) => index === slot ? card : item) };
+      setGame(updateLog(next, 'Uma armadilha foi preparada em segredo.'));
+      setNotice('Armadilha preparada. Ela será ativada quando o rival atacar.');
+      setSelectedHand(null);
+      return;
+    }
+    let next: GameState = { ...game, hand: game.hand.filter((_, index) => index !== selectedHand) };
+    if (card.effect === 'heal') next.playerHp = Math.min(4000, next.playerHp + 700);
+    if (card.effect === 'burn') next.enemyHp = Math.max(0, next.enemyHp - 650);
+    if (card.effect === 'draw') {
+      const drawn = next.deck.slice(0, 2);
+      next.deck = next.deck.slice(drawn.length);
+      next.hand = [...next.hand, ...drawn];
+    }
+    if (card.effect === 'boost') next.boost += 400;
+    next = finishIfNeeded(updateLog(next, card.name + ' foi ativada. ' + card.description));
+    setGame(next);
+    setNotice(card.effect === 'draw' ? 'Duas cartas foram adicionadas à sua mão.' : 'Magia resolvida com sucesso.');
+    setSelectedHand(null);
+  }
+
+  function attackWith(index: number) {
+    if (!canPlay || game.attacked.includes(index)) return;
+    const attacker = game.playerField[index];
+    if (!attacker) return;
+    const targetIndex = game.enemyField.findIndex(Boolean);
+    let next: GameState = { ...game, attacked: [...game.attacked, index] };
+    if (targetIndex < 0) {
+      next.enemyHp = Math.max(0, next.enemyHp - attacker.atk);
+      next = updateLog(next, attacker.name + ' atacou diretamente: ' + attacker.atk + ' de dano!');
+    } else {
+      const defender = next.enemyField[targetIndex];
+      if (!defender) return;
+      if (attacker.atk > defender.def) {
+        next.enemyField = next.enemyField.map((item, slot) => slot === targetIndex ? null : item);
+        next.enemyHp = Math.max(0, next.enemyHp - (attacker.atk - defender.def));
+        next = updateLog(next, attacker.name + ' superou a defesa de ' + defender.name + '!');
+      } else if (attacker.atk < defender.def) {
+        next.playerField = next.playerField.map((item, slot) => slot === index ? null : item);
+        next.playerHp = Math.max(0, next.playerHp - (defender.def - attacker.atk));
+        next = updateLog(next, defender.name + ' resistiu ao ataque e repeliu ' + attacker.name + '.');
+      } else {
+        next.playerField = next.playerField.map((item, slot) => slot === index ? null : item);
+        next.enemyField = next.enemyField.map((item, slot) => slot === targetIndex ? null : item);
+        next = updateLog(next, 'As forças se igualaram: os dois monstros deixaram o campo.');
+      }
+    }
+    setGame(finishIfNeeded(next));
+    setNotice('Ataque resolvido. Observe o campo antes de escolher sua próxima jogada.');
+  }
+
+  function endTurn() {
+    if (!canPlay) return;
+    let next: GameState = { ...game, turn: 'enemy' };
+    const enemyMonster = next.enemyField.findIndex(Boolean);
+    if (enemyMonster < 0) {
+      const drawIndex = next.enemyDeck.findIndex(card => card.type === 'monster');
+      if (drawIndex >= 0) {
+        const card = next.enemyDeck[drawIndex];
+        next.enemyDeck = next.enemyDeck.filter((_, index) => index !== drawIndex);
+        const empty = next.enemyField.findIndex(item => item === null);
+        if (empty >= 0) {
+          next.enemyField = next.enemyField.map((item, index) => index === empty ? card : item);
+          next = updateLog(next, 'O rival invocou ' + card.name + '.');
+        }
+      }
+    }
+    const enemyAttacker = next.enemyField.find(Boolean);
+    if (enemyAttacker) {
+      const trapIndex = next.traps.findIndex(Boolean);
+      if (trapIndex >= 0) {
+        const trap = next.traps[trapIndex];
+        next.traps = next.traps.map((item, index) => index === trapIndex ? null : item);
+        next.enemyHp = Math.max(0, next.enemyHp - 500);
+        next = updateLog(next, (trap?.name ?? 'Armadilha') + ' foi ativada! O ataque inimigo foi anulado.');
+      } else {
+        const playerTarget = next.playerField.findIndex(Boolean);
+        if (playerTarget >= 0) {
+          const defender = next.playerField[playerTarget];
+          if (defender) {
+            if (enemyAttacker.atk > defender.def) {
+              next.playerField = next.playerField.map((item, index) => index === playerTarget ? null : item);
+              next.playerHp = Math.max(0, next.playerHp - (enemyAttacker.atk - defender.def));
+              next = updateLog(next, enemyAttacker.name + ' venceu o confronto contra ' + defender.name + '.');
+            } else if (enemyAttacker.atk < defender.def) {
+              next.enemyField = next.enemyField.map((item, index) => item?.uid === enemyAttacker.uid ? null : item);
+              next = updateLog(next, defender.name + ' bloqueou o ataque do rival.');
+            } else {
+              next.playerField = next.playerField.map((item, index) => index === playerTarget ? null : item);
+              next.enemyField = next.enemyField.map(item => item?.uid === enemyAttacker.uid ? null : item);
+              next = updateLog(next, 'O confronto terminou empatado. Ambos os monstros foram removidos.');
+            }
+          }
+        } else {
+          next.playerHp = Math.max(0, next.playerHp - enemyAttacker.atk);
+          next = updateLog(next, 'O rival atacou diretamente e causou ' + enemyAttacker.atk + ' de dano.');
+        }
+      }
+    }
+    next = finishIfNeeded(next);
+    if (next.result) { setGame(next); return; }
+    const drawn = next.deck[0];
+    next = {
+      ...next, turn: 'player', round: next.round + 1, summonUsed: false, attacked: [],
+      deck: next.deck.slice(drawn ? 1 : 0),
+      hand: drawn ? [...next.hand, drawn] : next.hand,
+    };
+    next = updateLog(next, drawn ? 'Sua vez! Uma carta foi comprada.' : 'Sua vez! Seu baralho acabou: use bem sua mão.');
+    setGame(next);
+    setSelectedHand(null);
+    setNotice('Seu turno começou. Planeje sua próxima jogada.');
+  }
+
+  function restart() {
+    setGame(createGame());
+    setSelectedHand(null);
+    setNotice('Novo duelo iniciado. Boa estratégia!');
+  }
+
+  return (
+    <section className="relative overflow-hidden rounded-[28px] border border-amber-200/20 bg-[#070d1d] p-3 text-white shadow-2xl sm:p-5">
+      <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'radial-gradient(ellipse at 50% -10%, rgba(79,70,229,.42), transparent 55%), radial-gradient(ellipse at 100% 70%, rgba(14,165,233,.12), transparent 42%)' }} />
+      <div className="relative z-10">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="rounded-2xl border border-amber-200/30 bg-gradient-to-br from-amber-300/20 to-violet-500/20 p-3 text-amber-200 shadow-lg"><Crown size={25}/></div>
+            <div><p className="text-[9px] font-black tracking-[.32em] text-amber-200/80">DUEL ARENA · EDIÇÃO MASTER</p><h3 className="text-xl font-black tracking-tight sm:text-2xl">Lendas do Éter</h3><p className="text-xs text-slate-400">Duelo estratégico de monstros, magias e armadilhas</p></div>
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setShowRules(value => !value)} className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/10"><BookOpen size={14} className="mr-1 inline"/>Regras</button>
+            <button type="button" onClick={restart} className="rounded-xl border border-amber-200/30 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-300/20"><RefreshCw size={14} className="mr-1 inline"/>Novo duelo</button>
+          </div>
+        </div>
+
+        {showRules && <div className="mb-4 rounded-2xl border border-cyan-200/20 bg-cyan-950/30 p-3 text-xs leading-relaxed text-slate-200"><strong className="text-cyan-200">Como jogar:</strong> invoque um monstro por turno, use magias para mudar o duelo e prepare armadilhas para deter o rival. Seus monstros atacam uma vez por turno. Quando não houver defensor inimigo, o ataque atinge os pontos de vida do rival. Vença reduzindo os 4.000 PV dele a zero.</div>}
+
+        <div className="mb-3 grid grid-cols-3 gap-2">
+          <div className="rounded-xl border border-white/10 bg-white/[.04] p-2"><span className="block text-[8px] font-bold tracking-widest text-slate-500">RODADA</span><strong className="text-lg">{game.round}</strong></div>
+          <div className="rounded-xl border border-white/10 bg-white/[.04] p-2 text-center"><span className="block text-[8px] font-bold tracking-widest text-slate-500">BARALHO</span><strong className="text-lg">{game.deck.length}</strong><span className="text-[9px] text-slate-500"> cartas</span></div>
+          <div className="rounded-xl border border-white/10 bg-white/[.04] p-2 text-right"><span className="block text-[8px] font-bold tracking-widest text-slate-500">VITÓRIAS</span><strong className="text-lg text-amber-200">{wins}</strong><span className="text-[9px] text-slate-500"> / {losses} derrotas</span></div>
+        </div>
+
+        <div className="rounded-2xl border border-rose-300/15 bg-gradient-to-br from-rose-950/50 via-slate-900/90 to-slate-950 p-3 shadow-inner">
+          <div className="mb-2 flex items-center gap-2"><div className="rounded-lg bg-rose-400/15 p-1.5 text-rose-200"><Orbit size={16}/></div><div className="min-w-0 flex-1"><p className="text-[10px] font-black tracking-[.2em] text-rose-200">RIVAL · GUARDIÃO SOMBRIO</p><p className="text-[9px] text-slate-500">Oponente controlado pelo jogo</p></div><span className="rounded-full border border-rose-200/20 bg-rose-300/10 px-2 py-1 text-[9px] font-bold text-rose-200">OPONENTE</span></div>
+          <LifeBar label="Pontos de vida" hp={game.enemyHp}/>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {game.enemyField.map((card, index) => <div key={index} className="flex min-h-[118px] items-center justify-center rounded-xl border border-dashed border-rose-200/20 bg-black/20 p-1">
+              {card ? <CardFace card={card} compact disabled/> : <div className="text-center text-[9px] font-bold tracking-widest text-rose-100/20"><Shield size={22} className="mx-auto mb-1"/>ZONA {index + 1}</div>}
+            </div>)}
+          </div>
+        </div>
+
+        <div className="my-2 flex items-center justify-center gap-3 text-[9px] font-black tracking-[.24em] text-amber-200/60"><span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-200/30"/><Swords size={15}/> CAMPO DE DUELO <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-200/30"/></div>
+
+        <div className="rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-950/40 via-slate-900/90 to-slate-950 p-3 shadow-inner">
+          <div className="mb-2 flex items-center gap-2"><div className="rounded-lg bg-emerald-300/15 p-1.5 text-emerald-200"><Shield size={16}/></div><div className="min-w-0 flex-1"><p className="text-[10px] font-black tracking-[.2em] text-emerald-200">SEU CAMPO · ESTRATEGISTA</p><p className="text-[9px] text-slate-500">Prepare sua linha de defesa e ataque</p></div><span className="rounded-full border border-emerald-200/20 bg-emerald-300/10 px-2 py-1 text-[9px] font-bold text-emerald-200">VOCÊ</span></div>
+          <LifeBar label="Pontos de vida" hp={game.playerHp} player/>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {game.playerField.map((card, index) => <div key={index} className="flex min-h-[118px] flex-col items-center justify-center rounded-xl border border-dashed border-emerald-200/20 bg-black/20 p-1">
+              {card ? <><CardFace card={card} compact disabled/><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => attackWith(index)} className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg bg-rose-500/15 px-1 py-1.5 text-[9px] font-black text-rose-200 disabled:opacity-35"><Swords size={11}/>{game.attacked.includes(index) ? 'ATACOU' : 'ATACAR'}</button></> : <div className="text-center text-[9px] font-bold tracking-widest text-emerald-100/20"><Plus size={22} className="mx-auto mb-1"/>ZONA {index + 1}</div>}
+            </div>)}
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {game.traps.map((card, index) => <div key={index} className="flex min-h-[42px] items-center justify-center rounded-lg border border-dashed border-violet-200/20 bg-violet-950/20 px-1 text-center">
+              {card ? <span className="flex items-center gap-1 text-[9px] font-bold text-violet-200"><ShieldAlert size={12}/>Armadilha preparada</span> : <span className="text-[8px] font-bold tracking-widest text-violet-100/25">ZONA DE ARMADILHA</span>}
+            </div>)}
+          </div>
+        </div>
+
+        <div className="mt-3 rounded-2xl border border-white/10 bg-slate-900/80 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.2em] text-amber-200">SUA MÃO</p><p className="text-[9px] text-slate-500">{game.hand.length} cartas disponíveis · {monstersOnField}/3 monstros no campo</p></div><span className="rounded-full bg-white/5 px-2 py-1 text-[9px] font-bold text-slate-300">{game.turn === 'player' ? 'SEU TURNO' : game.turn === 'enemy' ? 'TURNO DO RIVAL' : 'DUELO ENCERRADO'}</span></div>
+          <div className="flex gap-2 overflow-x-auto px-1 pb-3 pt-1">
+            {game.hand.map((card, index) => <CardFace key={card.uid} card={card} selected={selectedHand === index} onClick={() => { setSelectedHand(index); setNotice(card.name + ' selecionada. ' + card.description); }} disabled={!canPlay}/>)}
+            {!game.hand.length && <p className="w-full py-8 text-center text-xs text-slate-500">Sua mão está vazia. Encerre o turno para comprar uma carta.</p>}
+          </div>
+          {selectedCard && <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/20 bg-amber-200/5 p-2">
+            <div className="min-w-0 flex-1"><p className="text-[10px] font-black text-amber-100">{selectedCard.name}</p><p className="text-[9px] text-slate-400">{selectedCard.description}</p></div>
+            <button type="button" onClick={playSelected} disabled={!canPlay} className="rounded-lg bg-gradient-to-r from-amber-300 to-orange-400 px-3 py-2 text-[10px] font-black text-slate-950 shadow-lg disabled:opacity-40">{selectedCard.type === 'monster' ? 'INVOCAR' : selectedCard.type === 'trap' ? 'PREPARAR' : 'ATIVAR'}</button>
+          </div>}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="min-h-8 flex-1 text-[10px] leading-relaxed text-slate-400" role="status">{notice}</p>
+            <button type="button" onClick={endTurn} disabled={!canPlay} className="rounded-xl border border-cyan-200/25 bg-cyan-300/10 px-4 py-2.5 text-[10px] font-black tracking-wider text-cyan-100 transition hover:bg-cyan-300/20 disabled:opacity-35">ENCERRAR TURNO <ArrowUpRight size={13} className="ml-1 inline"/></button>
+          </div>
+        </div>
+
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="mb-2 flex items-center gap-2 text-[9px] font-black tracking-widest text-amber-200"><WandSparkles size={13}/> EFEITO ATIVO</div><p className="text-[10px] text-slate-400">{game.boost > 0 ? 'Próximo monstro recebe +' + game.boost + ' ATQ.' : 'Nenhum efeito aguardando resolução.'}</p></div>
+          <div className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="mb-2 flex items-center gap-2 text-[9px] font-black tracking-widest text-cyan-200"><Target size={13}/> REGISTRO DO DUELO</div><div className="space-y-1">{lastLogs.map((line, index) => <p key={index} className="text-[9px] leading-relaxed text-slate-400">• {line}</p>)}</div></div>
+        </div>
+
+        {game.result && <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-3xl border border-amber-200/30 bg-gradient-to-br from-slate-900 to-indigo-950 p-6 text-center shadow-2xl">
+            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-200/30 bg-amber-200/10 text-amber-200">{game.result === 'victory' ? <Trophy size={32}/> : <ShieldAlert size={32}/>}</div>
+            <p className="text-[9px] font-black tracking-[.3em] text-amber-200">LENDAS DO ÉTER</p>
+            <h4 className="mt-2 text-2xl font-black">{game.result === 'victory' ? 'Vitória lendária!' : 'Fim do duelo'}</h4>
+            <p className="mt-2 text-xs text-slate-400">{game.result === 'victory' ? 'Sua estratégia venceu o Guardião Sombrio.' : 'Toda batalha ensina uma nova estratégia.'}</p>
+            <button type="button" onClick={restart} className="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 px-4 py-3 text-xs font-black text-slate-950"><RefreshCw size={14} className="mr-2 inline"/>JOGAR NOVAMENTE</button>
+          </div>
+        </div>}
+      </div>
+    </section>
+  );
+}

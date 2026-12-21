@@ -879,6 +879,28 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     }
   }
 
+  const leaderSteps = item.steps?.filter(step => step.trim()) ?? [];
+  const leaderGuide = [
+    `ATIVIDADE: ${item.title}`,
+    `OBJETIVO: ${item.objective || item.summary}`,
+    `MATERIAIS: ${item.materials || 'Não informado; confira as instruções antes de começar.'}`,
+    item.free ? `ALTERNATIVA: ${item.free}` : '',
+    `PARTICIPANTES: ${item.people || 'Ajuste ao espaço e à dinâmica do grupo.'}`,
+    `DURAÇÃO: ${item.duration || 'Defina conforme o ritmo do grupo.'}`,
+    'ABERTURA: Explique o objetivo, apresente as regras com clareza e confirme se todos entenderam. A participação deve ser voluntária.',
+    ...(leaderSteps.length ? leaderSteps.map((step, index) => `${index + 1}. ${step}`) : ['ETAPAS: Consulte a descrição da atividade e organize começo, desenvolvimento e encerramento antes de iniciar.']),
+    'ENCERRAMENTO: Agradeça a participação e convide o grupo, sem obrigar ninguém, a compartilhar o que aprendeu ou percebeu.'
+  ].filter(Boolean).join('\\n');
+
+  async function copyLeaderGuide() {
+    try {
+      await navigator.clipboard.writeText(leaderGuide);
+      setFeedback('Roteiro completo copiado para você consultar durante a atividade.');
+    } catch {
+      setFeedback('Não foi possível copiar automaticamente. Você pode selecionar o roteiro na tela.');
+    }
+  }
+
   return (
     <section className="my-6 overflow-hidden rounded-2xl border border-sky-200/20 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100 shadow-lg">
       <div className="border-b border-white/10 bg-white/[0.04] p-4 sm:p-5">
@@ -929,6 +951,24 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
             <button type="button" onClick={copyPack} className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-[10px] font-bold text-white"><Copy size={14}/>Copiar todos ({pack.items.length})</button>
           </div>
           {feedback && <p className="mt-3 text-[10px] text-emerald-200" role="status">{feedback}</p>}
+        </div>
+        <div className="rounded-xl border border-sky-200/20 bg-sky-950/35 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-black tracking-widest text-sky-200">ROTEIRO DE CONDUÇÃO</p>
+              <p className="mt-1 text-[10px] text-slate-300">Um guia simples para preparar e conduzir esta atividade.</p>
+            </div>
+            <button type="button" onClick={copyLeaderGuide} className="inline-flex items-center gap-2 rounded-lg border border-sky-200/30 bg-sky-200/10 px-3 py-2 text-[10px] font-bold text-sky-100"><Copy size={13}/>Copiar roteiro</button>
+          </div>
+          <div className="mt-3 space-y-3">
+            <div><p className="text-[9px] font-black tracking-wider text-sky-200">OBJETIVO</p><p className="mt-1 text-xs leading-relaxed text-white">{item.objective || item.summary}</p></div>
+            <div><p className="text-[9px] font-black tracking-wider text-sky-200">ABERTURA SUGERIDA</p><p className="mt-1 text-xs leading-relaxed text-slate-200">“Vamos realizar uma atividade com o objetivo de {item.objective || item.summary}. Primeiro vou explicar as regras; se alguma parte não ficar clara, podemos revisar juntos.”</p></div>
+            <div>
+              <p className="text-[9px] font-black tracking-wider text-sky-200">ETAPAS DA ATIVIDADE</p>
+              {leaderSteps.length > 0 ? <ol className="mt-2 space-y-2">{leaderSteps.map((step, index) => <li key={index} className="flex gap-2 text-xs leading-relaxed text-slate-200"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-200/15 text-[10px] font-black text-sky-100">{index + 1}</span><span>{step}</span></li>)}</ol> : <p className="mt-1 text-xs leading-relaxed text-slate-300">As etapas detalhadas não estão cadastradas nesta atividade. Consulte a descrição original e confirme a sequência antes de conduzir.</p>}
+            </div>
+            <div><p className="text-[9px] font-black tracking-wider text-sky-200">ENCERRAMENTO SUGERIDO</p><p className="mt-1 text-xs leading-relaxed text-slate-200">Agradeça a participação. Se o grupo desejar, abra espaço para uma breve reflexão: “O que podemos levar desta atividade para nosso próximo encontro?”</p></div>
+          </div>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
           <p className="text-[10px] font-black text-amber-200">DICA PARA O LÍDER</p>

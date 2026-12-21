@@ -892,6 +892,7 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     activities: { id: number; title: string; duration: string }[];
     tasks: { id: number; title: string; responsible: string; done: boolean }[];
   }[]>([]);
+  const [expandedMeetingReports, setExpandedMeetingReports] = useState<number[]>([]);
   const [calendarMonth, setCalendarMonth] = useState(() => {
     const today = new Date();
     return new Date(today.getFullYear(), today.getMonth(), 1);
@@ -1117,6 +1118,55 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
 
   function removeMeetingFromAgenda(meetingId: number) {
     setSavedMeetings(current => current.filter(meeting => meeting.id !== meetingId));
+  }
+
+  function toggleMeetingReport(meetingId: number) {
+    setExpandedMeetingReports(current => current.includes(meetingId)
+      ? current.filter(id => id !== meetingId)
+      : [...current, meetingId]);
+  }
+
+  function buildMeetingReport(meeting: {
+    title: string;
+    date: string;
+    activities: { id: number; title: string; duration: string }[];
+    tasks: { id: number; title: string; responsible: string; done: boolean }[];
+  }) {
+    const completed = meeting.tasks.filter(task => task.done).length;
+    const progress = meeting.tasks.length ? Math.round((completed / meeting.tasks.length) * 100) : 0;
+    const dateLabel = meeting.date
+      ? new Date(`${meeting.date}T12:00:00`).toLocaleDateString('pt-BR')
+      : 'A definir';
+    return [
+      `RELATÓRIO DO ENCONTRO: ${meeting.title}`,
+      `Data prevista: ${dateLabel}`,
+      '',
+      'ATIVIDADES PLANEJADAS',
+      ...(meeting.activities.length
+        ? meeting.activities.map((activity, index) => `${index + 1}. ${activity.title} — duração sugerida: ${activity.duration}`)
+        : ['Nenhuma atividade cadastrada.']),
+      '',
+      `TAREFAS E RESPONSÁVEIS — ${completed}/${meeting.tasks.length} concluídas (${progress}%)`,
+      ...(meeting.tasks.length
+        ? meeting.tasks.map(task => `[${task.done ? 'x' : ' '}] ${task.title} — Responsável: ${task.responsible.trim() || 'Não definido'}`)
+        : ['Nenhuma tarefa cadastrada.']),
+      '',
+      'Relatório gerado pelo planejador local de encontros.'
+    ].join(String.fromCharCode(10));
+  }
+
+  async function copyMeetingReport(meeting: {
+    title: string;
+    date: string;
+    activities: { id: number; title: string; duration: string }[];
+    tasks: { id: number; title: string; responsible: string; done: boolean }[];
+  }) {
+    try {
+      await navigator.clipboard.writeText(buildMeetingReport(meeting));
+      setFeedback(`Relatório de “${meeting.title}” copiado.`);
+    } catch {
+      setFeedback('Não foi possível copiar o relatório automaticamente.');
+    }
   }
 
   async function copyMeetingAgenda() {
@@ -1452,10 +1502,39 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
                           <p className="mt-1 text-[9px] text-slate-400">Data: {meeting.date || 'A definir'} · {meeting.activities.length} atividade(s) · {meeting.tasks.filter(task => task.done).length}/{meeting.tasks.length} tarefa(s) concluída(s)</p>
                         </div>
                         <div className="flex flex-wrap gap-1">
+                          <button type="button" onClick={() => toggleMeetingReport(meeting.id)} aria-expanded={expandedMeetingReports.includes(meeting.id)} className="rounded-md border border-white/15 px-2 py-1 text-[9px] font-bold text-slate-200">{expandedMeetingReports.includes(meeting.id) ? 'Ocultar relatório' : 'Ver relatório'}</button>
+                          <button type="button" onClick={() => copyMeetingReport(meeting)} className="rounded-md border border-sky-200/20 px-2 py-1 text-[9px] font-bold text-sky-100">Copiar relatório</button>
                           <button type="button" onClick={() => loadMeetingFromAgenda(meeting.id)} className="rounded-md border border-sky-200/20 px-2 py-1 text-[9px] font-bold text-sky-100">Carregar para editar</button>
                           <button type="button" onClick={() => removeMeetingFromAgenda(meeting.id)} className="rounded-md px-2 py-1 text-[9px] text-rose-200">Remover</button>
                         </div>
                       </div>
+                      {expandedMeetingReports.includes(meeting.id) && (
+                        <div className="mt-3 space-y-3 rounded-lg border border-sky-200/15 bg-slate-950/45 p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-[10px] font-black tracking-wide text-sky-100">RELATÓRIO DO ENCONTRO</p>
+                            <span className="text-[9px] text-slate-400">{meeting.tasks.filter(task => task.done).length}/{meeting.tasks.length} tarefas concluídas</span>
+                          </div>
+                          <div>
+                            <p className="text-[9px] font-bold text-slate-300">ATIVIDADES E DURAÇÕES</p>
+                            {meeting.activities.length ? <ol className="mt-2 space-y-1">
+                              {meeting.activities.map((activity, activityIndex) => <li key={activity.id} className="text-[10px] text-slate-200">{activityIndex + 1}. {activity.title} <span className="text-slate-400">— {activity.duration}</span></li>)}
+                            </ol> : <p className="mt-1 text-[9px] text-slate-400">Nenhuma atividade cadastrada.</p>}
+                          </div>
+                          <div>
+                            <p className="text-[9px] font-bold text-slate-300">TAREFAS E RESPONSÁVEIS</p>
+                            {meeting.tasks.length ? <ul className="mt-2 space-y-2">
+                              {meeting.tasks.map(task => <li key={task.id} className="flex items-start gap-2 text-[10px]">
+                                <span className={task.done ? 'text-emerald-300' : 'text-amber-200'}>{task.done ? '✓' : '○'}</span>
+                                <span className="min-w-0 flex-1 text-slate-200">{task.title}<span className="block text-[9px] text-slate-400">Responsável: {task.responsible.trim() || 'Não definido'}</span></span>
+                                <span className="text-[9px] text-slate-400">{task.done ? 'Concluída' : 'Pendente'}</span>
+                              </li>)}
+                            </ul> : <p className="mt-1 text-[9px] text-slate-400">Nenhuma tarefa cadastrada.</p>}
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label={`Progresso das tarefas de ${meeting.title}`} aria-valuemin={0} aria-valuemax={meeting.tasks.length} aria-valuenow={meeting.tasks.filter(task => task.done).length}>
+                            <div className="h-full rounded-full bg-sky-200" style={{ width: meeting.tasks.length ? `${(meeting.tasks.filter(task => task.done).length / meeting.tasks.length) * 100}%` : '0%' }}/>
+                          </div>
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ol>

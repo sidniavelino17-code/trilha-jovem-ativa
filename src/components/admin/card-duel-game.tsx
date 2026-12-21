@@ -396,13 +396,15 @@ function createGame(selectedIds?: string[]): GameState {
   };
 }
 
-function CardFace({ card, compact = false, selected = false, onClick, disabled = false }: {
-  card: Card; compact?: boolean; selected?: boolean; onClick?: () => void; disabled?: boolean;
+function CardFace({ card, compact = false, selected = false, onClick, disabled = false, affordable = true }: {
+  card: Card; compact?: boolean; selected?: boolean; onClick?: () => void; disabled?: boolean; affordable?: boolean;
 }) {
   const Art = artIcons[card.art] ?? Sparkles;
   return (
     <button type="button" onClick={onClick} disabled={disabled || !onClick}
-      className={`card-forge group relative flex shrink-0 flex-col overflow-hidden rounded-xl border-2 text-left shadow-lg transition-all duration-300 ${rarityStyles[card.rarity] ?? 'border-white/20'} ${compact ? 'w-[112px] min-h-[164px]' : 'w-full min-h-[154px]'} ${selected ? 'z-10 -translate-y-2 ring-2 ring-amber-300/50 shadow-[0_0_28px_rgba(251,191,36,.55)]' : 'hover:-translate-y-1 hover:brightness-110'} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
+      aria-label={`${card.name}, ${typeLabels[card.type]}, ${card.rarity}, custo ${card.cost}${card.type === 'monster' ? `, ataque ${card.atk}, defesa ${card.def}` : ''}. ${card.description}`}
+      aria-pressed={selected}
+      className={`card-forge group relative flex shrink-0 flex-col overflow-hidden rounded-xl border-2 text-left shadow-lg transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${rarityStyles[card.rarity] ?? 'border-white/20'} ${compact ? 'w-[112px] min-h-[164px]' : 'w-full min-h-[154px]'} ${selected ? 'z-10 -translate-y-2 ring-2 ring-amber-300/50 shadow-[0_0_28px_rgba(251,191,36,.55)]' : 'hover:-translate-y-1 hover:brightness-110'} ${disabled ? 'cursor-default' : 'cursor-pointer'} ${!affordable ? 'opacity-65 saturate-75' : ''}`}
       style={{ background: 'linear-gradient(155deg,#18243d 0%,#0a1022 55%,#111a31 100%)' }}>
       <div className={`card-art relative mx-1 mt-1 overflow-hidden rounded-lg bg-gradient-to-br ${artColors[card.art] ?? typeColors[card.type]} ${compact ? 'h-[86px]' : 'h-[112px]'}`}>
         <div className="pointer-events-none absolute inset-0 opacity-45" style={{ backgroundImage: 'radial-gradient(circle at 18% 22%,rgba(255,255,255,.95) 0 1px,transparent 2px),radial-gradient(circle at 78% 30%,rgba(255,255,255,.8) 0 1px,transparent 2px),radial-gradient(circle at 62% 78%,rgba(255,255,255,.75) 0 1px,transparent 2px),linear-gradient(125deg,transparent 18%,rgba(255,255,255,.3) 48%,transparent 72%)', backgroundSize: '19px 19px,27px 27px,23px 23px,220% 100%' }} />
@@ -430,6 +432,7 @@ function CardFace({ card, compact = false, selected = false, onClick, disabled =
           <div className="absolute inset-x-[12%] top-1/2 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
           <div className="absolute left-1/2 top-[12%] h-[76%] w-px bg-gradient-to-b from-transparent via-white/25 to-transparent" />
         </div>
+        {!affordable && <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-rose-200/40 bg-slate-950/90 px-2 py-1 text-[7px] font-black tracking-wider text-rose-200 shadow-lg">ENERGIA INSUFICIENTE</span>}
         {card.rarity === 'Lendária' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-amber-100/75 shadow-[inset_0_0_30px_rgba(253,230,138,.42)]" />}
         {card.rarity === 'Épica' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-violet-100/65 shadow-[inset_0_0_24px_rgba(196,181,253,.32)]" />}
         <span className="absolute left-2 top-2 rounded border border-white/35 bg-slate-950/45 px-1.5 py-0.5 text-[7px] font-black tracking-[.18em] text-white/90">{typeLabels[card.type]}</span>
@@ -454,12 +457,13 @@ function CardFace({ card, compact = false, selected = false, onClick, disabled =
 }
 
 function LifeBar({ label, hp, player }: { label: string; hp: number; player?: boolean }) {
+  const percentage = Math.max(0, Math.min(100, hp / 4000 * 100));
   return <div className="min-w-0 flex-1">
     <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-300">
-      <span>{label}</span><span className={player ? 'text-emerald-300' : 'text-rose-300'}>{hp.toLocaleString('pt-BR')} PV</span>
+      <span>{label}</span><span className={player ? 'text-sky-200' : 'text-rose-300'}>{hp.toLocaleString('pt-BR')} PV</span>
     </div>
-    <div className="h-2.5 overflow-hidden rounded-full border border-white/10 bg-black/40">
-      <div className={`h-full rounded-full transition-all duration-500 ${player ? 'bg-gradient-to-r from-emerald-500 to-cyan-300' : 'bg-gradient-to-r from-rose-600 to-orange-300'}`} style={{ width: Math.max(0, hp / 4000 * 100) + '%' }} />
+    <div className={`h-3 overflow-hidden rounded-full border bg-black/50 p-[2px] ${player ? 'border-sky-200/40 shadow-[0_0_14px_rgba(56,189,248,.18)]' : 'border-rose-200/40 shadow-[0_0_14px_rgba(248,113,113,.18)]'}`}>
+      <div className={`h-full rounded-full transition-all duration-500 ${player ? 'bg-gradient-to-r from-blue-700 via-sky-500 to-cyan-200' : 'bg-gradient-to-r from-red-800 via-rose-500 to-orange-300'}`} style={{ width: percentage + '%' }} />
     </div>
   </div>;
 }
@@ -871,41 +875,62 @@ export function CardDuelGame() {
 
         <div className="mb-3 grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-white/10 bg-white/[.04] p-2"><span className="block text-[8px] font-bold tracking-widest text-slate-500">RODADA</span><strong className="text-lg">{game.round}</strong></div>
-          <div className="rounded-xl border border-white/10 bg-white/[.04] p-2 text-center"><span className="block text-[8px] font-bold tracking-widest text-slate-500">BARALHO</span><strong className="text-lg">{game.deck.length}</strong><span className="text-[9px] text-slate-500"> cartas</span></div>
+          <div className="rounded-xl border border-white/10 bg-white/[.04] p-2 text-center"><span className="block text-[8px] font-bold tracking-widest text-slate-500">BARALHO</span><strong className="text-lg">{game.deck.length}</strong><span className="text-[9px] text-slate-500"> cartas restantes</span><span className="mt-1 block text-[7px] font-bold tracking-wider text-cyan-200/55">PILHA DE COMPRA</span></div>
           <div className="rounded-xl border border-white/10 bg-white/[.04] p-2 text-right"><span className="block text-[8px] font-bold tracking-widest text-slate-500">VITÓRIAS</span><strong className="text-lg text-amber-200">{wins}</strong><span className="text-[9px] text-slate-500"> / {losses} derrotas</span></div>
         </div>
 
-        <div className="rounded-2xl border border-rose-300/15 bg-gradient-to-br from-rose-950/50 via-slate-900/90 to-slate-950 p-3 shadow-inner">
+        <div className="relative isolate mb-4 overflow-hidden rounded-[26px] border border-slate-500/30 p-2 shadow-[0_25px_70px_rgba(0,0,0,.55)] sm:p-3" style={{ background: 'radial-gradient(circle at 50% 0%, rgba(226,232,240,.20), transparent 24%), linear-gradient(90deg, rgba(8,35,76,.96) 0%, rgba(10,19,37,.98) 49.5%, rgba(54,12,22,.98) 50.5%, rgba(76,12,22,.96) 100%), repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 42px)' }}>
+          <div className="pointer-events-none absolute inset-0 -z-10 opacity-50" style={{ backgroundImage: 'radial-gradient(ellipse at 15% 30%, rgba(37,99,235,.35), transparent 42%), radial-gradient(ellipse at 85% 30%, rgba(220,38,38,.34), transparent 42%), repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,255,255,.025) 23px 24px)' }}/>
+          <div className="relative mb-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/35 px-3 py-2">
+            <div className="flex min-w-0 items-center gap-2 text-sky-200"><Shield size={18}/><span className="truncate text-[9px] font-black tracking-[.2em] sm:text-[10px]">BASTIÃO AZUL · VOCÊ</span></div>
+            <div className="flex shrink-0 flex-col items-center rounded-xl border border-amber-200/30 bg-black/55 px-3 py-1.5 shadow-[0_0_18px_rgba(251,191,36,.10)]">
+              <span className="text-[8px] font-black tracking-[.22em] text-amber-100 sm:text-[9px]">ARENA DO ÉTER</span>
+              <span className="mt-0.5 flex items-center gap-1.5 text-[7px] font-bold tracking-[.16em] text-slate-300"><span className={`h-1.5 w-1.5 rounded-full ${game.turn === 'player' ? 'bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,.9)]' : game.turn === 'enemy' ? 'bg-rose-300 shadow-[0_0_8px_rgba(253,164,175,.9)]' : 'bg-slate-500'}`}/>{game.turn === 'player' ? 'SEU TURNO' : game.turn === 'enemy' ? 'TURNO DO RIVAL' : 'DUELO ENCERRADO'} · RODADA {game.round}</span>
+            </div>
+            <div className="flex min-w-0 items-center gap-2 text-rose-200"><span className="truncate text-[9px] font-black tracking-[.2em] sm:text-[10px]">GUARDIÃO SOMBRIO</span><Orbit size={18}/></div>
+          </div>
+          <div className="relative grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-3">
+        <div className="order-2 rounded-2xl border border-rose-300/30 bg-black/30 p-3 shadow-inner lg:order-2">
           <div className="mb-2 flex items-center gap-2"><div className="rounded-lg bg-rose-400/15 p-1.5 text-rose-200"><Orbit size={16}/></div><div className="min-w-0 flex-1"><p className="text-[10px] font-black tracking-[.2em] text-rose-200">RIVAL · GUARDIÃO SOMBRIO</p><p className="text-[9px] text-slate-500">Oponente controlado pelo jogo</p></div><span className="rounded-full border border-rose-200/20 bg-rose-300/10 px-2 py-1 text-[9px] font-bold text-rose-200">OPONENTE</span></div>
           <LifeBar label="Pontos de vida" hp={game.enemyHp}/>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {game.enemyField.map((card, index) => <div key={index} className="flex min-h-[118px] items-center justify-center rounded-xl border border-dashed border-rose-200/20 bg-black/20 p-1">
-              {card ? <CardFace card={card} compact disabled/> : <div className="text-center text-[9px] font-bold tracking-widest text-rose-100/20"><Shield size={22} className="mx-auto mb-1"/>ZONA {index + 1}</div>}
+          <div className="mb-2 mt-4 flex items-center justify-between text-[8px] font-black tracking-[.2em] text-rose-200/70"><span>ZONA DE MONSTROS</span><span>{game.enemyField.filter(Boolean).length}/3 OCUPADAS</span></div>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {game.enemyField.map((card, index) => <div key={index} className="relative isolate flex min-h-[190px] flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-rose-200/30 bg-gradient-to-br from-rose-950/35 via-black/35 to-slate-950/60 p-1 shadow-[inset_0_0_22px_rgba(244,63,94,.08)]">
+              {card ? <><div className="pointer-events-none absolute inset-2 rounded-lg bg-rose-500/10 blur-xl"/><CardFace card={card} compact disabled/><span className="mt-1 rounded-full border border-rose-200/25 bg-rose-950/70 px-2 py-0.5 text-[7px] font-black tracking-[.16em] text-rose-100">{card.stance === 'defense' ? 'POSIÇÃO DE DEFESA' : 'POSIÇÃO DE ATAQUE'}</span></> : <div className="text-center text-[9px] font-bold tracking-widest text-rose-100/30"><Shield size={22} className="mx-auto mb-1"/>ZONA {index + 1}<span className="mt-1 block text-[7px] text-rose-200/30">ESPAÇO LIVRE</span></div>}
             </div>)}
           </div>
         </div>
 
-        <div className="my-2 flex items-center justify-center gap-3 text-[9px] font-black tracking-[.24em] text-amber-200/60"><span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-200/30"/><Swords size={15}/> CAMPO DE DUELO <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-200/30"/></div>
+        <div className="order-3 my-2 flex items-center justify-center gap-3 text-[9px] font-black tracking-[.24em] text-amber-200/60 lg:hidden"><span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-200/30"/><Swords size={15}/> CAMPO DE DUELO <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-200/30"/></div>
 
-        <div className="rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-950/40 via-slate-900/90 to-slate-950 p-3 shadow-inner">
-          <div className="mb-2 flex items-center gap-2"><div className="rounded-lg bg-emerald-300/15 p-1.5 text-emerald-200"><Shield size={16}/></div><div className="min-w-0 flex-1"><p className="text-[10px] font-black tracking-[.2em] text-emerald-200">SEU CAMPO · ESTRATEGISTA</p><p className="text-[9px] text-slate-500">Prepare sua linha de defesa e ataque</p></div><span className="rounded-full border border-emerald-200/20 bg-emerald-300/10 px-2 py-1 text-[9px] font-bold text-emerald-200">VOCÊ</span></div>
+        <div className="order-1 rounded-2xl border border-sky-300/30 bg-black/30 p-3 shadow-inner lg:order-1">
+          <div className="mb-2 flex items-center gap-2"><div className="rounded-lg bg-sky-300/15 p-1.5 text-sky-200"><Shield size={16}/></div><div className="min-w-0 flex-1"><p className="text-[10px] font-black tracking-[.2em] text-sky-200">SEU CAMPO · ESTRATEGISTA</p><p className="text-[9px] text-slate-500">Prepare sua linha de defesa e ataque</p></div><span className="rounded-full border border-sky-200/20 bg-sky-300/10 px-2 py-1 text-[9px] font-bold text-sky-200">VOCÊ</span></div>
           <LifeBar label="Pontos de vida" hp={game.playerHp} player/>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {game.playerField.map((card, index) => <div key={index} className="flex min-h-[118px] flex-col items-center justify-center rounded-xl border border-dashed border-emerald-200/20 bg-black/20 p-1">
-              {card ? <><CardFace card={card} compact disabled/><div className="mt-1 grid w-full grid-cols-2 gap-1"><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => toggleStance(index)} className="rounded-lg bg-sky-500/15 px-1 py-1.5 text-[8px] font-black text-sky-100 disabled:opacity-35">{card.stance === 'defense' ? 'EM DEFESA' : 'EM ATAQUE'}</button><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => attackWith(index)} className="flex items-center justify-center gap-1 rounded-lg bg-rose-500/15 px-1 py-1.5 text-[9px] font-black text-rose-200 disabled:opacity-35"><Swords size={11}/>{game.attacked.includes(index) ? 'ATACOU' : 'ATACAR'}</button></div></> : <div className="text-center text-[9px] font-bold tracking-widest text-emerald-100/20"><Plus size={22} className="mx-auto mb-1"/>ZONA {index + 1}</div>}
+          <div className="mb-2 mt-4 flex items-center justify-between text-[8px] font-black tracking-[.2em] text-sky-200/80"><span>ZONA DE MONSTROS</span><span>{monstersOnField}/3 OCUPADAS</span></div>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {game.playerField.map((card, index) => <div key={index} className="relative isolate flex min-h-[190px] flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-sky-200/35 bg-gradient-to-br from-blue-950/40 via-black/35 to-slate-950/60 p-1 shadow-[inset_0_0_22px_rgba(56,189,248,.09)]">
+              {card ? <><div className="pointer-events-none absolute inset-2 rounded-lg bg-sky-500/10 blur-xl"/><CardFace card={card} compact disabled/><div className="mt-1 grid w-full grid-cols-2 gap-1"><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => toggleStance(index)} className="rounded-lg bg-sky-500/15 px-1 py-1.5 text-[8px] font-black text-sky-100 disabled:opacity-35">{card.stance === 'defense' ? 'EM DEFESA' : 'EM ATAQUE'}</button><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => attackWith(index)} className="flex items-center justify-center gap-1 rounded-lg bg-rose-500/15 px-1 py-1.5 text-[9px] font-black text-rose-200 disabled:opacity-35"><Swords size={11}/>{game.attacked.includes(index) ? 'ATACOU' : 'ATACAR'}</button></div></> : <div className="text-center text-[9px] font-bold tracking-widest text-sky-100/35"><Plus size={22} className="mx-auto mb-1"/>ZONA {index + 1}<span className="mt-1 block text-[7px] text-sky-200/35">ESPAÇO LIVRE</span></div>}
             </div>)}
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {game.traps.map((card, index) => <div key={index} className="flex min-h-[42px] items-center justify-center rounded-lg border border-dashed border-violet-200/20 bg-violet-950/20 px-1 text-center">
-              {card ? <span className="flex items-center gap-1 text-[9px] font-bold text-violet-200"><ShieldAlert size={12}/>Armadilha preparada</span> : <span className="text-[8px] font-bold tracking-widest text-violet-100/25">ZONA DE ARMADILHA</span>}
+          <div className="mb-2 mt-4 flex items-center justify-between text-[8px] font-black tracking-[.2em] text-violet-200/80"><span>ZONA DE ARMADILHAS</span><span>{game.traps.filter(Boolean).length}/3 PREPARADAS</span></div>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {game.traps.map((card, index) => <div key={index} className={`relative flex min-h-[62px] items-center justify-center overflow-hidden rounded-lg border px-1 text-center transition-all ${card ? 'border-violet-200/45 bg-gradient-to-br from-violet-900/55 via-slate-950/80 to-fuchsia-950/45 shadow-[inset_0_0_18px_rgba(167,139,250,.16),0_0_12px_rgba(139,92,246,.10)]' : 'border-dashed border-violet-200/20 bg-violet-950/20'}`}>
+              {card ? <><div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(216,180,254,.16),transparent_70%)]"/><div className="relative flex flex-col items-center gap-1"><div className="flex h-7 w-7 items-center justify-center rounded-md border border-violet-100/40 bg-violet-950/80 text-violet-100 shadow-[0_0_12px_rgba(196,181,253,.25)]"><ShieldAlert size={16}/></div><span className="text-[8px] font-black tracking-[.12em] text-violet-100">ARMADILHA OCULTA</span><span className="text-[7px] font-bold text-violet-200/55">PRONTA PARA ATIVAR</span></div></> : <span className="text-[8px] font-bold tracking-widest text-violet-100/25">ZONA {index + 1} · VAZIA</span>}
             </div>)}
           </div>
+        </div>
+          <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 lg:flex">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-amber-200/60 bg-slate-950/95 text-amber-100 shadow-[0_0_28px_rgba(251,191,36,.28)]">
+              <Swords size={30}/>
+            </div>
+          </div>
+        </div>
         </div>
 
         <div className="mt-3 rounded-2xl border border-white/10 bg-slate-900/80 p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.2em] text-amber-200">SUA MÃO</p><p className="text-[9px] text-slate-500">{game.hand.length} cartas disponíveis · {monstersOnField}/3 monstros no campo</p></div><span className="rounded-full border border-cyan-200/20 bg-cyan-300/10 px-2 py-1 text-[9px] font-black text-cyan-100"><Zap size={11} className="mr-1 inline"/>ENERGIA {game.energy}/{game.maxEnergy}</span><span className="rounded-full bg-white/5 px-2 py-1 text-[9px] font-bold text-slate-300">{game.turn === 'player' ? 'SEU TURNO' : game.turn === 'enemy' ? 'TURNO DO RIVAL' : 'DUELO ENCERRADO'}</span></div>
           <div className="flex gap-2 overflow-x-auto px-1 pb-3 pt-1">
-            {game.hand.map((card, index) => <CardFace key={card.uid} card={card} selected={selectedHand === index} onClick={() => { setSelectedHand(index); setNotice(card.name + ' selecionada. ' + card.description); }} disabled={!canPlay}/>)}
+            {game.hand.map((card, index) => <CardFace key={card.uid} card={card} affordable={card.cost <= game.energy} selected={selectedHand === index} onClick={() => { setSelectedHand(index); setNotice(card.name + ' selecionada. ' + card.description); }} disabled={!canPlay}/>)}
             {!game.hand.length && <p className="w-full py-8 text-center text-xs text-slate-500">Sua mão está vazia. Encerre o turno para comprar uma carta.</p>}
           </div>
           {selectedCard && <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/20 bg-amber-200/5 p-2">

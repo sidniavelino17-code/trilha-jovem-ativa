@@ -163,7 +163,7 @@ export function CardDuelGame() {
     [...new Set(game.usedCardIds)].forEach(id => { updated[id] = (updated[id] ?? 0) + reward; });
     setMastery(updated);
     try { window.localStorage.setItem('trilha-ether-card-mastery-v1', JSON.stringify(updated)); } catch { /* armazenamento pode estar indisponível */ }
-  }, [game.result]);
+  }, [game.result, game.usedCardIds, mastery]);
   const monstersOnField = game.playerField.filter(Boolean).length;
   function toggleStance(index: number) {
     if (!canPlay || game.attacked.includes(index)) return;

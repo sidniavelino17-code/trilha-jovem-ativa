@@ -95,6 +95,7 @@ export function PeacefulWorldGame() {
   const choppedTrees = useRef(new Set<string>());
   const minedRocks = useRef(new Set<string>());
   const interactPressed = useRef(false);
+  const npcPositions = useRef(people.map(person => ({ x: person.x * TILE, y: person.y * TILE, targetX: person.x * TILE, targetY: person.y * TILE, pauseUntil: 0, direction: 'down' as Direction })));
   const region = useRef<Region>('vila');
   const [regionLabel, setRegionLabel] = useState('Vila Serena');
   const [flowers, setFlowers] = useState(0);
@@ -403,7 +404,8 @@ export function PeacefulWorldGame() {
       if (type === 'fruit' && !fruitCollected.current.has(k)) { fruitCollected.current.add(k); setFruitCount(fruitCollected.current.size); setMessage('Você colheu uma fruta fresquinha no Pomar dos Encontros!'); return; }
       if (type === 'flower' && !collected.current.has(k)) { collected.current.add(k); setFlowers(collected.current.size); setMessage('Uma flor bonita para sua coleção!'); return; }
       if (region.current === 'caverna') { setMessage('A caverna é silenciosa. Procure os cristais brilhantes!'); return; }
-      const person = people.find(n => Math.hypot((n.x * TILE + 8) - p.x, (n.y * TILE + 16) - p.y) < 58);
+      const nearbyPersonIndex = npcPositions.current.findIndex(n => Math.hypot((n.x + 8) - p.x, (n.y + 16) - p.y) < 58);
+      const person = nearbyPersonIndex >= 0 ? people[nearbyPersonIndex] : undefined;
       if (person) { setMessage(person.name + ': “' + person.words + '”'); return; }
       if (region.current === 'vila' && p.direction === 'up' && tx === 20 && ty === 37) {
         const selectedRelationship = relationships[selectedPerson];
@@ -438,6 +440,35 @@ export function PeacefulWorldGame() {
           walkTick += dt;
         }
         p.x = Math.max(TILE, Math.min((MAP_W - 2) * TILE, p.x)); p.y = Math.max(TILE, Math.min((MAP_H - 2) * TILE, p.y));
+        // Moradores comuns passeiam lentamente por áreas livres da vila, sem atravessar obstáculos.
+        for (let i = 6; i < npcPositions.current.length; i++) {
+          const npc = npcPositions.current[i];
+          if (time >= npc.pauseUntil && Math.hypot(npc.targetX - npc.x, npc.targetY - npc.y) < 2) {
+            const tx = Math.floor(npc.x / TILE), ty = Math.floor(npc.y / TILE);
+            const options = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+            const start = (Math.floor(time / 2800) + i) % options.length;
+            let found = false;
+            for (let step = 0; step < options.length; step++) {
+              const [ox, oy] = options[(start + step) % options.length];
+              const nx = tx + ox, ny = ty + oy;
+              const tile = tileAt(nx, ny, 'vila');
+              if (Math.abs(nx - people[i].x) > 2 || Math.abs(ny - people[i].y) > 2) continue;
+              if (!['grass', 'path', 'plaza'].includes(tile) || blocked(nx * TILE, ny * TILE)) continue;
+              npc.targetX = nx * TILE; npc.targetY = ny * TILE;
+              npc.direction = ox > 0 ? 'right' : ox < 0 ? 'left' : oy > 0 ? 'down' : 'up';
+              found = true; break;
+            }
+            if (!found) npc.pauseUntil = time + 1800;
+          }
+          const ndx = npc.targetX - npc.x, ndy = npc.targetY - npc.y;
+          const distance = Math.hypot(ndx, ndy);
+          if (distance > 1) {
+            const step = Math.min(distance, 0.45 * dt);
+            const nx = npc.x + ndx / distance * step, ny = npc.y + ndy / distance * step;
+            if (!blocked(nx, ny)) { npc.x = nx; npc.y = ny; }
+            else { npc.targetX = npc.x; npc.targetY = npc.y; npc.pauseUntil = time + 1600; }
+          } else { npc.x = npc.targetX; npc.y = npc.targetY; npc.pauseUntil = time + 1600; }
+        }
         if (interactPressed.current) { interactPressed.current = false; interact(); }
         const regionWidth = region.current === 'caverna' ? 34 * TILE : MAP_W * TILE;
         const regionHeight = region.current === 'caverna' ? 24 * TILE : MAP_H * TILE;
@@ -538,11 +569,12 @@ export function PeacefulWorldGame() {
         ctx.fillStyle = '#fff0c9'; ctx.fillRect(homeX + 2, homeY - 15, 124, 12);
         ctx.fillStyle = '#557b50'; ctx.font = '7px sans-serif'; ctx.fillText('CASA COMPARTILHADA', homeX + 6, homeY - 6);
       }
-      if (region.current === 'vila') for (const n of people) {
-        const near = Math.hypot(n.x * TILE - p.x, n.y * TILE - p.y) < 95;
-        drawPerson(n.x * TILE, n.y * TILE, n.color, 'down', false);
+      if (region.current === 'vila') for (let i = 0; i < people.length; i++) {
+        const n = people[i], position = npcPositions.current[i];
+        const near = Math.hypot(position.x - p.x, position.y - p.y) < 95;
+        drawPerson(position.x, position.y, n.color, position.direction, Math.hypot(position.targetX - position.x, position.targetY - position.y) > 2);
         if (near) {
-          const nx = n.x * TILE - camera.current.x, ny = n.y * TILE - camera.current.y;
+          const nx = position.x - camera.current.x, ny = position.y - camera.current.y;
           ctx.fillStyle = '#fff8df'; ctx.fillRect(nx + 8, ny - 13, 18, 10);
           ctx.fillStyle = '#5b7754'; ctx.fillRect(nx + 15, ny - 9, 3, 3);
         }

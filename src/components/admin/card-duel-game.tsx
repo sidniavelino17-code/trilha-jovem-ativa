@@ -579,16 +579,23 @@ export function CardDuelGame() {
     const hasFireAlly = next.playerField.some(monster => monster?.element === 'Fogo');
     if (card.effect === 'heal') next.playerHp = Math.min(4000, next.playerHp + (hasLightAlly ? 1000 : 700));
     if (card.effect === 'burn') next.enemyHp = Math.max(0, next.enemyHp - (hasFireAlly ? 950 : 650));
+    let drawnCount = 0;
     if (card.effect === 'draw') {
       const drawn = next.deck.slice(0, 2);
-      next.deck = next.deck.slice(drawn.length);
+      drawnCount = drawn.length;
+      next.deck = next.deck.slice(drawnCount);
       next.hand = [...next.hand, ...drawn];
     }
     if (card.effect === 'boost') next.boost += next.playerField.some(monster => monster?.element === 'Natureza') ? 600 : 400;
     const comboMessage = card.effect === 'heal' && hasLightAlly ? ' Sinergia de Luz: cura ampliada!' : card.effect === 'burn' && hasFireAlly ? ' Sinergia de Fogo: dano ampliado!' : card.effect === 'boost' && next.playerField.some(monster => monster?.element === 'Natureza') ? ' Sinergia da Natureza: fortalecimento ampliado!' : '';
-    next = finishIfNeeded(updateLog(next, card.name + ' foi ativada. ' + card.description + comboMessage));
+    const effectDescription = card.effect === 'draw'
+      ? (drawnCount > 0 ? 'Você comprou ' + drawnCount + (drawnCount === 1 ? ' carta.' : ' cartas.') : 'Seu baralho está vazio; nenhuma carta foi comprada.')
+      : card.description;
+    next = finishIfNeeded(updateLog(next, card.name + ' foi ativada. ' + effectDescription + comboMessage));
     setGame(next);
-    setNotice(card.effect === 'draw' ? 'Duas cartas foram adicionadas à sua mão.' : 'Magia resolvida com sucesso.');
+    setNotice(card.effect === 'draw'
+      ? (drawnCount > 0 ? drawnCount + (drawnCount === 1 ? ' carta adicionada à sua mão.' : ' cartas adicionadas à sua mão.') : 'Seu baralho está vazio.')
+      : 'Magia resolvida com sucesso.');
     setSelectedHand(null);
   }
 

@@ -95,7 +95,7 @@ export function PeacefulWorldGame() {
   const choppedTrees = useRef(new Set<string>());
   const minedRocks = useRef(new Set<string>());
   const interactPressed = useRef(false);
-  const npcPositions = useRef(people.map(person => ({ x: person.x * TILE, y: person.y * TILE, targetX: person.x * TILE, targetY: person.y * TILE, pauseUntil: 0, direction: 'down' as Direction })));
+  const npcPositions = useRef(people.map(person => ({ x: person.x * TILE, y: person.y * TILE, targetX: person.x * TILE, targetY: person.y * TILE, pauseUntil: 0, direction: 'down' as Direction, route: [] as { x: number; y: number }[], routeIndex: 0, stopIndex: 0 })));
   const region = useRef<Region>('vila');
   const [regionLabel, setRegionLabel] = useState('Vila Serena');
   const [flowers, setFlowers] = useState(0);
@@ -383,6 +383,35 @@ export function PeacefulWorldGame() {
       });
     };
 
+    const findNpcPath = (startX: number, startY: number, endX: number, endY: number) => {
+      const start = { x: Math.floor(startX / TILE), y: Math.floor(startY / TILE) };
+      const goal = { x: endX, y: endY };
+      const queue = [start];
+      const previous = new Map<string, string | null>([[keyOf(start.x, start.y), null]]);
+      const directions = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+      for (let head = 0; head < queue.length; head++) {
+        const current = queue[head], currentKey = keyOf(current.x, current.y);
+        if (current.x === goal.x && current.y === goal.y) break;
+        for (const [dx, dy] of directions) {
+          const x = current.x + dx, y = current.y + dy, key = keyOf(x, y);
+          if (previous.has(key) || !['grass', 'path', 'plaza'].includes(tileAt(x, y, 'vila'))) continue;
+          if (blocked(x * TILE, y * TILE)) continue;
+          previous.set(key, currentKey);
+          queue.push({ x, y });
+        }
+      }
+      const goalKey = keyOf(goal.x, goal.y);
+      if (!previous.has(goalKey)) return [];
+      const path: { x: number; y: number }[] = [];
+      let cursor: string | null = goalKey;
+      while (cursor && cursor !== keyOf(start.x, start.y)) {
+        const [x, y] = cursor.split(',').map(Number);
+        path.unshift({ x: x * TILE, y: y * TILE });
+        cursor = previous.get(cursor) ?? null;
+      }
+      return path;
+    };
+
     const interact = () => {
       const p = player.current;
       const fx = p.x + 8 + (p.direction === 'left' ? -22 : p.direction === 'right' ? 22 : 0);
@@ -440,34 +469,42 @@ export function PeacefulWorldGame() {
           walkTick += dt;
         }
         p.x = Math.max(TILE, Math.min((MAP_W - 2) * TILE, p.x)); p.y = Math.max(TILE, Math.min((MAP_H - 2) * TILE, p.y));
-        // Moradores comuns passeiam lentamente por áreas livres da vila, sem atravessar obstáculos.
+        // Cada morador segue um pequeno roteiro entre pontos de interesse da vila.
+        const routines = [
+          [{ x: 8, y: 40 }, { x: 8, y: 36 }, { x: 16, y: 35 }, { x: 16, y: 29 }],
+          [{ x: 30, y: 42 }, { x: 30, y: 36 }, { x: 25, y: 34 }],
+          [{ x: 56, y: 27 }, { x: 55, y: 22 }, { x: 55, y: 20 }],
+          [{ x: 76, y: 12 }, { x: 70, y: 20 }, { x: 70, y: 42 }, { x: 68, y: 43 }],
+        ];
         for (let i = 6; i < npcPositions.current.length; i++) {
           const npc = npcPositions.current[i];
-          if (time >= npc.pauseUntil && Math.hypot(npc.targetX - npc.x, npc.targetY - npc.y) < 2) {
-            const tx = Math.floor(npc.x / TILE), ty = Math.floor(npc.y / TILE);
-            const options = [[0, 1], [1, 0], [0, -1], [-1, 0]];
-            const start = (Math.floor(time / 2800) + i) % options.length;
-            let found = false;
-            for (let step = 0; step < options.length; step++) {
-              const [ox, oy] = options[(start + step) % options.length];
-              const nx = tx + ox, ny = ty + oy;
-              const tile = tileAt(nx, ny, 'vila');
-              if (Math.abs(nx - people[i].x) > 2 || Math.abs(ny - people[i].y) > 2) continue;
-              if (!['grass', 'path', 'plaza'].includes(tile) || blocked(nx * TILE, ny * TILE)) continue;
-              npc.targetX = nx * TILE; npc.targetY = ny * TILE;
-              npc.direction = ox > 0 ? 'right' : ox < 0 ? 'left' : oy > 0 ? 'down' : 'up';
-              found = true; break;
+          if (time < npc.pauseUntil) continue;
+          if (npc.routeIndex >= npc.route.length) {
+            const stops = routines[i - 6];
+            let path: { x: number; y: number }[] = [];
+            for (let attempt = 0; attempt < stops.length; attempt++) {
+              const stop = stops[npc.stopIndex % stops.length];
+              npc.stopIndex = (npc.stopIndex + 1) % stops.length;
+              path = findNpcPath(npc.x, npc.y, stop.x, stop.y);
+              if (path.length) break;
             }
-            if (!found) npc.pauseUntil = time + 1800;
+            npc.route = path;
+            npc.routeIndex = 0;
+            if (!path.length) { npc.pauseUntil = time + 2400; continue; }
           }
-          const ndx = npc.targetX - npc.x, ndy = npc.targetY - npc.y;
+          const next = npc.route[npc.routeIndex];
+          const ndx = next.x - npc.x, ndy = next.y - npc.y;
           const distance = Math.hypot(ndx, ndy);
-          if (distance > 1) {
-            const step = Math.min(distance, 0.45 * dt);
+          if (distance <= 1) {
+            npc.x = next.x; npc.y = next.y; npc.routeIndex++;
+            if (npc.routeIndex >= npc.route.length) npc.pauseUntil = time + 2600;
+          } else {
+            npc.direction = Math.abs(ndx) > Math.abs(ndy) ? (ndx > 0 ? 'right' : 'left') : (ndy > 0 ? 'down' : 'up');
+            const step = Math.min(distance, 0.55 * dt);
             const nx = npc.x + ndx / distance * step, ny = npc.y + ndy / distance * step;
             if (!blocked(nx, ny)) { npc.x = nx; npc.y = ny; }
-            else { npc.targetX = npc.x; npc.targetY = npc.y; npc.pauseUntil = time + 1600; }
-          } else { npc.x = npc.targetX; npc.y = npc.targetY; npc.pauseUntil = time + 1600; }
+            else { npc.route = []; npc.routeIndex = 0; npc.pauseUntil = time + 1800; }
+          }
         }
         if (interactPressed.current) { interactPressed.current = false; interact(); }
         const regionWidth = region.current === 'caverna' ? 34 * TILE : MAP_W * TILE;

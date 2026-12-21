@@ -162,6 +162,8 @@ export function CardDuelGame() {
       }
       const saved = window.localStorage.getItem('trilha-ether-card-mastery-v1');
       if (saved) setMastery(JSON.parse(saved) as CardMastery);
+      const savedShards = Number(window.localStorage.getItem('trilha-ether-shards-v1') ?? '0');
+      if (Number.isFinite(savedShards) && savedShards >= 0) setShards(savedShards);
     } catch { setMastery({}); }
   }, []);
 
@@ -171,6 +173,12 @@ export function CardDuelGame() {
     if (game.result === 'victory') setWins(value => value + 1);
     if (game.result === 'defeat') setLosses(value => value + 1);
     const reward = game.result === 'victory' ? 30 : 15;
+    const shardReward = game.result === 'victory' ? 100 : 25;
+    setShards(current => {
+      const total = current + shardReward;
+      try { window.localStorage.setItem('trilha-ether-shards-v1', String(total)); } catch { /* armazenamento pode estar indisponível */ }
+      return total;
+    });
     const updated = { ...mastery };
     [...new Set(game.usedCardIds)].forEach(id => { updated[id] = (updated[id] ?? 0) + reward; });
     setMastery(updated);
@@ -370,6 +378,33 @@ export function CardDuelGame() {
     setNotice('Seu turno começou. Planeje sua próxima jogada.');
   }
 
+  function openBoosterPack() {
+    if (shards < 150) {
+      setNotice('Você precisa de 150 fragmentos para abrir um pacote. Vença duelos para ganhar mais!');
+      return;
+    }
+    const rarityRoll = () => {
+      const roll = Math.random();
+      return roll < 0.55 ? 'Comum' : roll < 0.85 ? 'Rara' : roll < 0.97 ? 'Épica' : 'Lendária';
+    };
+    const revealed = Array.from({ length: 3 }, (_, index) => {
+      const rarity = rarityRoll();
+      const pool = cardLibrary.filter(card => card.rarity === rarity);
+      const fallback = cardLibrary.filter(card => card.rarity === 'Comum');
+      const chosen = (pool.length ? pool : fallback)[Math.floor(Math.random() * (pool.length || fallback.length))];
+      return { ...chosen, uid: 'pack-' + Date.now() + '-' + index };
+    });
+    const remaining = shards - 150;
+    setShards(remaining);
+    try { window.localStorage.setItem('trilha-ether-shards-v1', String(remaining)); } catch { /* armazenamento pode estar indisponível */ }
+    const updated = { ...mastery };
+    revealed.forEach(card => { updated[card.id] = (updated[card.id] ?? 0) + 20; });
+    setMastery(updated);
+    try { window.localStorage.setItem('trilha-ether-card-mastery-v1', JSON.stringify(updated)); } catch { /* armazenamento pode estar indisponível */ }
+    setPackReveal(revealed);
+    setNotice('Pacote aberto! Cada carta revelada recebeu 20 XP de maestria.');
+  }
+
   function toggleDeckCard(id: string) {
     setSelectedDeckIds(current => {
       const exists = current.includes(id);
@@ -478,6 +513,15 @@ export function CardDuelGame() {
             <p className="min-h-8 flex-1 text-[10px] leading-relaxed text-slate-400" role="status">{notice}</p>
             <button type="button" onClick={endTurn} disabled={!canPlay} className="rounded-xl border border-cyan-200/25 bg-cyan-300/10 px-4 py-2.5 text-[10px] font-black tracking-wider text-cyan-100 transition hover:bg-cyan-300/20 disabled:opacity-35">ENCERRAR TURNO <ArrowUpRight size={13} className="ml-1 inline"/></button>
           </div>
+        </div>
+
+        <div className="mt-3 rounded-2xl border border-violet-200/20 bg-gradient-to-br from-violet-950/35 to-slate-950 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0"><p className="text-[10px] font-black tracking-[.2em] text-violet-200">LOJA · PACOTES DO ÉTER</p><p className="mt-1 text-[9px] text-slate-400">Ganhe fragmentos nos duelos e abra pacotes com 3 cartas surpresa.</p><p className="mt-2 text-sm font-black text-amber-200">◆ {shards} fragmentos</p></div>
+            <button type="button" onClick={openBoosterPack} disabled={shards < 150} className="rounded-xl border border-violet-200/30 bg-violet-300/15 px-4 py-3 text-[10px] font-black text-violet-100 disabled:cursor-not-allowed disabled:opacity-40">ABRIR PACOTE · 150 ◆</button>
+          </div>
+          {packReveal.length > 0 && <div className="mt-3 rounded-xl border border-amber-200/20 bg-black/25 p-2"><div className="mb-2 flex items-center justify-between"><p className="text-[9px] font-black tracking-widest text-amber-200">CARTAS REVELADAS</p><button type="button" onClick={() => setPackReveal([])} className="text-[9px] font-bold text-slate-400">FECHAR</button></div><div className="grid grid-cols-3 gap-2">{packReveal.map((card, index) => <div key={card.uid} className="min-w-0"><CardFace card={card} compact disabled/><p className="mt-1 text-center text-[8px] font-bold text-emerald-200">+20 XP</p></div>)}</div></div>}
+          <p className="mt-2 text-[8px] text-slate-500">Recompensas: +100 fragmentos por vitória e +25 por participação. Os pacotes concedem cartas aleatórias da coleção atual e experiência de maestria.</p>
         </div>
 
         <div className="mt-3 rounded-2xl border border-amber-200/15 bg-amber-200/[.04] p-3">

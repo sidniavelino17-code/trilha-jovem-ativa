@@ -494,6 +494,11 @@ export function PeacefulWorldGame() {
         ctx.fillStyle = '#9bcbd4'; ctx.fillRect(x + 12, y + 34, 10, 10); ctx.fillRect(x + h.w * TILE - 22, y + 34, 10, 10);
         ctx.fillStyle = '#fff0c9'; ctx.fillRect(x + 4, y + h.h * TILE - 5, h.w * TILE - 8, 4);
       }
+      if (region.current === 'vila') {
+        const homeX = 18 * TILE - camera.current.x, homeY = 34 * TILE - camera.current.y;
+        ctx.fillStyle = '#fff0c9'; ctx.fillRect(homeX + 2, homeY - 15, 124, 12);
+        ctx.fillStyle = '#557b50'; ctx.font = '7px sans-serif'; ctx.fillText('CASA COMPARTILHADA', homeX + 6, homeY - 6);
+      }
       if (region.current === 'vila') for (const n of people) {
         const near = Math.hypot(n.x * TILE - p.x, n.y * TILE - p.y) < 95;
         drawPerson(n.x * TILE, n.y * TILE, n.color, 'down', false);

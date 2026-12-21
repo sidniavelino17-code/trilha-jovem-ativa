@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { extraActivityMaterials } from '@/lib/activity-materials-expansion';
 import { BookOpen, Brain, Copy, Lightbulb, MessageCircle, Mic, Puzzle, Search, Shuffle, Sparkles, Theater, Users, Calculator, Quote } from 'lucide-react';
 
 type ActivityInput = {
@@ -733,6 +734,12 @@ const packs: Record<PackKey, { title: string; description: string; items: string
     ]
   },
 };
+
+// Complementa o acervo principal com materiais adicionais por categoria.
+for (const [key, items] of Object.entries(extraActivityMaterials)) {
+  const pack = packs[key as PackKey];
+  if (pack) pack.items.push(...items);
+}
 
 const packLabels: { key: PackKey; label: string; icon: typeof Mic }[] = [
   { key: 'tongueTwisters', label: 'Trava-línguas', icon: Mic },

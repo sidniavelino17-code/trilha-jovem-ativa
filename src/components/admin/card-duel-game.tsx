@@ -454,12 +454,13 @@ function CardFace({ card, compact = false, selected = false, onClick, disabled =
 }
 
 function LifeBar({ label, hp, player }: { label: string; hp: number; player?: boolean }) {
+  const percentage = Math.max(0, Math.min(100, hp / 4000 * 100));
   return <div className="min-w-0 flex-1">
     <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-300">
-      <span>{label}</span><span className={player ? 'text-emerald-300' : 'text-rose-300'}>{hp.toLocaleString('pt-BR')} PV</span>
+      <span>{label}</span><span className={player ? 'text-sky-200' : 'text-rose-300'}>{hp.toLocaleString('pt-BR')} PV</span>
     </div>
-    <div className="h-2.5 overflow-hidden rounded-full border border-white/10 bg-black/40">
-      <div className={`h-full rounded-full transition-all duration-500 ${player ? 'bg-gradient-to-r from-emerald-500 to-cyan-300' : 'bg-gradient-to-r from-rose-600 to-orange-300'}`} style={{ width: Math.max(0, hp / 4000 * 100) + '%' }} />
+    <div className={`h-3 overflow-hidden rounded-full border bg-black/50 p-[2px] ${player ? 'border-sky-200/40 shadow-[0_0_14px_rgba(56,189,248,.18)]' : 'border-rose-200/40 shadow-[0_0_14px_rgba(248,113,113,.18)]'}`}>
+      <div className={`h-full rounded-full transition-all duration-500 ${player ? 'bg-gradient-to-r from-blue-700 via-sky-500 to-cyan-200' : 'bg-gradient-to-r from-red-800 via-rose-500 to-orange-300'}`} style={{ width: percentage + '%' }} />
     </div>
   </div>;
 }
@@ -886,7 +887,8 @@ export function CardDuelGame() {
         <div className="order-2 rounded-2xl border border-rose-300/30 bg-black/30 p-3 shadow-inner lg:order-2">
           <div className="mb-2 flex items-center gap-2"><div className="rounded-lg bg-rose-400/15 p-1.5 text-rose-200"><Orbit size={16}/></div><div className="min-w-0 flex-1"><p className="text-[10px] font-black tracking-[.2em] text-rose-200">RIVAL · GUARDIÃO SOMBRIO</p><p className="text-[9px] text-slate-500">Oponente controlado pelo jogo</p></div><span className="rounded-full border border-rose-200/20 bg-rose-300/10 px-2 py-1 text-[9px] font-bold text-rose-200">OPONENTE</span></div>
           <LifeBar label="Pontos de vida" hp={game.enemyHp}/>
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="mb-2 mt-4 flex items-center justify-between text-[8px] font-black tracking-[.2em] text-rose-200/70"><span>ZONA DE MONSTROS</span><span>{game.enemyField.filter(Boolean).length}/3 OCUPADAS</span></div>
+          <div className="mt-2 grid grid-cols-3 gap-2">
             {game.enemyField.map((card, index) => <div key={index} className="flex min-h-[118px] items-center justify-center rounded-xl border border-dashed border-rose-200/20 bg-black/20 p-1">
               {card ? <CardFace card={card} compact disabled/> : <div className="text-center text-[9px] font-bold tracking-widest text-rose-100/20"><Shield size={22} className="mx-auto mb-1"/>ZONA {index + 1}</div>}
             </div>)}
@@ -898,12 +900,14 @@ export function CardDuelGame() {
         <div className="order-1 rounded-2xl border border-sky-300/30 bg-black/30 p-3 shadow-inner lg:order-1">
           <div className="mb-2 flex items-center gap-2"><div className="rounded-lg bg-sky-300/15 p-1.5 text-sky-200"><Shield size={16}/></div><div className="min-w-0 flex-1"><p className="text-[10px] font-black tracking-[.2em] text-sky-200">SEU CAMPO · ESTRATEGISTA</p><p className="text-[9px] text-slate-500">Prepare sua linha de defesa e ataque</p></div><span className="rounded-full border border-sky-200/20 bg-sky-300/10 px-2 py-1 text-[9px] font-bold text-sky-200">VOCÊ</span></div>
           <LifeBar label="Pontos de vida" hp={game.playerHp} player/>
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="mb-2 mt-4 flex items-center justify-between text-[8px] font-black tracking-[.2em] text-sky-200/80"><span>ZONA DE MONSTROS</span><span>{monstersOnField}/3 OCUPADAS</span></div>
+          <div className="mt-2 grid grid-cols-3 gap-2">
             {game.playerField.map((card, index) => <div key={index} className="flex min-h-[118px] flex-col items-center justify-center rounded-xl border border-dashed border-sky-200/30 bg-black/20 p-1">
               {card ? <><CardFace card={card} compact disabled/><div className="mt-1 grid w-full grid-cols-2 gap-1"><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => toggleStance(index)} className="rounded-lg bg-sky-500/15 px-1 py-1.5 text-[8px] font-black text-sky-100 disabled:opacity-35">{card.stance === 'defense' ? 'EM DEFESA' : 'EM ATAQUE'}</button><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => attackWith(index)} className="flex items-center justify-center gap-1 rounded-lg bg-rose-500/15 px-1 py-1.5 text-[9px] font-black text-rose-200 disabled:opacity-35"><Swords size={11}/>{game.attacked.includes(index) ? 'ATACOU' : 'ATACAR'}</button></div></> : <div className="text-center text-[9px] font-bold tracking-widest text-sky-100/30"><Plus size={22} className="mx-auto mb-1"/>ZONA {index + 1}</div>}
             </div>)}
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="mb-2 mt-4 flex items-center justify-between text-[8px] font-black tracking-[.2em] text-violet-200/80"><span>ZONA DE ARMADILHAS</span><span>{game.traps.filter(Boolean).length}/3 PREPARADAS</span></div>
+          <div className="mt-2 grid grid-cols-3 gap-2">
             {game.traps.map((card, index) => <div key={index} className="flex min-h-[42px] items-center justify-center rounded-lg border border-dashed border-violet-200/20 bg-violet-950/20 px-1 text-center">
               {card ? <span className="flex items-center gap-1 text-[9px] font-bold text-violet-200"><ShieldAlert size={12}/>Armadilha preparada</span> : <span className="text-[8px] font-bold tracking-widest text-violet-100/25">ZONA DE ARMADILHA</span>}
             </div>)}

@@ -269,6 +269,7 @@ export function PeacefulWorldGame() {
         if (Array.isArray(data.rocks)) minedRocks.current = new Set(data.rocks);
         if (typeof data.wood === 'number') setWood(data.wood);
         if (typeof data.stone === 'number') setStone(data.stone);
+        if (typeof data.worldElapsed === 'number') worldElapsed.current = Math.max(0, data.worldElapsed);
       }
     } catch { /* O jogo inicia normalmente sem gravação válida. */ }
   }, []);
@@ -546,7 +547,7 @@ export function PeacefulWorldGame() {
         camera.current.y += (Math.max(0, Math.min(Math.max(0, regionHeight - HEIGHT), p.y - HEIGHT / 2)) - camera.current.y) * 0.16;
         if (time - lastSave > 2500) {
           lastSave = time;
-          try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, y: p.y, flowers: [...collected.current], crystals: [...crystals.current], fruits: [...fruitCollected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: p.x, y: p.y, flowers: [...collected.current], crystals: [...crystals.current], fruits: [...fruitCollected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current, worldElapsed: worldElapsed.current })); } catch { /* armazenamento opcional */ }
         }
       }
 
@@ -734,7 +735,7 @@ export function PeacefulWorldGame() {
     player.current = { x: 8 * TILE, y: 34 * TILE, direction: 'down', moving: false };
     region.current = 'vila'; setRegionLabel('Vila Serena');
     camera.current = { x: 0, y: 0 };
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: player.current.x, y: player.current.y, flowers: [...collected.current], crystals: [...crystals.current], fruits: [...fruitCollected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current })); } catch { /* armazenamento opcional */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: player.current.x, y: player.current.y, flowers: [...collected.current], crystals: [...crystals.current], fruits: [...fruitCollected.current], trees: [...choppedTrees.current], rocks: [...minedRocks.current], wood, stone, region: region.current, worldElapsed: worldElapsed.current })); } catch { /* armazenamento opcional */ }
     setMessage('Você voltou para a Vila Serena. Seus itens continuam guardados.');
   }
 

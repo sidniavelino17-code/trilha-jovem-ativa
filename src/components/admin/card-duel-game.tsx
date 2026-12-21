@@ -700,15 +700,19 @@ export function CardDuelGame() {
         continue;
       }
 
-      const playerTarget = next.playerField.reduce((bestIndex, card, index, field) => {
-        if (!card) return bestIndex;
-        if (bestIndex < 0) return index;
-        const current = field[bestIndex];
-        if (!current) return index;
-        const currentValue = current.stance === 'defense' ? current.def : current.atk;
-        const candidateValue = card.stance === 'defense' ? card.def : card.atk;
-        return candidateValue < currentValue ? index : bestIndex;
-      }, -1);
+      const playerTargets = next.playerField
+        .map((card, index) => ({
+          card,
+          index,
+          value: card ? (card.stance === 'defense' ? card.def : card.atk) : Infinity,
+        }))
+        .filter((target): target is { card: Card; index: number; value: number } => Boolean(target.card));
+      // Primeiro procura um confronto que possa vencer; só recua para o alvo mais fraco se nenhum for favorável.
+      const winningTarget = playerTargets
+        .filter(target => enemyAttacker.atk >= target.value)
+        .sort((a, b) => a.value - b.value)[0];
+      const fallbackTarget = playerTargets.sort((a, b) => a.value - b.value)[0];
+      const playerTarget = (winningTarget ?? fallbackTarget)?.index ?? -1;
       if (playerTarget >= 0) {
         const defender = next.playerField[playerTarget];
         if (!defender) continue;

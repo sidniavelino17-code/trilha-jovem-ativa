@@ -11,6 +11,10 @@ on conflict (key) do nothing;
 
 alter table public.app_feature_flags enable row level security;
 
+revoke all on table public.app_feature_flags from anon;
+grant select, insert, update on table public.app_feature_flags to authenticated;
+grant all on table public.app_feature_flags to service_role;
+
 drop policy if exists "Authenticated users can read feature flags" on public.app_feature_flags;
 create policy "Authenticated users can read feature flags"
   on public.app_feature_flags for select

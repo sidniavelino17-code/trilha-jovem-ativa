@@ -44,11 +44,32 @@ const cardLibrary: Omit<Card, 'uid'>[] = [
   { id: 'abyss-serpent', name: 'Serpente Abissal', type: 'monster', element: 'Água', atk: 1900, def: 1800, cost: 5, rarity: 'Rara', description: 'Surge das profundezas para dominar a batalha.', art: 'water' },
   { id: 'vital-pulse', name: 'Pulso Vital', type: 'spell', element: 'Luz', atk: 0, def: 0, cost: 3, rarity: 'Rara', description: 'Uma onda de energia restaura 700 pontos de vida.', effect: 'heal', art: 'light' },
   { id: 'ancient-root-snare', name: 'Laço da Raiz Antiga', type: 'trap', element: 'Natureza', atk: 0, def: 0, cost: 3, rarity: 'Épica', description: 'Raízes místicas interrompem o próximo ataque inimigo.', effect: 'snare', art: 'nature' },
+  { id: 'thunder-roc', name: 'Roc Trovejante', type: 'monster', element: 'Raio', atk: 2100, def: 1200, cost: 5, rarity: 'Épica', description: 'Uma ave colossal que rasga as nuvens em um clarão.', art: 'zap' },
+  { id: 'moonlit-guardian', name: 'Guardião Lunar', type: 'monster', element: 'Lua', atk: 1500, def: 2200, cost: 4, rarity: 'Épica', description: 'Sua armadura prateada protege os aliados durante a noite.', art: 'moon' },
+  { id: 'mountain-titan', name: 'Titã das Montanhas', type: 'monster', element: 'Terra', atk: 2000, def: 2000, cost: 6, rarity: 'Lendária', description: 'Uma força ancestral desperta sob as montanhas.', art: 'mountain' },
+  { id: 'arcane-fox', name: 'Raposa Arcana', type: 'monster', element: 'Arcano', atk: 1400, def: 1500, cost: 3, rarity: 'Rara', description: 'Astuta guardiã dos caminhos mágicos esquecidos.', art: 'arcane' },
+  { id: 'celestial-knight', name: 'Cavaleiro Celestial', type: 'monster', element: 'Luz', atk: 2200, def: 1900, cost: 6, rarity: 'Lendária', description: 'Um campeão luminoso que nunca abandona seu posto.', art: 'crown' },
+  { id: 'crimson-mantis', name: 'Louva-a-Deus Carmesim', type: 'monster', element: 'Fogo', atk: 1900, def: 1400, cost: 4, rarity: 'Rara', description: 'Lâminas flamejantes avançam com precisão surpreendente.', art: 'target' },
+  { id: 'starfall', name: 'Chuva de Estrelas', type: 'spell', element: 'Cosmo', atk: 0, def: 0, cost: 4, rarity: 'Épica', description: 'Energia cósmica atinge o rival causando 650 de dano.', effect: 'burn', art: 'crown' },
+  { id: 'arcane-insight', name: 'Visão Arcana', type: 'spell', element: 'Arcano', atk: 0, def: 0, cost: 3, rarity: 'Rara', description: 'Revele novos caminhos: compre duas cartas.', effect: 'draw', art: 'arcane' },
+  { id: 'aegis-reflection', name: 'Égide Refletora', type: 'trap', element: 'Metal', atk: 0, def: 0, cost: 3, rarity: 'Épica', description: 'Uma barreira espelhada interrompe o ataque inimigo.', effect: 'snare', art: 'ward' },
+  { id: 'storm-prison', name: 'Prisão da Tempestade', type: 'trap', element: 'Raio', atk: 0, def: 0, cost: 3, rarity: 'Lendária', description: 'Relâmpagos prendem o atacante e anulam sua investida.', effect: 'snare', art: 'zap' },
 ];
 
 const artIcons: Record<string, LucideIcon> = {
   fire: Flame, water: Waves, nature: Leaf, wind: Orbit, crystal: Gem,
-  light: Sparkles, shadow: Orbit, metal: Shield,
+  light: Sparkles, shadow: Orbit, metal: Shield, zap: Zap, moon: Orbit,
+  mountain: Gem, arcane: WandSparkles, crown: Crown, target: Target, ward: ShieldAlert,
+};
+const artColors: Record<string, string> = {
+  fire: 'from-orange-300 via-red-600 to-rose-950', water: 'from-cyan-200 via-blue-600 to-slate-950',
+  nature: 'from-lime-200 via-emerald-600 to-green-950', wind: 'from-sky-100 via-teal-400 to-indigo-950',
+  crystal: 'from-violet-200 via-indigo-500 to-slate-950', light: 'from-yellow-100 via-amber-400 to-orange-900',
+  shadow: 'from-fuchsia-300 via-purple-800 to-slate-950', metal: 'from-slate-200 via-slate-500 to-slate-950',
+  zap: 'from-yellow-100 via-amber-400 to-indigo-950', moon: 'from-indigo-100 via-blue-500 to-violet-950',
+  mountain: 'from-stone-200 via-amber-700 to-slate-950', arcane: 'from-fuchsia-200 via-violet-600 to-indigo-950',
+  crown: 'from-amber-100 via-yellow-500 to-purple-950', target: 'from-red-200 via-rose-600 to-slate-950',
+  ward: 'from-teal-100 via-cyan-600 to-slate-950',
 };
 const typeLabels: Record<CardType, string> = { monster: 'MONSTRO', spell: 'MAGIA', trap: 'ARMADILHA' };
 const typeColors: Record<CardType, string> = {
@@ -104,8 +125,10 @@ function CardFace({ card, compact = false, selected = false, onClick, disabled =
     <button type="button" onClick={onClick} disabled={disabled || !onClick}
       className={`card-forge group relative flex shrink-0 flex-col overflow-hidden rounded-xl border-2 text-left shadow-lg transition-all duration-300 ${rarityStyles[card.rarity] ?? 'border-white/20'} ${compact ? 'w-[112px] min-h-[164px]' : 'w-full min-h-[154px]'} ${selected ? 'z-10 -translate-y-2 ring-2 ring-amber-300/50 shadow-[0_0_28px_rgba(251,191,36,.55)]' : 'hover:-translate-y-1 hover:brightness-110'} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
       style={{ background: 'linear-gradient(155deg,#18243d 0%,#0a1022 55%,#111a31 100%)' }}>
-      <div className={`card-art relative mx-1 mt-1 overflow-hidden rounded-lg bg-gradient-to-br ${typeColors[card.type]} ${compact ? 'h-[75px]' : 'h-[82px]'}`}>
-        <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(circle at 20% 20%, white 0 1px, transparent 2px), radial-gradient(circle at 70% 65%, white 0 1px, transparent 2px)', backgroundSize: '17px 17px' }} />
+      <div className={`card-art relative mx-1 mt-1 overflow-hidden rounded-lg bg-gradient-to-br ${artColors[card.art] ?? typeColors[card.type]} ${compact ? 'h-[75px]' : 'h-[82px]'}`}>
+        <div className="absolute inset-0 opacity-35" style={{ backgroundImage: 'radial-gradient(circle at 20% 20%, white 0 1px, transparent 2px), radial-gradient(circle at 70% 65%, white 0 1px, transparent 2px), linear-gradient(120deg, transparent 20%, rgba(255,255,255,.28) 48%, transparent 68%)', backgroundSize: '17px 17px, 23px 23px, 220% 100%' }} />
+        {card.rarity === 'Lendária' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-amber-100/70 shadow-[inset_0_0_24px_rgba(253,230,138,.35)]" />}
+        {card.rarity === 'Épica' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-violet-100/50 shadow-[inset_0_0_18px_rgba(196,181,253,.25)]" />}
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full border border-white/40 bg-black/15 p-3 shadow-2xl backdrop-blur-sm">
             <Art className="h-10 w-10 text-white drop-shadow-[0_3px_8px_rgba(0,0,0,.75)] transition-transform duration-500 group-hover:scale-110" strokeWidth={1.35} />

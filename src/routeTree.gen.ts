@@ -72,12 +72,13 @@ export interface FileRoutesById {
   '/pao-nosso': typeof PaoNossoRoute
   '/jornada': typeof JornadaRoute
   '/torneios': typeof TorneiosRoute
+  '/assistente-reuniao': typeof AssistenteReuniaoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios' | '/assistente-reuniao'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios'
+  to: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios' | '/assistente-reuniao'
   id: '__root__' | '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios'
   fileRoutesById: FileRoutesById
 }
@@ -114,6 +115,7 @@ declare module '@tanstack/react-router' {
     '/pao-nosso': { id: '/pao-nosso'; path: '/pao-nosso'; fullPath: '/pao-nosso'; preLoaderRoute: typeof PaoNossoRouteImport; parentRoute: typeof rootRouteImport }
     '/jornada': { id: '/jornada'; path: '/jornada'; fullPath: '/jornada'; preLoaderRoute: typeof JornadaRouteImport; parentRoute: typeof rootRouteImport }
     '/torneios': { id: '/torneios'; path: '/torneios'; fullPath: '/torneios'; preLoaderRoute: typeof TorneiosRouteImport; parentRoute: typeof rootRouteImport }
+    '/assistente-reuniao': { id: '/assistente-reuniao'; path: '/assistente-reuniao'; fullPath: '/assistente-reuniao'; preLoaderRoute: typeof AssistenteReuniaoRouteImport; parentRoute: typeof rootRouteImport }
     '/assistente-reuniao': { id: '/assistente-reuniao'; path: '/assistente-reuniao'; fullPath: '/assistente-reuniao'; preLoaderRoute: typeof AssistenteReuniaoRouteImport; parentRoute: typeof rootRouteImport }
   }
 }

@@ -56,6 +56,12 @@ export type Database = {
         Update: { id?: number; actor_id?: string; action?: "insert" | "update" | "delete"; entity_type?: string; entity_id?: string; label?: string; created_at?: string }
         Relationships: []
       }
+      member_journey_goals: {
+        Row: { id: string; user_id: string; title: string; area: "espiritualidade" | "aprendizado" | "servico" | "desenvolvimento"; target: string; completed: boolean; created_at: string; updated_at: string }
+        Insert: { id?: string; user_id: string; title: string; area: "espiritualidade" | "aprendizado" | "servico" | "desenvolvimento"; target?: string; completed?: boolean; created_at?: string; updated_at?: string }
+        Update: { id?: string; user_id?: string; title?: string; area?: "espiritualidade" | "aprendizado" | "servico" | "desenvolvimento"; target?: string; completed?: boolean; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
       member_activity_events: {
         Row: { id: number; user_id: string; event_type: string; reference_id: string; created_at: string }
         Insert: { id?: number; user_id: string; event_type: string; reference_id?: string; created_at?: string }

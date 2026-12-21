@@ -373,11 +373,19 @@ export function PeacefulWorldGame() {
         ctx.fillStyle = '#d7bd83'; ctx.fillRect(sx, sy, TILE, TILE); ctx.fillStyle = '#c6a66d';
         if (variation > 0.45) ctx.fillRect(sx + 7, sy + 8, 3, 3);
         if (variation > 0.7) ctx.fillRect(sx + 22, sy + 23, 3, 2);
+        ctx.fillStyle = '#ead5a2';
+        if (variation > 0.32) ctx.fillRect(sx + 17, sy + 5, 3, 2);
+        if (variation > 0.82) ctx.fillRect(sx + 4, sy + 25, 2, 2);
+        ctx.fillStyle = '#b89560'; ctx.fillRect(sx, sy + 31, TILE, 1);
       } else {
         ctx.fillStyle = variation > 0.5 ? '#78b96c' : '#72b365'; ctx.fillRect(sx, sy, TILE, TILE);
         ctx.fillStyle = '#9bce78';
         if (variation > 0.4) ctx.fillRect(sx + 5, sy + 7, 3, 3);
         if (variation > 0.68) ctx.fillRect(sx + 22, sy + 19, 2, 3);
+        ctx.fillStyle = '#5c9f59';
+        if (variation > 0.28) { ctx.fillRect(sx + 2, sy + 26, 2, 3); ctx.fillRect(sx + 27, sy + 5, 2, 3); }
+        ctx.fillStyle = '#b1d985';
+        if (variation > 0.76) { ctx.fillRect(sx + 15, sy + 4, 2, 2); ctx.fillRect(sx + 8, sy + 23, 2, 2); }
         if (type === 'flower') {
           ctx.fillStyle = '#43864e'; ctx.fillRect(sx + 15, sy + 17, 2, 9);
           ctx.fillStyle = ['#f3a5a7', '#f7d56c', '#d4b4e9'][Math.floor(variation * 3)];
@@ -396,10 +404,15 @@ export function PeacefulWorldGame() {
           ctx.fillStyle = '#687c83'; ctx.fillRect(sx + 8, sy + 24, 17, 3);
         }
         if (type === 'tree') {
-          ctx.fillStyle = '#80543d'; ctx.fillRect(sx + 13, sy + 16, 8, 16);
-          ctx.fillStyle = '#347c4c'; ctx.fillRect(sx + 5, sy + 7, 22, 16); ctx.fillRect(sx + 9, sy + 2, 15, 17);
-          ctx.fillStyle = '#5aa45d'; ctx.fillRect(sx + 8, sy + 5, 7, 7); ctx.fillRect(sx + 19, sy + 8, 6, 6);
-          ctx.fillStyle = '#9bce78'; ctx.fillRect(sx + 10, sy + 5, 4, 3);
+          // Copa em camadas, com contorno, sombras e pequenos brilhos de pixel.
+          ctx.fillStyle = 'rgba(38,75,43,0.22)'; ctx.fillRect(sx + 3, sy + 25, 27, 6);
+          ctx.fillStyle = '#704631'; ctx.fillRect(sx + 13, sy + 17, 8, 15);
+          ctx.fillStyle = '#4b8b4c'; ctx.fillRect(sx + 3, sy + 9, 26, 17); ctx.fillRect(sx + 7, sy + 4, 19, 19);
+          ctx.fillStyle = '#286b43'; ctx.fillRect(sx + 5, sy + 12, 22, 13); ctx.fillRect(sx + 10, sy + 3, 14, 18);
+          ctx.fillStyle = '#5aa45d'; ctx.fillRect(sx + 6, sy + 9, 7, 7); ctx.fillRect(sx + 17, sy + 6, 7, 7); ctx.fillRect(sx + 15, sy + 17, 8, 6);
+          ctx.fillStyle = '#8bc66b'; ctx.fillRect(sx + 9, sy + 7, 4, 3); ctx.fillRect(sx + 19, sy + 10, 3, 3);
+          ctx.fillStyle = '#b5dc83'; ctx.fillRect(sx + 10, sy + 8, 2, 2);
+          ctx.fillStyle = '#347447'; ctx.fillRect(sx + 4, sy + 20, 5, 3); ctx.fillRect(sx + 23, sy + 19, 4, 3);
         }
       }
     };
@@ -407,15 +420,22 @@ export function PeacefulWorldGame() {
     const drawPerson = (x: number, y: number, color: string, direction: Direction, moving: boolean) => {
       const sx = x - camera.current.x, sy = y - camera.current.y;
       const step = moving && Math.floor(walkTick / 8) % 2 ? 2 : 0;
-      ctx.fillStyle = 'rgba(45,65,48,0.2)'; ctx.fillRect(sx + 5, sy + 25, 22, 5);
-      ctx.fillStyle = '#59443b'; ctx.fillRect(sx + 8, sy + 2, 16, 8);
-      ctx.fillStyle = '#f0c49b'; ctx.fillRect(sx + 9, sy + 7, 14, 12);
-      ctx.fillStyle = color; ctx.fillRect(sx + 6, sy + 18, 20, 10);
-      ctx.fillStyle = '#394c70'; ctx.fillRect(sx + 8, sy + 27, 6, 5 + step); ctx.fillRect(sx + 19, sy + 27, 6, 5 - step);
+      // Sombra suave e sprite com contorno de um pixel para leitura nítida.
+      ctx.fillStyle = 'rgba(35,55,42,0.28)'; ctx.fillRect(sx + 4, sy + 27, 24, 5);
+      ctx.fillStyle = '#44352f'; ctx.fillRect(sx + 7, sy + 3, 18, 17);
+      ctx.fillStyle = '#6b4938'; ctx.fillRect(sx + 9, sy + 2, 14, 5);
+      ctx.fillStyle = '#f0c49b'; ctx.fillRect(sx + 9, sy + 8, 14, 11);
+      ctx.fillStyle = '#d99f7b'; ctx.fillRect(sx + 8, sy + 13, 2, 4); ctx.fillRect(sx + 22, sy + 13, 2, 4);
+      ctx.fillStyle = '#fff0d7'; ctx.fillRect(sx + 10, sy + 9, 4, 2); ctx.fillRect(sx + 18, sy + 9, 4, 2);
+      ctx.fillStyle = color; ctx.fillRect(sx + 6, sy + 18, 20, 11);
+      ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(sx + 8, sy + 19, 4, 7);
+      ctx.fillStyle = '#394c70'; ctx.fillRect(sx + 8, sy + 28, 6, 5 + step); ctx.fillRect(sx + 19, sy + 28, 6, 5 - step);
+      ctx.fillStyle = '#f1d7ae'; ctx.fillRect(sx + 7, sy + 27, 7, 2); ctx.fillRect(sx + 19, sy + 27, 7, 2);
       ctx.fillStyle = '#453b37';
-      if (direction === 'down') { ctx.fillRect(sx + 11, sy + 12, 2, 2); ctx.fillRect(sx + 19, sy + 12, 2, 2); }
-      if (direction === 'left') ctx.fillRect(sx + 10, sy + 12, 2, 2);
-      if (direction === 'right') ctx.fillRect(sx + 20, sy + 12, 2, 2);
+      if (direction === 'down') { ctx.fillRect(sx + 11, sy + 13, 2, 2); ctx.fillRect(sx + 19, sy + 13, 2, 2); }
+      if (direction === 'left') ctx.fillRect(sx + 10, sy + 13, 2, 2);
+      if (direction === 'right') ctx.fillRect(sx + 20, sy + 13, 2, 2);
+      if (direction === 'up') { ctx.fillStyle = '#2f2928'; ctx.fillRect(sx + 9, sy + 5, 14, 5); }
     };
 
     const blocked = (px: number, py: number) => {

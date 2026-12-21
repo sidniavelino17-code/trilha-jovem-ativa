@@ -109,8 +109,9 @@ export function PeacefulWorldGame() {
   const [animalCare, setAnimalCare] = useState(0);
   const [milk, setMilk] = useState(0);
   const [eggs, setEggs] = useState(0);
-  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; dating?: boolean; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number; homeStyle?: string; homeVisits?: number; celebrations?: number; plans?: number; sharedMeals?: number; homeTasks?: number; gardenCare?: number; memories?: number; listeningMoments?: number }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
+  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; dating?: boolean; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number; homeStyle?: string; homeVisits?: number; celebrations?: number; plans?: number; sharedMeals?: number; homeTasks?: number; gardenCare?: number; memories?: number; listeningMoments?: number; homeDecor?: string[] }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
   const [selectedPerson, setSelectedPerson] = useState('Lia');
+  const [homeRoom, setHomeRoom] = useState('Sala');
 
   useEffect(() => {
     try {
@@ -156,7 +157,9 @@ export function PeacefulWorldGame() {
       const plans = (person.plans ?? 0) + (action === 'plan' ? 1 : 0);
       const sharedMeals = (person.sharedMeals ?? 0) + (action === 'meal' ? 1 : 0);
       const homeTasks = (person.homeTasks ?? 0) + (action === 'homeTask' ? 1 : 0);
-      const gardenCare = (person.gardenCare ?? 0) + (action === 'garden' ? 1 : 0);\n      const memories = (person.memories ?? 0) + (action === 'memory' ? 1 : 0);\n      const listeningMoments = (person.listeningMoments ?? 0) + (action === 'listen' ? 1 : 0);
+      const gardenCare = (person.gardenCare ?? 0) + (action === 'garden' ? 1 : 0);
+      const memories = (person.memories ?? 0) + (action === 'memory' ? 1 : 0);
+      const listeningMoments = (person.listeningMoments ?? 0) + (action === 'listen' ? 1 : 0);
       const stage = married ? 'Casados' : engaged ? 'Noivos' : dating ? 'Namorando' : nextPoints >= 20 ? 'Amigos próximos' : 'Conhecidos';
       return { ...current, [selectedPerson]: { ...person, points: nextPoints, stage, dating, engaged, married, affection, notes, outings, homeVisits, celebrations, plans, sharedMeals, homeTasks, gardenCare, memories, listeningMoments } };
     });
@@ -175,7 +178,9 @@ export function PeacefulWorldGame() {
       plan: 'Vocês conversaram sobre sonhos e combinaram um novo plano para o futuro.',
       meal: 'Vocês prepararam uma refeição juntos e dividiram uma conversa tranquila.',
       homeTask: 'Vocês organizaram um cantinho da casa e dividiram as tarefas com parceria.',
-      garden: 'Vocês cuidaram das plantas do lar e deixaram o jardim mais bonito.',\n      memory: 'Vocês registraram uma lembrança especial no álbum da jornada.',\n      listen: 'Você reservou um tempo para ouvir com atenção os sonhos e sentimentos de ' + selectedPerson + '.'
+      garden: 'Vocês cuidaram das plantas do lar e deixaram o jardim mais bonito.',
+      memory: 'Vocês registraram uma lembrança especial no álbum da jornada.',
+      listen: 'Você reservou um tempo para ouvir com atenção os sonhos e sentimentos de ' + selectedPerson + '.'
     };
     setMessage(messages[action]);
   }
@@ -618,7 +623,9 @@ export function PeacefulWorldGame() {
               <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(8, 'compliment')}>🌷 Fazer um elogio gentil</button>
               <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(10, 'gift')}>🎁 Dar um presente</button>
               <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(8, 'letter')}>✉️ Escrever um bilhete</button>
-              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(8, 'support')}>🤝 Oferecer apoio</button>\n              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(6, 'listen')}>👂 Ouvir com atenção</button>\n              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(0, 'memory')}>📸 Registrar uma lembrança</button>
+              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(8, 'support')}>🤝 Oferecer apoio</button>
+              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(6, 'listen')}>👂 Ouvir com atenção</button>
+              <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(0, 'memory')}>📸 Registrar uma lembrança</button>
               <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted" onClick={() => addRelationship(12, 'date')}>🌅 Marcar um passeio</button>
             </div>
           </div>
@@ -651,7 +658,9 @@ export function PeacefulWorldGame() {
                 <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.plans ?? 0}</strong><span className="text-muted-foreground">Planos feitos</span></div>
                 <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.sharedMeals ?? 0}</strong><span className="text-muted-foreground">Refeições juntos</span></div>
                 <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.homeTasks ?? 0}</strong><span className="text-muted-foreground">Tarefas divididas</span></div>
-                <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.gardenCare ?? 0}</strong><span className="text-muted-foreground">Cuidados no jardim</span></div>\n                <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.memories ?? 0}</strong><span className="text-muted-foreground">Lembranças registradas</span></div>\n                <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.listeningMoments ?? 0}</strong><span className="text-muted-foreground">Conversas com atenção</span></div>
+                <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.gardenCare ?? 0}</strong><span className="text-muted-foreground">Cuidados no jardim</span></div>
+                <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.memories ?? 0}</strong><span className="text-muted-foreground">Lembranças registradas</span></div>
+                <div className="rounded-lg bg-background p-2"><strong className="block text-base">{relationship.listeningMoments ?? 0}</strong><span className="text-muted-foreground">Conversas com atenção</span></div>
               </div>
               {relationship.married && (
                 <div className="space-y-2">
@@ -675,6 +684,37 @@ export function PeacefulWorldGame() {
                   <div className="rounded-lg bg-background p-3">
                     <p className="font-semibold text-sm">🏡 Casa {relationship.homeStyle ?? 'Aconchegante'}</p>
                     <p className="text-xs text-muted-foreground">Estilo escolhido para representar o lar de vocês. Vocês podem mudar a decoração quando quiserem.</p>
+                  </div>
+                  <div className="space-y-3 rounded-xl border border-border bg-background p-3">
+                    <div>
+                      <p className="font-semibold text-sm">🚪 Explorar o interior da casa</p>
+                      <p className="text-xs text-muted-foreground">Escolha um cômodo para conhecer e personalize os detalhes do lar.</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {['Sala', 'Cozinha', 'Quarto', 'Jardim'].map(room => (
+                        <button key={room} type="button" aria-pressed={homeRoom === room} className={`rounded-lg border px-3 py-2 text-sm ${homeRoom === room ? 'border-primary bg-primary/10 font-semibold' : 'border-border hover:bg-muted'}`} onClick={() => setHomeRoom(room)}>
+                          {room === 'Sala' ? '🛋️' : room === 'Cozinha' ? '🍲' : room === 'Quarto' ? '🛏️' : '🌿'} {room}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="rounded-lg bg-muted/50 p-3">
+                      <p className="font-semibold text-sm">{homeRoom === 'Sala' ? '🛋️ Sala de estar' : homeRoom === 'Cozinha' ? '🍲 Cozinha' : homeRoom === 'Quarto' ? '🛏️ Quarto do casal' : '🌷 Jardim da casa'}</p>
+                      <p className="text-xs text-muted-foreground">{homeRoom === 'Sala' ? 'Um espaço para conversar, ler e receber visitas.' : homeRoom === 'Cozinha' ? 'Um cantinho para preparar refeições e compartilhar receitas.' : homeRoom === 'Quarto' ? 'Um ambiente tranquilo para descansar e organizar os planos do dia seguinte.' : 'Um espaço ao ar livre para cuidar das plantas e apreciar as flores.'}</p>
+                    </div>
+                    <div>
+                      <p className="mb-2 text-sm font-semibold">🪴 Decoração que vocês escolheram</p>
+                      <div className="flex flex-wrap gap-2">
+                        {['Sofá confortável', 'Estante de livros', 'Mesa de refeições', 'Vasos de flores', 'Luminária', 'Quadro da vila'].map(item => {
+                          const selected = (relationship.homeDecor ?? []).includes(item);
+                          return <button key={item} type="button" aria-pressed={selected} className={`rounded-lg border px-3 py-2 text-xs ${selected ? 'border-primary bg-primary/10' : 'border-border hover:bg-muted'}`} onClick={() => setRelationships(current => {
+                            const person = current[selectedPerson] ?? relationship;
+                            const decor = person.homeDecor ?? [];
+                            return { ...current, [selectedPerson]: { ...person, homeDecor: selected ? decor.filter(value => value !== item) : [...decor, item] } };
+                          })}>{selected ? '✓ ' : '+ '}{item}</button>;
+                        })}
+                      </div>
+                      <p className="mt-2 text-xs text-muted-foreground">{(relationship.homeDecor ?? []).length} item(ns) escolhido(s). A decoração fica salva para {selectedPerson}.</p>
+                    </div>
                   </div>
                   <p className="text-xs text-muted-foreground">A casa de vocês é um espaço de parceria: dividir tarefas, organizar os ambientes, conversar sobre decisões e celebrar as conquistas.</p>
                 </div>

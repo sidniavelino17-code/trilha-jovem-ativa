@@ -642,6 +642,7 @@ function AdminPage() {
       <div className="admin-section-title"><div><span className="eyebrow">RESUMO</span><h2>Visão geral</h2></div></div>
       <div className="admin-overview-row"><span><Users size={17}/></span><div><strong>Gerenciamento de membros</strong><small>Consulte contas e configure quais dinâmicas cada pessoa pode acessar.</small></div><button type="button" onClick={() => setSection('members')}>Abrir</button></div>
       <div className="admin-overview-row"><span><ClipboardList size={17}/></span><div><strong>Catálogo de atividades</strong><small>{activities.length} dinâmicas organizadas em {categories.length} categorias.</small></div></div>
+      <div className="admin-overview-row"><span><Sparkles size={17}/></span><div><strong>Assistente de reunião</strong><small>Libere ou bloqueie o botão de acesso para os membros.</small></div><button type="button" onClick={() => { setSection('meeting-assistant'); setNotice(''); }}>Configurar</button></div>
       <p className="admin-honesty-note">Os números de membros e atividades são consultados do aplicativo. A participação detalhada depende dos registros enviados pelos membros; o histórico administrativo fica na área Segurança.</p>
     </div> : <div className="admin-members-panel">
       <div className="admin-section-title"><div><span className="eyebrow">CONTAS E PERMISSÕES</span><h2>Gerenciar membros</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>

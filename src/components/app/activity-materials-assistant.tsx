@@ -875,6 +875,16 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
   const [groupSize, setGroupSize] = useState('any');
   const [resources, setResources] = useState('any');
   const [meetingTemplateKey, setMeetingTemplateKey] = useState<MeetingTemplateKey>('welcome');
+  const [plannedDate, setPlannedDate] = useState('');
+  const [plannedTitle, setPlannedTitle] = useState('Encontro do grupo');
+  const [plannedActivities, setPlannedActivities] = useState<{ id: number; title: string; duration: string }[]>([]);
+  const [plannerTasks, setPlannerTasks] = useState<{ id: number; title: string; responsible: string; done: boolean }[]>([
+    { id: 1, title: 'Confirmar local e horário', responsible: 'Organização', done: false },
+    { id: 2, title: 'Separar os materiais necessários', responsible: 'Equipe de apoio', done: false },
+    { id: 3, title: 'Revisar as instruções da atividade', responsible: 'Pessoa que conduz', done: false }
+  ]);
+  const [newPlannerTask, setNewPlannerTask] = useState('');
+  const [newTaskResponsible, setNewTaskResponsible] = useState('');
 
   const contextualSuggestion = useMemo<PackKey>(() => {
     const byGoal: Record<string, PackKey> = {
@@ -1023,6 +1033,44 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     }
   }
 
+  function addCurrentActivityToPlan() {
+    setPlannedActivities(current => [...current, {
+      id: Date.now(),
+      title: item.title,
+      duration: item.duration || 'A definir'
+    }]);
+    setFeedback('Atividade adicionada à sequência do encontro.');
+  }
+
+  function addPlannerTask() {
+    const title = newPlannerTask.trim();
+    if (!title) return;
+    setPlannerTasks(current => [...current, {
+      id: Date.now(),
+      title,
+      responsible: newTaskResponsible.trim() || 'A definir',
+      done: false
+    }]);
+    setNewPlannerTask('');
+    setNewTaskResponsible('');
+  }
+
+  function togglePlannerTask(taskId: number) {
+    setPlannerTasks(current => current.map(task =>
+      task.id === taskId ? { ...task, done: !task.done } : task
+    ));
+  }
+
+  function updatePlannerTaskResponsible(taskId: number, responsible: string) {
+    setPlannerTasks(current => current.map(task =>
+      task.id === taskId ? { ...task, responsible } : task
+    ));
+  }
+
+  function removePlannerTask(taskId: number) {
+    setPlannerTasks(current => current.filter(task => task.id !== taskId));
+  }
+
   return (
     <section className="my-6 overflow-hidden rounded-2xl border border-sky-200/20 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100 shadow-lg">
       <div className="border-b border-white/10 bg-white/[0.04] p-4 sm:p-5">
@@ -1157,6 +1205,67 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
             ))}
           </ol>
           <p className="mt-3 text-[9px] leading-relaxed text-slate-400">Modelo flexível: os tempos são estimativas. Confira os materiais e as instruções da atividade vinculada; substitua-a se não combinar com o tema.</p>
+        </div>
+        <div className="rounded-xl border border-sky-200/20 bg-slate-950/55 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-black tracking-widest text-sky-200">PLANEJADOR DO ENCONTRO</p>
+              <p className="mt-1 text-[10px] text-slate-300">Organize a data, a sequência de atividades e as responsabilidades da equipe.</p>
+            </div>
+            <span className="rounded-full bg-white/10 px-2 py-1 text-[9px] text-slate-300">Planejamento local</span>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="text-[10px] font-bold text-slate-200">Nome do encontro
+              <input value={plannedTitle} onChange={event => setPlannedTitle(event.target.value)} className="mt-1 w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white" placeholder="Ex.: Encontro de sábado"/>
+            </label>
+            <label className="text-[10px] font-bold text-slate-200">Data prevista
+              <input type="date" value={plannedDate} onChange={event => setPlannedDate(event.target.value)} className="mt-1 w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white"/>
+            </label>
+          </div>
+          <div className="mt-4 rounded-lg border border-white/10 bg-white/[0.035] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold text-white">Sequência de atividades</p>
+              <button type="button" onClick={addCurrentActivityToPlan} className="rounded-lg bg-sky-200 px-3 py-2 text-[10px] font-black text-slate-950">+ Adicionar atividade desta página</button>
+            </div>
+            {plannedActivities.length ? (
+              <ol className="mt-3 space-y-2">
+                {plannedActivities.map((activity, index) => (
+                  <li key={activity.id} className="flex items-center gap-2 rounded-lg bg-white/[0.05] p-2">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-200/15 text-[10px] font-black text-sky-100">{index + 1}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-semibold text-white">{activity.title}</p>
+                      <p className="text-[9px] text-slate-400">Duração sugerida: {activity.duration}</p>
+                    </div>
+                    <button type="button" onClick={() => setPlannedActivities(current => current.filter(entry => entry.id !== activity.id))} className="rounded px-2 py-1 text-[10px] text-rose-200" aria-label={`Remover ${activity.title}`}>Remover</button>
+                  </li>
+                ))}
+              </ol>
+            ) : <p className="mt-2 text-[10px] text-slate-400">Adicione a atividade desta página para começar a montar a ordem do encontro.</p>}
+          </div>
+          <div className="mt-4 rounded-lg border border-white/10 bg-white/[0.035] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold text-white">Tarefas e responsáveis</p>
+              <span className="text-[9px] text-slate-400">{plannerTasks.filter(task => task.done).length}/{plannerTasks.length} concluídas</span>
+            </div>
+            <div className="mt-3 space-y-2">
+              {plannerTasks.map(task => (
+                <div key={task.id} className="grid gap-2 rounded-lg bg-white/[0.05] p-2 sm:grid-cols-[minmax(0,1fr)_minmax(120px,0.7fr)_auto] sm:items-center">
+                  <label className="flex min-w-0 items-center gap-2 text-[10px] text-slate-200">
+                    <input type="checkbox" checked={task.done} onChange={() => togglePlannerTask(task.id)} className="h-4 w-4 accent-sky-200"/>
+                    <span className={task.done ? 'text-slate-500 line-through' : ''}>{task.title}</span>
+                  </label>
+                  <input value={task.responsible} onChange={event => updatePlannerTaskResponsible(task.id, event.target.value)} aria-label={`Responsável por ${task.title}`} className="w-full rounded-md border border-white/10 bg-slate-900 px-2 py-1.5 text-[10px] text-white" placeholder="Responsável"/>
+                  <button type="button" onClick={() => removePlannerTask(task.id)} className="justify-self-start rounded px-2 py-1 text-[9px] text-rose-200">Excluir</button>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(120px,0.7fr)_auto]">
+              <input value={newPlannerTask} onChange={event => setNewPlannerTask(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') addPlannerTask(); }} className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-[10px] text-white" placeholder="Nova tarefa"/>
+              <input value={newTaskResponsible} onChange={event => setNewTaskResponsible(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') addPlannerTask(); }} className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-[10px] text-white" placeholder="Responsável (opcional)"/>
+              <button type="button" onClick={addPlannerTask} disabled={!newPlannerTask.trim()} className="rounded-lg border border-sky-200/30 bg-sky-200/10 px-3 py-2 text-[10px] font-bold text-sky-100 disabled:cursor-not-allowed disabled:opacity-40">Adicionar tarefa</button>
+            </div>
+          </div>
+          <p className="mt-3 text-[9px] leading-relaxed text-slate-400">Este planejamento funciona nesta tela e ainda não é salvo em banco de dados. Ao atualizar ou sair da página, as alterações podem ser perdidas. Não há sincronização entre dispositivos nesta etapa.</p>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
           <p className="text-[10px] font-black text-amber-200">DICA PARA O LÍDER</p>

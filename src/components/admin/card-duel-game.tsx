@@ -39,6 +39,11 @@ const cardLibrary: Omit<Card, 'uid'>[] = [
   { id: 'warrior-blessing', name: 'Bênção do Guardião', type: 'spell', element: 'Natureza', atk: 0, def: 0, cost: 2, rarity: 'Comum', description: 'Seu próximo monstro recebe +400 de ataque.', effect: 'boost', art: 'nature' },
   { id: 'mirror-seal', name: 'Selo do Espelho', type: 'trap', element: 'Cristal', atk: 0, def: 0, cost: 2, rarity: 'Rara', description: 'Quando sofrer um ataque, anule-o e cause 500 de dano.', effect: 'snare', art: 'crystal' },
   { id: 'thorn-prison', name: 'Prisão de Espinhos', type: 'trap', element: 'Natureza', atk: 0, def: 0, cost: 2, rarity: 'Épica', description: 'Interrompa o ataque inimigo e cause 700 de dano.', effect: 'snare', art: 'nature' },
+  { id: 'boreal-sentinel', name: 'Sentinela Boreal', type: 'monster', element: 'Gelo', atk: 1600, def: 2100, cost: 4, rarity: 'Épica', description: 'Guardião das geleiras, firme na defesa e difícil de superar.', art: 'crystal' },
+  { id: 'solar-lion', name: 'Leão Solar', type: 'monster', element: 'Luz', atk: 2200, def: 1300, cost: 5, rarity: 'Épica', description: 'Uma fera radiante que pressiona o campo adversário.', art: 'light' },
+  { id: 'abyss-serpent', name: 'Serpente Abissal', type: 'monster', element: 'Água', atk: 1900, def: 1800, cost: 5, rarity: 'Rara', description: 'Surge das profundezas para dominar a batalha.', art: 'water' },
+  { id: 'vital-pulse', name: 'Pulso Vital', type: 'spell', element: 'Luz', atk: 0, def: 0, cost: 3, rarity: 'Rara', description: 'Uma onda de energia restaura 700 pontos de vida.', effect: 'heal', art: 'light' },
+  { id: 'ancient-root-snare', name: 'Laço da Raiz Antiga', type: 'trap', element: 'Natureza', atk: 0, def: 0, cost: 3, rarity: 'Épica', description: 'Raízes místicas interrompem o próximo ataque inimigo.', effect: 'snare', art: 'nature' },
 ];
 
 const artIcons: Record<string, LucideIcon> = {

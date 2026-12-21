@@ -529,7 +529,7 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Imagine um jogo em que respostas erradas também ajudam a equipe.",
       "Invente uma tradição semanal que estimule gratidão e colaboração."
     ]
-  }
+  },
 
   integrationPrompts: {
     title: 'Integração e conexão',

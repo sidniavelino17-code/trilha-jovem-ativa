@@ -644,18 +644,37 @@ export function CardDuelGame() {
     let next: GameState = { ...game, turn: 'enemy' };
     const emptyEnemySlot = next.enemyField.findIndex(item => item === null);
     if (emptyEnemySlot >= 0) {
+      const playerThreats = next.playerField.filter((card): card is Card => Boolean(card));
       const availableMonsters = next.enemyDeck
         .filter(card => card.type === 'monster')
-        .sort((a, b) => (b.atk + b.def * 0.35) - (a.atk + a.def * 0.35));
-      // O rival escolhe entre boas opções para não repetir sempre a carta mais forte.
-      const candidatePool = availableMonsters.slice(0, Math.min(5, availableMonsters.length));
-      const chosen = candidatePool.length
+        .map(card => {
+          const strongestThreat = playerThreats.reduce((best, threat) => {
+            const threatPower = threat.stance === 'defense' ? threat.def : threat.atk;
+            return Math.max(best, threatPower);
+          }, 0);
+          const canAttackSafely = playerThreats.some(threat =>
+            card.atk > (threat.stance === 'defense' ? threat.def : threat.atk)
+          );
+          const canDefendSafely = playerThreats.some(threat => card.def >= threat.atk);
+          const stance = !playerThreats.length || canAttackSafely || (!canDefendSafely && card.atk >= card.def)
+            ? 'attack' as const
+            : 'defense' as const;
+          const matchupValue = !playerThreats.length
+            ? card.atk * 0.7 + card.def * 0.3
+            : stance === 'attack'
+              ? card.atk - strongestThreat * 0.35 + card.def * 0.15
+              : card.def - strongestThreat * 0.2 + card.atk * 0.15;
+          return { card, stance, score: matchupValue };
+        })
+        .sort((a, b) => b.score - a.score);
+      // O rival considera o campo antes de escolher: tenta superar ameaças ou montar uma defesa útil.
+      const candidatePool = availableMonsters.slice(0, Math.min(3, availableMonsters.length));
+      const chosenOption = candidatePool.length
         ? candidatePool[Math.floor(Math.random() * candidatePool.length)]
         : undefined;
+      const chosen = chosenOption?.card;
       if (chosen) {
-        const strongestPlayer = next.playerField.filter(Boolean).reduce((best, card) => Math.max(best, card?.atk ?? 0), 0);
-        const canHoldInDefense = strongestPlayer > chosen.atk && chosen.def >= strongestPlayer;
-        const stance = canHoldInDefense ? 'defense' as const : 'attack' as const;
+        const stance = chosenOption.stance;
         const card = { ...chosen, stance };
         next.enemyDeck = next.enemyDeck.filter(item => item.uid !== chosen.uid);
         next.enemyField = next.enemyField.map((item, index) => index === emptyEnemySlot ? card : item);

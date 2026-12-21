@@ -13,6 +13,8 @@ type CurrentActivity = {
   objective: string;
   materials: string;
   duration?: string;
+  steps?: string[];
+  free?: string;
 };
 
 type MeetingBlock = {
@@ -40,6 +42,7 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
   const [groupSize, setGroupSize] = useState('medium');
   const [focus, setFocus] = useState<(typeof focusOptions)[number]['value']>('welcome');
   const [includeBible, setIncludeBible] = useState(true);
+  const [useCurrentActivity, setUseCurrentActivity] = useState(false);
   const [generatedBlocks, setGeneratedBlocks] = useState<MeetingBlock[] | null>(null);
   const [generation, setGeneration] = useState(0);
   const [feedback, setFeedback] = useState('');
@@ -74,9 +77,18 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
           ? ['creativePrompts', 'drawingChallenges']
           : ['integrationPrompts', 'cooperationChallenges'];
     const icebreaker = choose(['questions', 'integrationPrompts'], 1);
-    const mainActivity = focus === 'bible'
-      ? choose(['bibleDiscovery', 'faithPrompts'], 2)
-      : choose(mainKeys, 2);
+    const currentActivityText = [
+      currentActivity.title,
+      currentActivity.objective ? `Objetivo: ${currentActivity.objective}` : '',
+      currentActivity.summary ? `Orientação: ${currentActivity.summary}` : '',
+      currentActivity.steps?.length ? `Etapas: ${currentActivity.steps.join(' | ')}` : '',
+      currentActivity.materials ? `Materiais: ${currentActivity.materials}` : ''
+    ].filter(Boolean).join(' — ');
+    const mainActivity = useCurrentActivity && currentActivity.title
+      ? currentActivityText
+      : focus === 'bible'
+        ? choose(['bibleDiscovery', 'faithPrompts'], 2)
+        : choose(mainKeys, 2);
     const discussion = choose(['questions', 'reflectionPrompts'], 3);
     const biblePrompt = choose(['bibleDiscovery', 'faithPrompts'], 4);
     const closing = choose(['reflectionPrompts', 'faithPrompts'], 5);
@@ -128,7 +140,7 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
 
   const planText = generatedBlocks
     ? [
-        `ROTEIRO DE REUNIÃO: ${topic.trim() || 'Encontro do grupo'}`,
+        `ROTEIRO DE REUNIÃO: ${topic.trim() || focusOptions.find(option => option.value === focus)?.label || 'Encontro do grupo'}`,
         `DURAÇÃO PLANEJADA: ${duration} minutos`,
         `TAMANHO DO GRUPO: ${groupSize === 'small' ? 'Até 8 pessoas' : groupSize === 'large' ? 'Mais de 20 pessoas' : '9 a 20 pessoas'}`,
         `FOCO: ${focusOptions.find(option => option.value === focus)?.label}`,
@@ -139,8 +151,7 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
           ...(block.activity ? [`Proposta: ${block.activity}`] : []),
           ''
         ]),
-        `Atividade atualmente aberta no assistente: ${currentActivity.title}`,
-        `Materiais cadastrados para ela: ${currentActivity.materials?.trim() || 'Confira a descrição antes de usar.'}`,
+        ...(useCurrentActivity ? ['Atividade escolhida do cartão aberto no assistente: incluída na etapa principal.'] : []),
         'Observação: os tempos são estimativas e podem ser ajustados. Confira materiais, espaço e instruções antes de iniciar.'
       ].join('\n')
     : '';
@@ -193,7 +204,7 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
         {generatedBlocks && (
           <div className="space-y-3 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div><p className="text-[10px] font-black tracking-wider text-sky-100">ROTEIRO GERADO</p><p className="mt-1 text-[9px] text-slate-400">{duration} minutos planejados · {generatedBlocks.length} etapas</p></div>
+              <div><p className="text-[10px] font-black tracking-wider text-sky-100">ROTEIRO GERADO</p><p className="mt-1 text-[9px] text-slate-400">{generatedBlocks.reduce((sum, block) => sum + block.minutes, 0)} minutos distribuídos · {generatedBlocks.length} etapas</p></div>
               <button type="button" onClick={copyPlan} className="inline-flex items-center gap-2 rounded-lg border border-sky-200/25 px-3 py-2 text-[10px] font-bold text-sky-100"><Copy size={13}/>Copiar roteiro</button>
             </div>
             <ol className="space-y-2">

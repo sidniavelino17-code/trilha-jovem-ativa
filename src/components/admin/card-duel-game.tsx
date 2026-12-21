@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight, BookOpen, Crown, Flame, Gem, Leaf,
   Orbit, Plus, RefreshCw, Shield, ShieldAlert, Sparkles, Swords, Target,
@@ -13,7 +13,9 @@ type Card = {
   atk: number; def: number; cost: number; rarity: string; description: string;
   effect?: Effect; summonEffect?: 'restore' | 'eclipse'; art: string;
 };
+type CardMastery = Record<string, number>;
 type GameState = {
+  usedCardIds: string[];
   playerHp: number; enemyHp: number; energy: number; maxEnergy: number; hand: Card[]; deck: Card[];
   enemyDeck: Card[]; playerField: (Card | null)[]; enemyField: (Card | null)[];
   traps: (Card | null)[]; turn: 'player' | 'enemy' | 'ended'; round: number;
@@ -78,6 +80,7 @@ function createGame(): GameState {
   const deck = makeDeck('player');
   const enemyDeck = makeDeck('rival');
   return {
+    usedCardIds: [],
     playerHp: 4000, enemyHp: 4000, energy: 3, maxEnergy: 3, hand: deck.slice(0, 5), deck: deck.slice(5),
     enemyDeck, playerField: [null, null, null], enemyField: [null, null, null],
     traps: [null, null, null], turn: 'player', round: 1, summonUsed: false,
@@ -139,11 +142,27 @@ export function CardDuelGame() {
   const [showRules, setShowRules] = useState(false);
   const [wins, setWins] = useState(0);
   const [losses, setLosses] = useState(0);
+  const [mastery, setMastery] = useState<CardMastery>({});
+  const processedResult = useRef<string | null>(null);
   const selectedCard = selectedHand === null ? null : game.hand[selectedHand] ?? null;
 
   useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('trilha-ether-card-mastery-v1');
+      if (saved) setMastery(JSON.parse(saved) as CardMastery);
+    } catch { setMastery({}); }
+  }, []);
+
+  useEffect(() => {
+    if (!game.result || processedResult.current === game.result) return;
+    processedResult.current = game.result;
     if (game.result === 'victory') setWins(value => value + 1);
     if (game.result === 'defeat') setLosses(value => value + 1);
+    const reward = game.result === 'victory' ? 30 : 15;
+    const updated = { ...mastery };
+    [...new Set(game.usedCardIds)].forEach(id => { updated[id] = (updated[id] ?? 0) + reward; });
+    setMastery(updated);
+    try { window.localStorage.setItem('trilha-ether-card-mastery-v1', JSON.stringify(updated)); } catch { /* armazenamento pode estar indisponível */ }
   }, [game.result]);
   const monstersOnField = game.playerField.filter(Boolean).length;
   function toggleStance(index: number) {
@@ -184,8 +203,10 @@ export function CardDuelGame() {
       if (game.summonUsed) { setNotice('Você já invocou um monstro neste turno.'); return; }
       const slot = game.playerField.findIndex(item => item === null);
       if (slot < 0) { setNotice('Seu campo de monstros está cheio.'); return; }
-      const summoned = { ...card, stance: 'attack' as const, atk: card.atk + game.boost };
-      const next = { ...game, energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), playerField: game.playerField.map((item, index) => index === slot ? summoned : item), summonUsed: true, boost: 0 };
+      const cardLevel = Math.min(5, Math.floor((mastery[card.id] ?? 0) / 100) + 1);
+      const cardBonus = (cardLevel - 1) * 50;
+      const summoned = { ...card, stance: 'attack' as const, atk: card.atk + game.boost + cardBonus, def: card.def + cardBonus };
+      const next = { ...game, usedCardIds: [...game.usedCardIds, card.id], energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), playerField: game.playerField.map((item, index) => index === slot ? summoned : item), summonUsed: true, boost: 0 };
       if (summoned.summonEffect === 'restore') next.playerHp = Math.min(4000, next.playerHp + 400);
       if (summoned.summonEffect === 'eclipse') next.enemyHp = Math.max(0, next.enemyHp - 350);
       next = updateLog(next, summoned.name + ' entrou no campo!' + (summoned.summonEffect === 'restore' ? ' Sua habilidade restaurou 400 PV.' : summoned.summonEffect === 'eclipse' ? ' Sua habilidade causou 350 de dano ao rival.' : ''));
@@ -198,13 +219,13 @@ export function CardDuelGame() {
     if (card.type === 'trap') {
       const slot = game.traps.findIndex(item => item === null);
       if (slot < 0) { setNotice('Todas as zonas de armadilha estão ocupadas.'); return; }
-      const next = { ...game, energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), traps: game.traps.map((item, index) => index === slot ? card : item) };
+      const next = { ...game, usedCardIds: [...game.usedCardIds, card.id], energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), traps: game.traps.map((item, index) => index === slot ? card : item) };
       setGame(updateLog(next, 'Uma armadilha foi preparada em segredo.'));
       setNotice('Armadilha preparada. Ela será ativada quando o rival atacar.');
       setSelectedHand(null);
       return;
     }
-    let next: GameState = { ...game, energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand) };
+    let next: GameState = { ...game, usedCardIds: [...game.usedCardIds, card.id], energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand) };
     const hasLightAlly = next.playerField.some(monster => monster?.element === 'Luz');
     const hasFireAlly = next.playerField.some(monster => monster?.element === 'Fogo');
     if (card.effect === 'heal') next.playerHp = Math.min(4000, next.playerHp + (hasLightAlly ? 1000 : 700));
@@ -338,6 +359,7 @@ export function CardDuelGame() {
   }
 
   function restart() {
+    processedResult.current = null;
     setGame(createGame());
     setSelectedHand(null);
     setNotice('Novo duelo iniciado. Boa estratégia!');
@@ -414,6 +436,17 @@ export function CardDuelGame() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-h-8 flex-1 text-[10px] leading-relaxed text-slate-400" role="status">{notice}</p>
             <button type="button" onClick={endTurn} disabled={!canPlay} className="rounded-xl border border-cyan-200/25 bg-cyan-300/10 px-4 py-2.5 text-[10px] font-black tracking-wider text-cyan-100 transition hover:bg-cyan-300/20 disabled:opacity-35">ENCERRAR TURNO <ArrowUpRight size={13} className="ml-1 inline"/></button>
+          </div>
+        </div>
+
+        <div className="mt-3 rounded-2xl border border-amber-200/15 bg-amber-200/[.04] p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.2em] text-amber-200">COLEÇÃO · MESTRIA</p><p className="text-[9px] text-slate-500">Cartas usadas ganham experiência ao fim do duelo.</p></div><span className="rounded-full bg-amber-200/10 px-2 py-1 text-[9px] font-bold text-amber-100">+30 XP vitória · +15 XP participação</span></div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {cardLibrary.filter(card => card.type === 'monster').slice(0, 6).map(card => {
+              const xp = mastery[card.id] ?? 0;
+              const level = Math.min(5, Math.floor(xp / 100) + 1);
+              return <div key={card.id} className="rounded-xl border border-white/10 bg-black/20 p-2"><div className="flex items-center justify-between gap-1"><span className="truncate text-[9px] font-bold text-slate-200">{card.name}</span><span className="shrink-0 rounded bg-amber-200/10 px-1.5 py-0.5 text-[8px] font-black text-amber-100">NÍV. {level}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-amber-300 to-cyan-300" style={{ width: (level >= 5 ? 100 : xp % 100) + '%' }}/></div><p className="mt-1 text-[8px] text-slate-500">{xp} XP · {level >= 5 ? 'nível máximo' : (100 - xp % 100) + ' XP para evoluir'}</p>{level > 1 && <p className="mt-1 text-[8px] font-bold text-emerald-200">+{(level - 1) * 50} ATQ / DEF ao invocar</p>}</div>;
+            })}
           </div>
         </div>
 

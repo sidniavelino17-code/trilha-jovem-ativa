@@ -404,16 +404,25 @@ function CardFace({ card, compact = false, selected = false, onClick, disabled =
     <button type="button" onClick={onClick} disabled={disabled || !onClick}
       className={`card-forge group relative flex shrink-0 flex-col overflow-hidden rounded-xl border-2 text-left shadow-lg transition-all duration-300 ${rarityStyles[card.rarity] ?? 'border-white/20'} ${compact ? 'w-[112px] min-h-[164px]' : 'w-full min-h-[154px]'} ${selected ? 'z-10 -translate-y-2 ring-2 ring-amber-300/50 shadow-[0_0_28px_rgba(251,191,36,.55)]' : 'hover:-translate-y-1 hover:brightness-110'} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
       style={{ background: 'linear-gradient(155deg,#18243d 0%,#0a1022 55%,#111a31 100%)' }}>
-      <div className={`card-art relative mx-1 mt-1 overflow-hidden rounded-lg bg-gradient-to-br ${artColors[card.art] ?? typeColors[card.type]} ${compact ? 'h-[75px]' : 'h-[82px]'}`}>
-        <div className="absolute inset-0 opacity-35" style={{ backgroundImage: 'radial-gradient(circle at 20% 20%, white 0 1px, transparent 2px), radial-gradient(circle at 70% 65%, white 0 1px, transparent 2px), linear-gradient(120deg, transparent 20%, rgba(255,255,255,.28) 48%, transparent 68%)', backgroundSize: '17px 17px, 23px 23px, 220% 100%' }} />
-        {card.rarity === 'Lendária' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-amber-100/70 shadow-[inset_0_0_24px_rgba(253,230,138,.35)]" />}
-        {card.rarity === 'Épica' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-violet-100/50 shadow-[inset_0_0_18px_rgba(196,181,253,.25)]" />}
+      <div className={`card-art relative mx-1 mt-1 overflow-hidden rounded-lg bg-gradient-to-br ${artColors[card.art] ?? typeColors[card.type]} ${compact ? 'h-[86px]' : 'h-[112px]'}`}>
+        <div className="pointer-events-none absolute inset-0 opacity-45" style={{ backgroundImage: 'radial-gradient(circle at 18% 22%,rgba(255,255,255,.95) 0 1px,transparent 2px),radial-gradient(circle at 78% 30%,rgba(255,255,255,.8) 0 1px,transparent 2px),radial-gradient(circle at 62% 78%,rgba(255,255,255,.75) 0 1px,transparent 2px),linear-gradient(125deg,transparent 18%,rgba(255,255,255,.3) 48%,transparent 72%)', backgroundSize: '19px 19px,27px 27px,23px 23px,220% 100%' }} />
+        <div className="pointer-events-none absolute -left-8 -top-10 h-28 w-28 rounded-full border border-white/25" />
+        <div className="pointer-events-none absolute -bottom-12 -right-8 h-36 w-36 rounded-full border border-white/20" />
+        <div className="pointer-events-none absolute inset-x-3 top-3 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="rounded-full border border-white/40 bg-black/15 p-3 shadow-2xl backdrop-blur-sm">
-            <Art className="h-10 w-10 text-white drop-shadow-[0_3px_8px_rgba(0,0,0,.75)] transition-transform duration-500 group-hover:scale-110" strokeWidth={1.35} />
+          <div className="relative flex items-center justify-center">
+            <div className="absolute h-[4.6rem] w-[4.6rem] rounded-full border border-white/35 shadow-[0_0_30px_rgba(255,255,255,.25)]" />
+            <div className="absolute h-[3.8rem] w-[3.8rem] rotate-45 rounded-xl border border-white/30" />
+            <div className="relative rounded-full border border-white/60 bg-slate-950/25 p-3 shadow-2xl backdrop-blur-sm">
+              <Art className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} text-white drop-shadow-[0_3px_10px_rgba(0,0,0,.8)] transition-transform duration-500 group-hover:scale-125`} strokeWidth={1.2} />
+            </div>
           </div>
         </div>
-        <span className="absolute bottom-1 right-1 rounded bg-black/40 px-1.5 py-0.5 text-[8px] font-black tracking-widest text-white">{card.element.toUpperCase()}</span>
+        {card.rarity === 'Lendária' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-amber-100/75 shadow-[inset_0_0_30px_rgba(253,230,138,.42)]" />}
+        {card.rarity === 'Épica' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-violet-100/65 shadow-[inset_0_0_24px_rgba(196,181,253,.32)]" />}
+        <span className="absolute left-2 top-2 rounded border border-white/35 bg-slate-950/45 px-1.5 py-0.5 text-[7px] font-black tracking-[.18em] text-white/90">{typeLabels[card.type]}</span>
+        <span className="absolute bottom-1 right-1 rounded border border-white/25 bg-black/45 px-1.5 py-0.5 text-[8px] font-black tracking-widest text-white">{card.element.toUpperCase()}</span>
       </div>
       <div className="flex flex-1 flex-col px-2 pb-2 pt-1.5">
         <div className="flex items-center justify-between gap-1">

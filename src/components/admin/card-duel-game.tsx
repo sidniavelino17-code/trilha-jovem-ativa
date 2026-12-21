@@ -276,10 +276,19 @@ export function CardDuelGame() {
         next.traps = next.traps.map((item, index) => index === trapIndex ? null : item);
         next.enemyHp = Math.max(0, next.enemyHp - (trap?.id === 'thorn-prison' ? 700 : 500));
         next = updateLog(next, (trap?.name ?? 'Armadilha') + ' foi ativada! Um ataque inimigo foi anulado.');
+        if (next.enemyHp <= 0) break;
         continue;
       }
 
-      const playerTarget = next.playerField.findIndex(Boolean);
+      const playerTarget = next.playerField.reduce((bestIndex, card, index, field) => {
+        if (!card) return bestIndex;
+        if (bestIndex < 0) return index;
+        const current = field[bestIndex];
+        if (!current) return index;
+        const currentValue = current.stance === 'defense' ? current.def : current.atk;
+        const candidateValue = card.stance === 'defense' ? card.def : card.atk;
+        return candidateValue < currentValue ? index : bestIndex;
+      }, -1);
       if (playerTarget >= 0) {
         const defender = next.playerField[playerTarget];
         if (!defender) continue;

@@ -128,6 +128,7 @@ export function PeacefulWorldGame() {
   const [worldWeather, setWorldWeather] = useState('Ensolarado');
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [calendarMemories, setCalendarMemories] = useState<string[]>([]);
+  const [calendarMemoriesLoaded, setCalendarMemoriesLoaded] = useState(false);
   const weekDays = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
   const specialDays = ['Dia do Jardim', 'Feira da Vila', 'Dia da Amizade', 'Dia do Pomar', 'Feira de Artes', 'Festa das Luzes', 'Dia do Descanso'];
   const weatherDescriptions: Record<string, string> = {
@@ -147,12 +148,14 @@ export function PeacefulWorldGame() {
         if (Array.isArray(parsed)) setCalendarMemories(parsed.filter((item: unknown) => typeof item === 'string'));
       }
     } catch { /* Álbum opcional; o jogo continua normalmente. */ }
+    finally { setCalendarMemoriesLoaded(true); }
   }, []);
 
   useEffect(() => {
+    if (!calendarMemoriesLoaded) return;
     try { localStorage.setItem('trilha-mundo-sereno-memorias-v1', JSON.stringify(calendarMemories)); }
     catch { /* O álbum continua disponível durante esta sessão. */ }
-  }, [calendarMemories]);
+  }, [calendarMemories, calendarMemoriesLoaded]);
 
   function saveTodayMemory() {
     setCalendarMemories(current => current.includes(todayMemory) ? current : [...current, todayMemory]);

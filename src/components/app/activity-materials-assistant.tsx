@@ -890,7 +890,7 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     'ABERTURA: Explique o objetivo, apresente as regras com clareza e confirme se todos entenderam. A participação deve ser voluntária.',
     ...(leaderSteps.length ? leaderSteps.map((step, index) => `${index + 1}. ${step}`) : ['ETAPAS: Consulte a descrição da atividade e organize começo, desenvolvimento e encerramento antes de iniciar.']),
     'ENCERRAMENTO: Agradeça a participação e convide o grupo, sem obrigar ninguém, a compartilhar o que aprendeu ou percebeu.'
-  ].filter(Boolean).join('\\n');
+  ].filter(Boolean).join('\n');
 
   const preparationChecklist = [
     'Leia a descrição e confirme as regras antes do encontro.',
@@ -911,6 +911,13 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     timeAvailable === 'short' ? 'Pouco tempo: faça uma demonstração, uma rodada principal e um agradecimento breve.' : timeAvailable === 'long' ? 'Mais tempo: inclua demonstração, rodadas adicionais e conversa opcional no final.' : timeAvailable === 'medium' ? 'Tempo médio: reserve espaço para explicar, realizar a atividade e encerrar sem acelerar.' : 'Tempo não definido: combine um limite aproximado antes de começar e avise o grupo.'
   ];
 
+  const meetingAgenda = [
+    { stage: '1. Recepção e preparação', time: 'Antes de começar', detail: 'Receba o grupo, apresente o objetivo do encontro e confira se o espaço está pronto.', materials: item.materials?.trim() || 'Nenhum material específico cadastrado; confira a descrição.', responsible: roleSuggestions[2] || roleSuggestions[0] },
+    { stage: '2. Explicação e combinação', time: 'Breve introdução', detail: 'Explique as regras com linguagem simples, faça uma demonstração se necessário e confirme se todos compreenderam.', materials: 'Use somente os materiais já listados na atividade.', responsible: roleSuggestions[0] },
+    { stage: '3. Realização da atividade', time: item.duration || 'Ajuste ao tempo disponível', detail: leaderSteps.length ? leaderSteps.map((step, index) => `${index + 1}. ${step}`).join(' | ') : 'Siga a descrição original da atividade. As etapas detalhadas ainda não estão cadastradas neste item.', materials: item.materials?.trim() || 'Consulte a descrição original antes de iniciar.', responsible: roleSuggestions[1] || roleSuggestions[0] },
+    { stage: '4. Encerramento e acolhimento', time: 'Final do encontro', detail: 'Agradeça a participação e abra espaço para comentários voluntários. Combine os próximos passos, se houver.', materials: 'Não é necessário material adicional cadastrado.', responsible: roleSuggestions[roleSuggestions.length - 1] }
+  ];
+
   const completeLeaderPlan = [
     leaderGuide,
     '',
@@ -921,8 +928,11 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     ...roleSuggestions.map((role, index) => `${index + 1}. ${role}`),
     '',
     'ADAPTAÇÕES:',
-    ...adaptationTips.map((tip, index) => `${index + 1}. ${tip}`)
-  ].join('\\n');
+    ...adaptationTips.map((tip, index) => `${index + 1}. ${tip}`),
+    '',
+    'PROGRAMAÇÃO DO ENCONTRO:',
+    ...meetingAgenda.flatMap(block => [block.stage, `Tempo: ${block.time}`, `Orientação: ${block.detail}`, `Materiais: ${block.materials}`, `Responsável sugerido: ${block.responsible}`, ''])
+  ].join('\n');
 
   async function copyLeaderGuide() {
     try {
@@ -1016,6 +1026,23 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
             <p className="text-[9px] font-black tracking-wider text-sky-200">ADAPTAÇÕES PARA ESTE ENCONTRO</p>
             <ul className="mt-2 space-y-2">{adaptationTips.map((tip, index) => <li key={index} className="flex gap-2 text-[10px] leading-relaxed text-slate-300"><span className="text-sky-200">•</span><span>{tip}</span></li>)}</ul>
           </div>
+        </div>
+        <div className="rounded-xl border border-sky-200/20 bg-indigo-950/45 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div><p className="text-[10px] font-black tracking-widest text-sky-200">PROGRAMAÇÃO DO ENCONTRO</p><p className="mt-1 text-[10px] text-slate-300">Uma sequência sugerida e ajustável à realidade do grupo.</p></div>
+            <span className="rounded-full bg-white/10 px-2 py-1 text-[9px] font-bold text-slate-300">4 etapas</span>
+          </div>
+          <ol className="mt-3 space-y-3">
+            {meetingAgenda.map(block => (
+              <li key={block.stage} className="rounded-lg border border-white/10 bg-white/[0.04] p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold text-white">{block.stage}</p><span className="rounded-full bg-sky-200/10 px-2 py-1 text-[9px] text-sky-100">{block.time}</span></div>
+                <p className="mt-2 text-[10px] leading-relaxed text-slate-200">{block.detail}</p>
+                <p className="mt-2 text-[9px] leading-relaxed text-slate-400"><strong className="text-sky-100">Materiais:</strong> {block.materials}</p>
+                <p className="mt-1 text-[9px] text-slate-400"><strong className="text-sky-100">Responsável sugerido:</strong> {block.responsible}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-[9px] leading-relaxed text-slate-400">Os tempos são referências flexíveis, não uma regra fixa. Ajuste a programação ao tempo real, ao espaço e ao ritmo dos participantes.</p>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
           <p className="text-[10px] font-black text-amber-200">DICA PARA O LÍDER</p>

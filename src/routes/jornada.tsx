@@ -109,7 +109,10 @@ function YouthJourney() {
     { title: 'Mente afiada', description: 'Alcance 80% em um torneio.', unlocked: tournaments.some(item => item.score / Math.max(item.total, 1) >= .8), icon: Flame },
     { title: 'Constância', description: 'Participe de 5 torneios.', unlocked: tournaments.length >= 5, icon: Medal },
     { title: 'Trilha completa', description: 'Conclua todas as dinâmicas disponíveis.', unlocked: completed.length >= activities.length, icon: Award },
-  ], [completed.length, tournaments]);
+    { title: 'Planejador', description: 'Cadastre seu primeiro objetivo pessoal.', unlocked: goalList.length >= 1, icon: Target },
+    { title: 'Objetivo alcançado', description: 'Conclua seu primeiro objetivo pessoal.', unlocked: finishedGoals >= 1, icon: CheckCircle2 },
+    { title: 'Passos consistentes', description: 'Conclua 3 objetivos pessoais.', unlocked: finishedGoals >= 3, icon: Sparkles },
+  ], [completed.length, tournaments, goalList.length, finishedGoals]);
   const unlocked = achievements.filter(item => item.unlocked).length;
 
   function submitGoal(event: FormEvent<HTMLFormElement>) {

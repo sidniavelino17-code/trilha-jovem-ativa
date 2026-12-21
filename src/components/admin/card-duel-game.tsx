@@ -872,7 +872,7 @@ export function CardDuelGame() {
 
         <div className="mb-3 grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-white/10 bg-white/[.04] p-2"><span className="block text-[8px] font-bold tracking-widest text-slate-500">RODADA</span><strong className="text-lg">{game.round}</strong></div>
-          <div className="rounded-xl border border-white/10 bg-white/[.04] p-2 text-center"><span className="block text-[8px] font-bold tracking-widest text-slate-500">BARALHO</span><strong className="text-lg">{game.deck.length}</strong><span className="text-[9px] text-slate-500"> cartas</span></div>
+          <div className="rounded-xl border border-white/10 bg-white/[.04] p-2 text-center"><span className="block text-[8px] font-bold tracking-widest text-slate-500">BARALHO</span><strong className="text-lg">{game.deck.length}</strong><span className="text-[9px] text-slate-500"> cartas restantes</span><span className="mt-1 block text-[7px] font-bold tracking-wider text-cyan-200/55">PILHA DE COMPRA</span></div>
           <div className="rounded-xl border border-white/10 bg-white/[.04] p-2 text-right"><span className="block text-[8px] font-bold tracking-widest text-slate-500">VITÓRIAS</span><strong className="text-lg text-amber-200">{wins}</strong><span className="text-[9px] text-slate-500"> / {losses} derrotas</span></div>
         </div>
 
@@ -908,8 +908,8 @@ export function CardDuelGame() {
           </div>
           <div className="mb-2 mt-4 flex items-center justify-between text-[8px] font-black tracking-[.2em] text-violet-200/80"><span>ZONA DE ARMADILHAS</span><span>{game.traps.filter(Boolean).length}/3 PREPARADAS</span></div>
           <div className="mt-2 grid grid-cols-3 gap-2">
-            {game.traps.map((card, index) => <div key={index} className="flex min-h-[42px] items-center justify-center rounded-lg border border-dashed border-violet-200/20 bg-violet-950/20 px-1 text-center">
-              {card ? <span className="flex items-center gap-1 text-[9px] font-bold text-violet-200"><ShieldAlert size={12}/>Armadilha preparada</span> : <span className="text-[8px] font-bold tracking-widest text-violet-100/25">ZONA DE ARMADILHA</span>}
+            {game.traps.map((card, index) => <div key={index} className={`relative flex min-h-[62px] items-center justify-center overflow-hidden rounded-lg border px-1 text-center transition-all ${card ? 'border-violet-200/45 bg-gradient-to-br from-violet-900/55 via-slate-950/80 to-fuchsia-950/45 shadow-[inset_0_0_18px_rgba(167,139,250,.16),0_0_12px_rgba(139,92,246,.10)]' : 'border-dashed border-violet-200/20 bg-violet-950/20'}`}>
+              {card ? <><div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(216,180,254,.16),transparent_70%)]"/><div className="relative flex flex-col items-center gap-1"><div className="flex h-7 w-7 items-center justify-center rounded-md border border-violet-100/40 bg-violet-950/80 text-violet-100 shadow-[0_0_12px_rgba(196,181,253,.25)]"><ShieldAlert size={16}/></div><span className="text-[8px] font-black tracking-[.12em] text-violet-100">ARMADILHA OCULTA</span><span className="text-[7px] font-bold text-violet-200/55">PRONTA PARA ATIVAR</span></div></> : <span className="text-[8px] font-bold tracking-widest text-violet-100/25">ZONA {index + 1} · VAZIA</span>}
             </div>)}
           </div>
         </div>

@@ -191,11 +191,12 @@ function normalize(value: string) {
 
 function suggestPack(item: ActivityInput): PackKey {
   const text = normalize([item.id, item.title, item.summary, item.objective, item.materials, ...item.steps].join(' '));
+  if (/trava.?lingua|diccao|pronuncia|frase desafiadora/.test(text)) return 'tongueTwisters';
   if (/mimica|gesto|acao|maestro|representar|adivinhar/.test(text)) return 'actions';
   if (/historia|narrativa|palavra por palavra|conto/.test(text)) return 'storyStarts';
   if (/biblia|versiculo|oracao|fe e proposito|avivamento|salmo/.test(text)) return 'faithPrompts';
-  if (/pergunta|conversa|apresentacao|afinidade|conhecer|roda|sem material|nenhum\./.test(text)) return 'questions';
-  return 'tongueTwisters';
+  if (/pergunta|conversa|apresentacao|afinidade|conhecer|roda|sem material|nenhum./.test(text)) return 'questions';
+  return 'questions';
 }
 
 export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {

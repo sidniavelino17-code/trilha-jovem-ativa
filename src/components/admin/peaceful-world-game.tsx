@@ -615,10 +615,24 @@ export function PeacefulWorldGame() {
         const animals = [[12, 44, '#eee5d2'], [14, 46, '#eee5d2'], [12, 47, '#f0d36b']] as [number, number, string][];
         for (const [ax, ay, color] of animals) {
           const px = ax * TILE - camera.current.x, py = ay * TILE - camera.current.y;
-          ctx.fillStyle = color; ctx.fillRect(px + 5, py + 9, 22, 15);
-          ctx.fillStyle = '#59443b'; ctx.fillRect(px + 8, py + 22, 4, 7); ctx.fillRect(px + 21, py + 22, 4, 7);
-          ctx.fillStyle = '#80543d'; ctx.fillRect(px + 9, py + 12, 5, 5);
-          if (ay === 47) { ctx.fillStyle = '#c85d4e'; ctx.fillRect(px + 20, py + 8, 5, 5); }
+          const chicken = ay === 47;
+          // Sombra e corpo arredondado em blocos de pixel.
+          ctx.fillStyle = 'rgba(45,65,48,0.2)'; ctx.fillRect(px + 5, py + 25, 23, 4);
+          ctx.fillStyle = color; ctx.fillRect(px + 7, py + 10, chicken ? 17 : 21, 14);
+          ctx.fillRect(px + 10, py + 7, chicken ? 12 : 16, 17);
+          if (!chicken) {
+            ctx.fillStyle = '#d4c9b5'; ctx.fillRect(px + 9, py + 8, 5, 5); ctx.fillRect(px + 19, py + 8, 5, 5);
+            ctx.fillStyle = '#8d7765'; ctx.fillRect(px + 13, py + 12, 4, 4);
+            ctx.fillStyle = '#59443b'; ctx.fillRect(px + 9, py + 22, 4, 7); ctx.fillRect(px + 22, py + 22, 4, 7);
+            ctx.fillStyle = '#f5ead8'; ctx.fillRect(px + 15, py + 15, 4, 3);
+            ctx.fillStyle = '#33312d'; ctx.fillRect(px + 22, py + 14, 2, 2);
+          } else {
+            ctx.fillStyle = '#f5d45e'; ctx.fillRect(px + 18, py + 13, 7, 4);
+            ctx.fillStyle = '#c85d4e'; ctx.fillRect(px + 12, py + 6, 7, 4);
+            ctx.fillStyle = '#e5a34d'; ctx.fillRect(px + 22, py + 17, 5, 3);
+            ctx.fillStyle = '#59443b'; ctx.fillRect(px + 11, py + 23, 3, 5); ctx.fillRect(px + 20, py + 23, 3, 5);
+            ctx.fillStyle = '#33312d'; ctx.fillRect(px + 19, py + 12, 2, 2);
+          }
         }
         const squareX = 26 * TILE - camera.current.x, squareY = 40 * TILE - camera.current.y;
         ctx.fillStyle = '#f0e5c4'; ctx.fillRect(squareX + 10, squareY - 18, 142, 13);
@@ -638,14 +652,16 @@ export function PeacefulWorldGame() {
           ctx.fillStyle = color; ctx.fillRect(squareX + fx - 76 + gardenPulse, squareY + fy - 48, 5, 5);
         }
         const dockX = 54 * TILE - camera.current.x, dockY = 25 * TILE - camera.current.y;
-        ctx.fillStyle = '#9a704b';
-        ctx.fillRect(dockX, dockY, 5 * TILE, 3 * TILE);
-        ctx.fillStyle = '#c39462';
+        ctx.fillStyle = 'rgba(35,65,75,0.25)'; ctx.fillRect(dockX + 3, dockY + 5, 5 * TILE, 3 * TILE);
+        ctx.fillStyle = '#704a34'; ctx.fillRect(dockX, dockY, 5 * TILE, 3 * TILE);
+        ctx.fillStyle = '#b77e4d'; ctx.fillRect(dockX + 2, dockY + 2, 5 * TILE - 4, 3 * TILE - 4);
         for (let row = 0; row < 3; row++) {
-          ctx.fillRect(dockX + 2, dockY + row * TILE + 4, 5 * TILE - 4, 3);
+          const plankY = dockY + row * TILE + 3;
+          ctx.fillStyle = '#d5a36a'; ctx.fillRect(dockX + 3, plankY, 5 * TILE - 6, 4);
+          ctx.fillStyle = '#986342'; ctx.fillRect(dockX + 3, plankY + 5, 5 * TILE - 6, 2);
           ctx.fillStyle = '#80583d';
-          ctx.fillRect(dockX + 5, dockY + row * TILE + 10, 2, 16);
-          ctx.fillStyle = '#c39462';
+          for (let col = 0; col < 5; col++) ctx.fillRect(dockX + col * TILE + 5, dockY + row * TILE + 9, 2, 17);
+          ctx.fillStyle = '#f0c58b'; ctx.fillRect(dockX + 7, plankY + 1, 3, 2);
         }
         ctx.fillStyle = '#fff0c9';
         ctx.fillRect(dockX + 22, dockY - 12, 116, 12);
@@ -674,11 +690,32 @@ export function PeacefulWorldGame() {
       }
       if (region.current === 'vila') for (const h of houses) {
         const x = h.x * TILE - camera.current.x, y = h.y * TILE - camera.current.y;
-        ctx.fillStyle = '#e8d4a7'; ctx.fillRect(x + 4, y + 18, h.w * TILE - 8, h.h * TILE - 4);
-        ctx.fillStyle = h.roof; ctx.fillRect(x, y + 5, h.w * TILE, 18); ctx.fillRect(x + 8, y - 2, h.w * TILE - 16, 10);
-        ctx.fillStyle = '#75513e'; ctx.fillRect(x + h.w * TILE / 2 - 7, y + h.h * TILE - 25, 14, 25);
-        ctx.fillStyle = '#9bcbd4'; ctx.fillRect(x + 12, y + 34, 10, 10); ctx.fillRect(x + h.w * TILE - 22, y + 34, 10, 10);
-        ctx.fillStyle = '#fff0c9'; ctx.fillRect(x + 4, y + h.h * TILE - 5, h.w * TILE - 8, 4);
+        const houseW = h.w * TILE, houseH = h.h * TILE;
+        // Paredes com sombra lateral, rodapé e detalhes de madeira.
+        ctx.fillStyle = 'rgba(35,55,42,0.22)'; ctx.fillRect(x + 2, y + houseH - 1, houseW + 3, 7);
+        ctx.fillStyle = '#b78b61'; ctx.fillRect(x + 3, y + 17, houseW - 6, houseH - 15);
+        ctx.fillStyle = '#f0dfb8'; ctx.fillRect(x + 6, y + 19, houseW - 12, houseH - 20);
+        ctx.fillStyle = '#d3b98e'; ctx.fillRect(x + 6, y + houseH - 9, houseW - 12, 4);
+        // Telhado em duas camadas com beiral e textura de telhas.
+        ctx.fillStyle = '#684735'; ctx.fillRect(x - 2, y + 8, houseW + 4, 19);
+        ctx.fillStyle = h.roof; ctx.fillRect(x, y + 4, houseW, 18);
+        ctx.fillStyle = 'rgba(255,235,190,0.28)'; ctx.fillRect(x + 3, y + 6, houseW - 6, 3);
+        ctx.fillStyle = 'rgba(75,48,40,0.24)';
+        for (let row = 0; row < 2; row++) for (let col = 0; col < h.w; col++) ctx.fillRect(x + col * TILE + (row % 2) * 7 + 5, y + 12 + row * 7, 12, 2);
+        ctx.fillStyle = '#f4d99e'; ctx.fillRect(x + 8, y + 21, houseW - 16, 3);
+        // Porta, maçaneta e janelas com moldura e reflexo.
+        const doorX = x + houseW / 2 - 7, doorY = y + houseH - 26;
+        ctx.fillStyle = '#5c3e31'; ctx.fillRect(doorX - 2, doorY - 2, 18, 28);
+        ctx.fillStyle = '#986447'; ctx.fillRect(doorX, doorY, 14, 26);
+        ctx.fillStyle = '#d5a36c'; ctx.fillRect(doorX + 2, doorY + 2, 2, 22);
+        ctx.fillStyle = '#f4d27b'; ctx.fillRect(doorX + 10, doorY + 13, 2, 2);
+        for (const wx of [x + 12, x + houseW - 24]) {
+          ctx.fillStyle = '#75513e'; ctx.fillRect(wx - 2, y + 34, 16, 15);
+          ctx.fillStyle = '#83c6d4'; ctx.fillRect(wx, y + 36, 12, 11);
+          ctx.fillStyle = '#d8f2e9'; ctx.fillRect(wx + 2, y + 37, 4, 3);
+          ctx.fillStyle = '#75513e'; ctx.fillRect(wx + 5, y + 35, 2, 13); ctx.fillRect(wx - 1, y + 41, 14, 2);
+        }
+        ctx.fillStyle = '#fff0c9'; ctx.fillRect(x + 4, y + houseH - 5, houseW - 8, 4);
       }
       if (region.current === 'vila') {
         const homeX = 18 * TILE - camera.current.x, homeY = 34 * TILE - camera.current.y;

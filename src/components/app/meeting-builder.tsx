@@ -285,6 +285,42 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
           </div>
           <button type="button" onClick={() => setPreparationChecks([])} className="mt-3 rounded-md border border-white/15 px-3 py-2 text-[9px] font-bold text-slate-300">Reiniciar checklist</button>
         </div>
+        <div className="rounded-xl border border-white/10 bg-white/[0.035] p-4">
+          <p className="text-[10px] font-black tracking-widest text-sky-100">GUIA DE CONDUÇÃO</p>
+          <h4 className="mt-1 text-sm font-black text-white">O que fazer em cada momento</h4>
+          <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Abra cada orientação quando precisar. São sugestões práticas para adaptar ao ritmo do grupo.</p>
+          <div className="mt-3 space-y-2">
+            <details className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <summary className="cursor-pointer text-[10px] font-bold text-sky-100">1. Recepção e acolhimento</summary>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-300">Cumprimente as pessoas, apresente quem está conduzindo e explique brevemente o objetivo. Ajude quem chegou pela primeira vez a entender como será o encontro.</p>
+              <p className="mt-2 text-[9px] text-slate-400"><strong className="text-slate-200">Se o grupo estiver tímido:</strong> comece com uma pergunta leve que possa ser respondida em uma palavra ou apenas observada.</p>
+            </details>
+            <details className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <summary className="cursor-pointer text-[10px] font-bold text-sky-100">2. Explicação da atividade</summary>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-300">Diga o objetivo, explique as regras em pequenas partes e faça uma demonstração. Confirme se todos entenderam antes de iniciar.</p>
+              <p className="mt-2 text-[9px] text-slate-400"><strong className="text-slate-200">Se houver dúvida:</strong> repita com um exemplo simples e convide alguém a explicar a regra com as próprias palavras.</p>
+            </details>
+            <details className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <summary className="cursor-pointer text-[10px] font-bold text-sky-100">3. Durante a participação</summary>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-300">Observe se as instruções estão claras, distribua oportunidades de participação e mantenha o tempo combinado. Valorize colaboração e respeito, não apenas quem termina primeiro.</p>
+              <p className="mt-2 text-[9px] text-slate-400"><strong className="text-slate-200">Se a atividade perder o ritmo:</strong> faça uma pausa, retome o objetivo e simplifique uma etapa sem constranger ninguém.</p>
+            </details>
+            <details className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <summary className="cursor-pointer text-[10px] font-bold text-sky-100">4. Conversa e reflexão</summary>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-300">Faça uma pergunta de cada vez, escute sem interromper e aceite diferentes pontos de vista. Na reflexão bíblica, leia o texto no contexto e diferencie o que a passagem diz das aplicações sugeridas pelo grupo.</p>
+              <p className="mt-2 text-[9px] text-slate-400"><strong className="text-slate-200">Se ninguém responder:</strong> ofereça alguns segundos de silêncio, reformule a pergunta ou compartilhe uma observação inicial sem exigir respostas pessoais.</p>
+            </details>
+            <details className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <summary className="cursor-pointer text-[10px] font-bold text-sky-100">5. Encerramento e avaliação</summary>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-300">Retome o objetivo, agradeça a presença e apresente um próximo passo simples. Depois, converse com a equipe sobre o que funcionou e o que pode ser melhorado no próximo encontro.</p>
+              <p className="mt-2 text-[9px] text-slate-400"><strong className="text-slate-200">Pergunta para a equipe:</strong> “O que devemos manter, adaptar ou deixar mais claro da próxima vez?”</p>
+            </details>
+          </div>
+          <div className="mt-3 rounded-lg border border-sky-200/15 bg-sky-200/[0.05] p-3">
+            <p className="text-[9px] font-black tracking-wide text-sky-100">LEMBRETE IMPORTANTE</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Ajuste a proposta à idade, ao espaço e às necessidades do grupo. Ninguém deve ser pressionado a falar, competir ou compartilhar algo pessoal. Se surgir uma situação que exija cuidado especial, pause a atividade e procure o responsável adequado.</p>
+          </div>
+        </div>
         {feedback && <p role="status" className="text-[10px] text-emerald-200">{feedback}</p>}
         <div className="flex flex-wrap gap-3 text-[9px] text-slate-400"><span className="inline-flex items-center gap-1"><Clock3 size={11}/>Tempo ajustável</span><span className="inline-flex items-center gap-1"><Users size={11}/>Adaptação ao grupo</span><span className="inline-flex items-center gap-1"><BookOpen size={11}/>Reflexão opcional</span><span className="inline-flex items-center gap-1"><CheckCircle2 size={11}/>Roteiro editável</span></div>
       </div>

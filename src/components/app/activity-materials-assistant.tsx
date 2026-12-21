@@ -12,6 +12,7 @@ import '@/lib/activity-materials-meeting-expansion-9';
 import '@/lib/activity-materials-meeting-expansion-10';
 import '@/lib/activity-materials-meeting-expansion-11';
 import { BookOpen, Brain, Copy, Lightbulb, MessageCircle, Mic, Puzzle, Search, Shuffle, Sparkles, Theater, Users, Calculator, Quote } from 'lucide-react';
+import { MeetingBuilder } from '@/components/app/meeting-builder';
 
 type ActivityInput = {
   id: string;
@@ -1248,6 +1249,7 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
         <p className="mt-1 text-xs leading-relaxed text-slate-300">Materiais prontos para o líder usar, adaptar e compartilhar. A sugestão considera a atividade e os filtros escolhidos: <strong className="text-sky-100">{packs[contextualSuggestion].title}</strong>.</p>
       </div>
       <div className="space-y-4 p-4 sm:p-5">
+        <MeetingBuilder packs={packs} currentActivity={item} />
         <div className="grid gap-3 rounded-xl border border-sky-200/15 bg-white/[0.04] p-3 sm:grid-cols-2">
           <label className="text-[10px] font-bold text-slate-200">Objetivo da atividade
             <select value={goal} onChange={event => { setGoal(event.target.value); setChosen('auto'); setPosition(0); }} className="mt-1 w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white">

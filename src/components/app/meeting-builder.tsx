@@ -46,6 +46,17 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
   const [generatedBlocks, setGeneratedBlocks] = useState<MeetingBlock[] | null>(null);
   const [generation, setGeneration] = useState(0);
   const [feedback, setFeedback] = useState('');
+  const [preparationChecks, setPreparationChecks] = useState<string[]>([]);
+  const preparationItems = [
+    'Definir quem conduz cada parte do encontro.',
+    'Conferir o espaço, a acessibilidade e os materiais.',
+    'Ler as instruções e testar a atividade antes.',
+    'Preparar uma alternativa simples caso algo não funcione.',
+    'Combinar como acolher quem preferir apenas observar.'
+  ];
+  function togglePreparation(item: string) {
+    setPreparationChecks(current => current.includes(item) ? current.filter(entry => entry !== item) : [...current, item]);
+  }
 
   function generateMeeting() {
     const total = Number(duration);
@@ -243,6 +254,37 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
             </div>
           </div>
         )}
+        <div className="rounded-xl border border-sky-200/20 bg-sky-950/25 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-black tracking-widest text-sky-100">CHECKLIST DO RESPONSÁVEL</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Uma conferência rápida para chegar preparado e conduzir com tranquilidade.</p>
+            </div>
+            <span className="rounded-full bg-sky-200/10 px-3 py-1 text-[9px] font-bold text-sky-100">{preparationChecks.length}/{preparationItems.length} concluídos</span>
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Checklist de preparação" aria-valuemin={0} aria-valuemax={preparationItems.length} aria-valuenow={preparationChecks.length}>
+            <div className="h-full rounded-full bg-sky-200 transition-all" style={{ width: `${(preparationChecks.length / preparationItems.length) * 100}%` }}/>
+          </div>
+          <ul className="mt-3 space-y-2">
+            {preparationItems.map(item => <li key={item}>
+              <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-white/10 bg-white/[0.035] p-2.5 text-[10px] leading-relaxed text-slate-200">
+                <input type="checkbox" checked={preparationChecks.includes(item)} onChange={() => togglePreparation(item)} className="mt-0.5 h-4 w-4 shrink-0 accent-sky-200"/>
+                <span className={preparationChecks.includes(item) ? 'text-slate-400 line-through' : ''}>{item}</span>
+              </label>
+            </li>)}
+          </ul>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-lg border border-white/10 bg-white/[0.035] p-3">
+              <p className="text-[9px] font-black tracking-wide text-sky-100">FRASE PARA ABRIR</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-300">“Que bom ter vocês aqui! Hoje vamos conversar e participar no nosso ritmo. Ninguém precisa falar se não se sentir à vontade.”</p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-white/[0.035] p-3">
+              <p className="text-[9px] font-black tracking-wide text-sky-100">FRASE PARA ENCERRAR</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-300">“Obrigado pela participação. Vamos levar uma ideia prática deste encontro e continuar aprendendo juntos.”</p>
+            </div>
+          </div>
+          <button type="button" onClick={() => setPreparationChecks([])} className="mt-3 rounded-md border border-white/15 px-3 py-2 text-[9px] font-bold text-slate-300">Reiniciar checklist</button>
+        </div>
         {feedback && <p role="status" className="text-[10px] text-emerald-200">{feedback}</p>}
         <div className="flex flex-wrap gap-3 text-[9px] text-slate-400"><span className="inline-flex items-center gap-1"><Clock3 size={11}/>Tempo ajustável</span><span className="inline-flex items-center gap-1"><Users size={11}/>Adaptação ao grupo</span><span className="inline-flex items-center gap-1"><BookOpen size={11}/>Reflexão opcional</span><span className="inline-flex items-center gap-1"><CheckCircle2 size={11}/>Roteiro editável</span></div>
       </div>

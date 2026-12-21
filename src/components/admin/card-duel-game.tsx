@@ -924,6 +924,7 @@ export function CardDuelGame() {
             </div>
           </div>
         </div>
+        </div>
 
         <div className="mt-3 rounded-2xl border border-white/10 bg-slate-900/80 p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.2em] text-amber-200">SUA MÃO</p><p className="text-[9px] text-slate-500">{game.hand.length} cartas disponíveis · {monstersOnField}/3 monstros no campo</p></div><span className="rounded-full border border-cyan-200/20 bg-cyan-300/10 px-2 py-1 text-[9px] font-black text-cyan-100"><Zap size={11} className="mr-1 inline"/>ENERGIA {game.energy}/{game.maxEnergy}</span><span className="rounded-full bg-white/5 px-2 py-1 text-[9px] font-bold text-slate-300">{game.turn === 'player' ? 'SEU TURNO' : game.turn === 'enemy' ? 'TURNO DO RIVAL' : 'DUELO ENCERRADO'}</span></div>

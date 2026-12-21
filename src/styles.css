@@ -753,6 +753,34 @@ body {
 .admin-announcement-footer>div .primary-button{white-space:nowrap}
 @media(max-width:380px){.admin-quiz-fields{grid-template-columns:1fr}.admin-announcement-footer>div{width:100%;flex-wrap:wrap}.admin-announcement-footer>div .primary-button{flex:1;justify-content:center}}
 
+/* Minha Jornada de Evolução — objetivos pessoais e linha do tempo */
+.journey-goals,.journey-timeline{margin:22px 0}
+.journey-section-copy{font-size:11px;line-height:1.55;color:var(--muted-foreground);margin:-5px 0 13px}
+.journey-goal-list{display:grid;gap:9px}
+.journey-goal{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--card)}
+.journey-goal.done{background:var(--accent-soft);border-color:oklch(from var(--accent) l c h / .42)}
+.journey-goal-check,.journey-goal-delete{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:0;border-radius:10px;background:var(--secondary);color:var(--accent-ink);cursor:pointer}
+.journey-goal-check:disabled,.journey-goal-delete:disabled{opacity:.5;cursor:wait}
+.journey-goal-copy{display:grid;gap:4px;flex:1;min-width:0}
+.journey-goal-copy>span{font-size:8px;font-weight:800;letter-spacing:.55px;text-transform:uppercase;color:var(--accent-ink)}
+.journey-goal-copy strong{font-size:11px;line-height:1.4}
+.journey-goal-copy small{font-size:9px;line-height:1.45;color:var(--muted-foreground)}
+.journey-goal-copy em{font-size:8px;font-style:normal;font-weight:800;color:var(--muted-foreground)}
+.journey-goal.done .journey-goal-copy em{color:var(--accent-ink)}
+.journey-goal-delete{background:transparent;color:var(--muted-foreground)}
+.journey-add-goal{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:12px}
+.journey-goal-form{display:grid;gap:8px;padding:14px;margin-top:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.journey-goal-form label{font-size:10px;font-weight:800;margin-top:5px}
+.journey-goal-form input,.journey-goal-form select{width:100%;min-height:43px;padding:0 11px;border:1px solid var(--border);border-radius:10px;background:var(--background);color:var(--foreground);font:inherit;font-size:11px}
+.journey-form-actions{display:flex;gap:8px;margin-top:9px}
+.journey-form-actions button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:42px}
+.journey-timeline-list{display:grid;gap:0;padding-left:3px}
+.journey-timeline-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.journey-timeline-item>span{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink)}
+.journey-timeline-item>div{display:grid;gap:4px;min-width:0}
+.journey-timeline-item strong{font-size:10px;line-height:1.4}
+.journey-timeline-item small{font-size:9px;color:var(--muted-foreground)}
+
 /* Jornada do Jovem e torneios de conhecimento */
 .journey-overview,.tournament-setup,.tournament-result{padding:19px;border:1px solid var(--border);border-radius:16px;background:var(--card);margin:16px 0 20px}
 .journey-overview-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--accent-ink);font-size:10px;font-weight:800;letter-spacing:.6px}

@@ -551,7 +551,7 @@ export function PeacefulWorldGame() {
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [paused, wood, stone]);
+  }, [paused, wood, stone, relationships, selectedPerson]);
 
   function press(key: string) { keys.current.add(key); }
   function release(key: string) { keys.current.delete(key); }

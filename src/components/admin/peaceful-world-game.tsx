@@ -42,6 +42,8 @@ function tileAt(x: number, y: number, region: Region = 'vila'): TileType {
   if (x === 8 && y >= 35 && y <= 41) return 'path';
   if (x >= 3 && x <= 8 && y >= 42 && y <= 48) return 'soil';
   if (x >= 10 && x <= 16 && y >= 42 && y <= 48 && (x === 10 || x === 16 || y === 42 || y === 48)) return 'fence';
+  // Entrada da casa compartilhada: pequeno caminho livre diante da porta.
+  if (x >= 19 && x <= 21 && y >= 38 && y <= 40) return 'path';
   // Caminho da Praça do Descanso: ligação suave com a trilha central.
   if (x >= 29 && x <= 31 && y >= 33 && y <= 39) return 'path';
   if ((x === 27 && y === 41) || (x === 33 && y === 41) || (x === 27 && y === 44) || (x === 33 && y === 44)) return 'tree';

@@ -821,6 +821,26 @@ export function PeacefulWorldGame() {
           ctx.fillStyle = '#75513e'; ctx.fillRect(wx + 5, y + 35, 2, 13); ctx.fillRect(wx - 1, y + 41, 14, 2);
         }
         ctx.fillStyle = '#fff0c9'; ctx.fillRect(x + 4, y + houseH - 5, houseW - 8, 4);
+        // Pequena chaminé de tijolos e fumaça suave para dar vida às casas.
+        ctx.fillStyle = '#704b3c'; ctx.fillRect(x + houseW - 19, y - 3, 11, 12);
+        ctx.fillStyle = '#bd8065'; ctx.fillRect(x + houseW - 17, y - 1, 7, 8);
+        ctx.fillStyle = '#e8d7bd'; ctx.fillRect(x + houseW - 20, y - 4, 13, 3);
+        const smoke = Math.floor(walkTick / 8) % 5;
+        ctx.fillStyle = 'rgba(238,235,218,0.58)';
+        ctx.fillRect(x + houseW - 16 + (smoke % 2) * 2, y - 10 - smoke, 3, 3);
+        ctx.fillRect(x + houseW - 12 - (smoke % 2), y - 17 - smoke, 2, 2);
+        // Jardineiras sob as janelas, com folhas e flores discretas.
+        for (const wx of [x + 12, x + houseW - 24]) {
+          ctx.fillStyle = '#79513b'; ctx.fillRect(wx - 1, y + 49, 14, 4);
+          ctx.fillStyle = '#4d8750'; ctx.fillRect(wx + 1, y + 45, 3, 5); ctx.fillRect(wx + 7, y + 44, 3, 6);
+          ctx.fillStyle = '#e8a5a8'; ctx.fillRect(wx + 2, y + 43, 3, 3);
+          ctx.fillStyle = '#f0d27a'; ctx.fillRect(wx + 8, y + 42, 3, 3);
+        }
+        // Degrau frontal e luminária ao lado da porta.
+        ctx.fillStyle = '#a9825e'; ctx.fillRect(doorX - 4, y + houseH - 2, 22, 4);
+        ctx.fillStyle = '#594438'; ctx.fillRect(doorX + 18, doorY + 2, 5, 9);
+        ctx.fillStyle = '#f5d58a'; ctx.fillRect(doorX + 19, doorY + 4, 3, 5);
+        ctx.fillStyle = 'rgba(245,213,138,0.22)'; ctx.fillRect(doorX + 15, doorY + 1, 11, 12);
       }
       if (region.current === 'vila') {
         const homeX = 18 * TILE - camera.current.x, homeY = 34 * TILE - camera.current.y;

@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDown, ArrowUpRight, BookOpen, Crown, Flame, Gem, Heart, Leaf,
+  ArrowUpRight, BookOpen, Crown, Flame, Gem, Leaf,
   Orbit, Plus, RefreshCw, Shield, ShieldAlert, Sparkles, Swords, Target,
-  Trophy, WandSparkles, Waves, Zap,
+  Trophy, WandSparkles, Waves,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -132,7 +132,7 @@ export function CardDuelGame() {
   const [showRules, setShowRules] = useState(false);
   const [wins, setWins] = useState(0);
   const [losses, setLosses] = useState(0);
-  const selectedCard = selectedHand === null ? null : game.hand[selectedHand] ?? null;
+  const selectedCard = selectedHand === null ? null : game.hand[selectedHand] ?? null;\n\n  useEffect(() => {\n    if (game.result === 'victory') setWins(value => value + 1);\n    if (game.result === 'defeat') setLosses(value => value + 1);\n  }, [game.result]);
   const monstersOnField = game.playerField.filter(Boolean).length;
   const canPlay = game.turn === 'player' && !game.result;
 
@@ -144,11 +144,11 @@ export function CardDuelGame() {
 
   function finishIfNeeded(state: GameState): GameState {
     if (state.enemyHp <= 0) {
-      setWins(value => value + 1);
+
       return { ...state, enemyHp: 0, turn: 'ended', result: 'victory', log: [...state.log, 'Vitória! Você dominou o campo com estratégia.'] };
     }
     if (state.playerHp <= 0) {
-      setLosses(value => value + 1);
+
       return { ...state, playerHp: 0, turn: 'ended', result: 'defeat', log: [...state.log, 'Fim do duelo. Ajuste sua estratégia e tente novamente.'] };
     }
     return state;

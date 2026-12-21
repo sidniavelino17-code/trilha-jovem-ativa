@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Award, BookOpen, Check, CheckCircle2, Circle, Flame, Gamepad2, Medal, Plus, Sparkles, Target, Trash2, Trophy } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Check, MapPin, CheckCircle2, Circle, Flame, Gamepad2, Medal, Plus, Sparkles, Target, Trash2, Trophy } from 'lucide-react';
 import { activities, completionLabel, metadata } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
 import { useAccount } from '@/lib/account';
@@ -114,6 +114,17 @@ function YouthJourney() {
     { title: 'Passos consistentes', description: 'Conclua 3 objetivos pessoais.', unlocked: finishedGoals >= 3, icon: Sparkles },
   ], [completed.length, tournaments, goalList.length, finishedGoals]);
   const unlocked = achievements.filter(item => item.unlocked).length;
+  const milestones = [
+    { title: 'Começo da jornada', detail: 'Seu espaço de evolução está pronto.', done: true, icon: Sparkles },
+    { title: 'Primeira atividade', detail: 'Conclua uma dinâmica.', done: completed.length >= 1, icon: Gamepad2 },
+    { title: 'Cinco experiências', detail: 'Complete 5 dinâmicas.', done: completed.length >= 5, icon: BookOpen },
+    { title: 'Dez passos dados', detail: 'Complete 10 dinâmicas.', done: completed.length >= 10, icon: Flame },
+    { title: 'Primeiro objetivo', detail: 'Conclua um objetivo pessoal.', done: finishedGoals >= 1, icon: Target },
+    { title: 'Três objetivos alcançados', detail: 'Conclua 3 objetivos pessoais.', done: finishedGoals >= 3, icon: CheckCircle2 },
+    { title: 'Primeiro torneio', detail: 'Participe de um torneio.', done: tournaments.length >= 1, icon: Trophy },
+  ];
+  const nextMilestone = milestones.find(item => !item.done);
+
 
   function submitGoal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -150,6 +161,22 @@ function YouthJourney() {
         <div><strong>{tournaments.length}</strong><span>Torneios</span></div>
         <div><strong>{average}%</strong><span>Média nos torneios</span></div>
       </div>
+    </section>
+
+    <section className="journey-map" aria-labelledby="journey-map-title">
+      <div className="section-heading"><h2 id="journey-map-title"><MapPinJourneyIcon /> MAPA DA SUA EVOLUÇÃO</h2><span>{milestones.filter(item => item.done).length}/{milestones.length} etapas</span></div>
+      <p className="journey-section-copy">Cada etapa representa uma experiência sua. As próximas aparecem como objetivos possíveis, sem prazo ou competição.</p>
+      <div className="journey-map-track">
+        {milestones.map((item, index) => {
+          const Icon = item.icon;
+          const isNext = nextMilestone?.title === item.title;
+          return <article className={'journey-map-step ' + (item.done ? 'is-done' : isNext ? 'is-next' : 'is-locked')} key={item.title}>
+            <span className="journey-map-node">{item.done ? <Check size={17}/> : <Icon size={17}/>}</span>
+            <div><span className="journey-map-index">ETAPA {String(index + 1).padStart(2, '0')} · {item.done ? 'CONCLUÍDA' : isNext ? 'PRÓXIMO PASSO' : 'NO SEU TEMPO'}</span><strong>{item.title}</strong><small>{item.detail}</small></div>
+          </article>;
+        })}
+      </div>
+      {nextMilestone && <p className="journey-map-next"><Sparkles size={15}/> Seu próximo marco: <strong>{nextMilestone.title}</strong></p>}
     </section>
 
     <section className="journey-goals">
@@ -215,4 +242,9 @@ function YouthJourney() {
 
     <p className="page-footnote">Seus objetivos e seu histórico são privados e vinculados à sua conta. Sua evolução é pessoal: avance no seu ritmo, sem comparações.</p>
   </>;
+}
+
+
+function MapPinJourneyIcon() {
+  return <MapPin size={16} aria-hidden="true" />;
 }

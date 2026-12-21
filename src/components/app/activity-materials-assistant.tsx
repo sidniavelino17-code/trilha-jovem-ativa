@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Brain, Copy, Lightbulb, MessageCircle, Mic, Puzzle, Search, Shuffle, Sparkles, Theater } from 'lucide-react';
+import { BookOpen, Brain, Copy, Lightbulb, MessageCircle, Mic, Puzzle, Search, Shuffle, Sparkles, Theater, Users, Calculator, Quote } from 'lucide-react';
 
 type ActivityInput = {
   id: string;
@@ -12,7 +12,7 @@ type ActivityInput = {
   steps: string[];
 };
 
-type PackKey = 'tongueTwisters' | 'questions' | 'actions' | 'storyStarts' | 'faithPrompts' | 'riddles' | 'wordGames' | 'memoryChallenges';
+type PackKey = 'tongueTwisters' | 'questions' | 'actions' | 'storyStarts' | 'faithPrompts' | 'riddles' | 'wordGames' | 'memoryChallenges' | 'logicPuzzles' | 'sentenceChallenges' | 'teamChallenges' | 'biblicalQuiz' | 'creativePrompts';
 
 const packs: Record<PackKey, { title: string; description: string; items: string[] }> = {
   tongueTwisters: {
@@ -268,7 +268,162 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'Recordação positiva: cada pessoa cita uma ideia ou aprendizado mencionado durante o encontro.',
       'Desafio dos detalhes: descrevam um caminho conhecido usando cinco pontos de referência, sem informar endereço.'
     ]
+  },,
+  logicPuzzles: {
+    title: 'Desafios de lógica',
+    description: 'Enigmas para pensar em grupo; dê tempo para encontrar a solução.',
+    items: [
+      "Se hoje é terça-feira, que dia será daqui a dez dias? Resposta: sexta-feira.",
+      "Dois pais e dois filhos foram pescar; cada um pescou um peixe, mas só havia três peixes. Como? Eram avô, pai e filho.",
+      "Uma sala tem quatro cantos e um gato em cada canto. Cada gato vê três gatos. Quantos gatos? Quatro.",
+      "Qual número vem a seguir: 2, 4, 8, 16? Resposta: 32.",
+      "Você tem três caixas identificadas incorretamente: maçãs, laranjas e mistura. Pode retirar uma fruta de uma caixa. Qual abre primeiro? A identificada mistura.",
+      "Um relógio atrasa cinco minutos por hora. Quanto atrasa em quatro horas? Vinte minutos.",
+      "Qual mês tem 28 dias? Todos os meses.",
+      "Uma família tem cinco irmãs e cada irmã tem um irmão. Quantos filhos são? Seis.",
+      "O que pesa mais: um quilo de algodão ou um quilo de ferro? Pesam igual.",
+      "Complete a sequência: 1, 1, 2, 3, 5, 8... Resposta: 13.",
+      "Há dez velas acesas e duas se apagam. Quantas sobram no final, se as outras queimarem? Duas.",
+      "Se ultrapassar quem está em segundo lugar numa corrida, em que posição fica? Segundo.",
+      "Um fazendeiro tinha 17 ovelhas; todas menos nove foram embora. Quantas ficaram? Nove.",
+      "Qual é o próximo número: 5, 10, 20, 40? Oitenta.",
+      "Uma palavra tem cinco letras, começa com P, termina com O e é usada para escrever. Qual? Papel (ajuste: seis letras); perceba a pegadinha.",
+      "Três interruptores ficam fora de uma sala e uma lâmpada dentro. Como descobrir qual controla a lâmpada entrando uma vez? Pense em luz e calor.",
+      "Se há três maçãs e você pega duas, quantas tem? Duas, as que pegou.",
+      "Qual é o menor número inteiro positivo divisível por 2, 3 e 5? Trinta.",
+      "Um ônibus elétrico segue para o norte. Para que lado vai a fumaça? Não produz fumaça.",
+      "Qual número fica igual quando lido de cabeça para baixo? 0 ou 8, dependendo da fonte.",
+      "Uma pessoa nasceu em 2000 e completou 20 anos em 2010. Como? Os anos são a.C.",
+      "O que pode ser colocado entre 7 e 8 para formar um número maior que 7 e menor que 8? Uma vírgula.",
+      "Se cinco máquinas fazem cinco peças em cinco minutos, quanto tempo 100 máquinas levam para fazer 100 peças? Cinco minutos.",
+      "Há seis copos em fila: três cheios e três vazios. Movendo apenas um copo, altere para cheio/vazio alternados.",
+      "Qual é o próximo termo: segunda, terça, quarta...? Quinta-feira."
+    ]
   },
+  sentenceChallenges: {
+    title: 'Desafios de frases',
+    description: 'Propostas orais para criar frases, títulos e pequenas histórias.',
+    items: [
+      "Complete: “Se eu pudesse inventar uma brincadeira nova, ela…”",
+      "Termine a frase usando uma palavra inesperada: “Naquela manhã, o grupo encontrou…”",
+      "Crie uma frase que tenha as palavras amizade, coragem e caminho.",
+      "Diga uma frase inteira sem usar a letra A.",
+      "Complete com humor leve: “O objeto mais improvável para levar a uma reunião seria…”",
+      "Crie um título para um filme sobre um grupo que resolve problemas juntos.",
+      "Transforme “hoje foi um bom dia” em uma frase poética.",
+      "Faça uma frase com exatamente sete palavras sobre cooperação.",
+      "Complete: “Uma ideia pequena pode se tornar…”",
+      "Crie uma frase que comece com “Apesar da chuva…”",
+      "Diga uma frase em que todas as palavras comecem com a letra P.",
+      "Resuma uma história inventada em apenas dez palavras.",
+      "Crie um slogan positivo para a equipe, com no máximo seis palavras.",
+      "Complete: “Quando alguém novo chega, podemos…”",
+      "Invente uma manchete divertida sobre uma descoberta imaginária.",
+      "Diga uma frase que contenha três palavras terminadas em -ção.",
+      "Crie uma pergunta cuja resposta seja “depende”.",
+      "Conte uma situação cotidiana como se fosse uma notícia urgente.",
+      "Complete: “O melhor ingrediente de uma equipe é…”",
+      "Invente um nome para uma cidade onde todos ajudam uns aos outros.",
+      "Faça uma frase usando uma comparação com o sol.",
+      "Crie um final surpreendente para: “A porta se abriu e…”",
+      "Diga uma frase que tenha começo, meio e fim em até oito palavras.",
+      "Transforme uma reclamação comum em uma sugestão construtiva.",
+      "Crie uma frase de incentivo sem usar as palavras “força” ou “desistir”. "
+    ]
+  },
+  teamChallenges: {
+    title: 'Desafios em equipe',
+    description: 'Desafios cooperativos em que todos podem contribuir.',
+    items: [
+      "Em roda, contem até 15 sem combinar quem fala; se houver falas simultâneas, recomecem com calma.",
+      "Criem juntos três regras para que todos se sintam acolhidos na brincadeira.",
+      "Em duplas, cada pessoa acrescenta uma ideia para organizar um encontro comunitário.",
+      "Escolham oralmente cinco qualidades importantes para uma equipe e expliquem uma delas.",
+      "Criem uma história coletiva em que cada pessoa acrescente somente uma frase.",
+      "Imaginem que têm dez minutos para receber visitantes; dividam verbalmente as tarefas.",
+      "Cada pessoa oferece uma ideia para tornar uma atividade acessível a quem prefere observar.",
+      "Criem um lema de grupo com uma palavra sugerida por cada participante.",
+      "Planejem uma ação de gentileza que não exija dinheiro nem exposição de ninguém.",
+      "Uma pessoa descreve um desenho imaginário e a equipe tenta reproduzi-lo no ar com gestos.",
+      "Organizem em conjunto uma lista de cinco passos para resolver um desafio cotidiano.",
+      "Em roda, cada pessoa reconhece uma contribuição positiva que o grupo pode oferecer.",
+      "Criem um roteiro de boas-vindas de 30 segundos para novos participantes.",
+      "Escolham um problema fictício e apresentem três soluções respeitosas.",
+      "Inventem uma campanha de cuidado com o espaço compartilhado.",
+      "Façam uma corrente de ideias: cada sugestão deve aproveitar algo da anterior.",
+      "Criem uma história com cinco personagens, cada um com uma habilidade útil.",
+      "Planejem uma atividade em que pessoas tímidas possam participar sem falar em público.",
+      "Descrevam uma equipe ideal usando uma palavra por pessoa.",
+      "Escolham um objeto comum e imaginem cinco usos cooperativos e seguros.",
+      "Criem um desafio em que ninguém seja eliminado e todos contribuam.",
+      "Em pequenos grupos, inventem uma saudação original e simples.",
+      "Façam uma lista coletiva de atitudes que demonstram respeito em uma conversa.",
+      "Imaginem como adaptar uma brincadeira para espaço pequeno e grupo grande.",
+      "Criem um agradecimento coletivo para pessoas que ajudam nos bastidores."
+    ]
+  },
+  biblicalQuiz: {
+    title: 'Quiz bíblico',
+    description: 'Perguntas bíblicas com respostas para o líder conduzir a rodada.',
+    items: [
+      "Quem construiu a arca? Resposta: Noé.",
+      "Quem foi lançado na cova dos leões? Resposta: Daniel.",
+      "Qual jovem enfrentou Golias? Resposta: Davi.",
+      "Quem recebeu os Dez Mandamentos? Resposta: Moisés.",
+      "Em qual cidade Jesus nasceu? Resposta: Belém.",
+      "Quem foi a mãe de Jesus? Resposta: Maria.",
+      "Qual discípulo negou Jesus três vezes? Resposta: Pedro.",
+      "Quem foi engolido por um grande peixe? Resposta: Jonas.",
+      "Qual é o primeiro livro da Bíblia? Resposta: Gênesis.",
+      "Qual é o último livro da Bíblia? Resposta: Apocalipse.",
+      "Quem interpretou sonhos no Egito? Resposta: José.",
+      "Quem batizou Jesus? Resposta: João Batista.",
+      "Quantos discípulos Jesus escolheu? Resposta: Doze.",
+      "Quem era conhecido por sua grande força e cabelo? Resposta: Sansão.",
+      "Quem subiu em uma árvore para ver Jesus? Resposta: Zaqueu.",
+      "Qual rainha visitou Salomão para conhecer sua sabedoria? Resposta: Rainha de Sabá.",
+      "Quem disse: “Eis-me aqui, envia-me a mim”? Resposta: Isaías.",
+      "Qual discípulo era cobrador de impostos? Resposta: Mateus.",
+      "Quem acompanhou Noemi com fidelidade? Resposta: Rute.",
+      "Qual profeta enfrentou os profetas de Baal no monte Carmelo? Resposta: Elias.",
+      "Quem foi escolhido para substituir Judas entre os apóstolos? Resposta: Matias.",
+      "Qual mulher escondeu os espias em Jericó? Resposta: Raabe.",
+      "Quem recebeu a visita do anjo Gabriel anunciando o nascimento de Jesus? Resposta: Maria.",
+      "Em qual jardim Jesus orou antes de ser preso? Resposta: Getsêmani.",
+      "Qual apóstolo escreveu muitas cartas do Novo Testamento? Resposta: Paulo."
+    ]
+  },
+  creativePrompts: {
+    title: 'Criatividade e imaginação',
+    description: 'Ideias abertas para estimular imaginação e conversa.',
+    items: [
+      "Invente um animal imaginário e descreva três características dele.",
+      "Crie uma ilha fictícia e escolha três regras de convivência para seus habitantes.",
+      "Imagine um aplicativo que ajuda as pessoas a praticar gentileza. Como funcionaria?",
+      "Invente um feriado dedicado a agradecer alguém. Como seria comemorado?",
+      "Crie um personagem que resolve conflitos ouvindo as pessoas.",
+      "Imagine uma biblioteca onde os livros contam histórias diferentes a cada leitura.",
+      "Crie um nome e um lema para uma equipe de exploradores de ideias.",
+      "Descreva uma máquina imaginária que economiza tempo em uma tarefa cotidiana.",
+      "Invente uma tradição positiva que poderia unir vizinhos.",
+      "Crie um programa de rádio de um minuto com uma mensagem de esperança.",
+      "Imagine uma cidade sem placas; como as pessoas se orientariam?",
+      "Descreva um museu dedicado às pequenas conquistas do dia a dia.",
+      "Crie um jogo sem vencedores nem eliminados, em que todos colaboram.",
+      "Invente uma profissão do futuro que ajude a comunidade.",
+      "Imagine que uma árvore pode guardar lembranças; que história ela contaria?",
+      "Crie uma campanha para cuidar melhor dos espaços públicos.",
+      "Invente um objeto que simbolize amizade e explique seu significado.",
+      "Descreva um planeta onde a principal moeda é a gentileza.",
+      "Crie uma história cujo personagem principal seja uma ideia.",
+      "Imagine uma escola que ensina uma habilidade prática por dia. Qual seria a primeira?",
+      "Invente um desafio de sete dias para melhorar a convivência do grupo.",
+      "Crie uma ponte imaginária entre duas comunidades e explique o que ela representa.",
+      "Imagine que cada pessoa tem um superpoder de convivência. Qual seria o seu?",
+      "Descreva uma festa em que cada pessoa compartilha uma habilidade, sem competição.",
+      "Crie uma mensagem curta para acolher alguém que está chegando pela primeira vez."
+    ]
+  }
 };
 
 const packLabels: { key: PackKey; label: string; icon: typeof Mic }[] = [
@@ -279,7 +434,12 @@ const packLabels: { key: PackKey; label: string; icon: typeof Mic }[] = [
   { key: 'faithPrompts', label: 'Reflexão', icon: Lightbulb },
   { key: 'riddles', label: 'Charadas', icon: Puzzle },
   { key: 'wordGames', label: 'Palavras', icon: Search },
-  { key: 'memoryChallenges', label: 'Memória', icon: Brain }
+  { key: 'memoryChallenges', label: 'Memória', icon: Brain },
+  { key: 'logicPuzzles', label: 'Lógica', icon: Calculator },
+  { key: 'sentenceChallenges', label: 'Frases', icon: Quote },
+  { key: 'teamChallenges', label: 'Equipe', icon: Users },
+  { key: 'biblicalQuiz', label: 'Quiz bíblico', icon: BookOpen },
+  { key: 'creativePrompts', label: 'Criatividade', icon: Sparkles }
 ];
 
 function normalize(value: string) {
@@ -292,6 +452,11 @@ function suggestPack(item: ActivityInput): PackKey {
   if (/charada|adivinha|enigma/.test(text)) return 'riddles';
   if (/palavra proibida|palavras cruzadas|jogo de palavras|rima|soletrar|alfabeto/.test(text)) return 'wordGames';
   if (/memoria|observacao|atencao|sequencia|lembrar/.test(text)) return 'memoryChallenges';
+  if (/logica|enigma|raciocinio|quebra.?cabeca/.test(text)) return 'logicPuzzles';
+  if (/frase|completar|criacao de texto|palavras/.test(text)) return 'sentenceChallenges';
+  if (/equipe|cooperativ|colabor|grupo|uniao/.test(text)) return 'teamChallenges';
+  if (/quiz|perguntas biblicas|conhecimento biblico|gincana biblica/.test(text)) return 'biblicalQuiz';
+  if (/criatividade|imagina|inventar|criacao/.test(text)) return 'creativePrompts';
   if (/mimica|gesto|acao|maestro|representar|adivinhar|desenho/.test(text)) return 'actions';
   if (/historia|narrativa|palavra por palavra|conto/.test(text)) return 'storyStarts';
   if (/biblia|versiculo|oracao|fe e proposito|avivamento|salmo/.test(text)) return 'faithPrompts';

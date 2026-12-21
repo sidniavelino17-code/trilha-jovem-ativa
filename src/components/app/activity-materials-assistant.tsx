@@ -48,7 +48,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'A zebra ziguezagueia sem sair da zona azul.',
       'Tanta tinta tinge tanto tecido torto.',
       'O mestre mandou misturar muitas massas macias.',
-      'Breno brinca com blocos brancos bem brilhantes.'
+      'Breno brinca com blocos brancos bem brilhantes.',
+      "Cinco cisnes cinzentos cercam cinco sacos de sementes.",
+      "Bruna brinca com broches brilhantes perto da biblioteca.",
+      "Quatro quadros quadrados guardam quarenta quadradinhos.",
+      "Pedro prega pregos pequenos perto da porta principal.",
+      "A fita fina ficou firme na fivela da Fernanda.",
+      "Seis sapos saltam sobre seis sapatos secos.",
+      "Rita risca o risco reto e refaz o risco redondo.",
+      "O doceiro disse que o doce estava docemente doce."
     ]
   },
   questions: {
@@ -84,7 +92,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'Que tema você gostaria de aprender em um próximo encontro?',
       'Qual foi uma situação engraçada e leve que você viveu?',
       'O que faz uma equipe funcionar bem?',
-      'Que palavra positiva você oferece ao grupo hoje?'
+      'Que palavra positiva você oferece ao grupo hoje?',
+      "Qual pequeno gesto melhora o dia de alguém?",
+      "Que habilidade gostaria de aprender em uma tarde?",
+      "Que lugar da sua cidade gostaria de conhecer melhor?",
+      "Que qualidade torna uma equipe mais unida?",
+      "Como você explicaria respeito em uma frase?",
+      "Que atividade gratuita seria legal fazer em grupo?",
+      "Que atitude demonstra responsabilidade?",
+      "Que tema gostaria de aprender no próximo encontro?"
     ]
   },
   actions: {
@@ -120,7 +136,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'Tentar carregar uma caixa muito leve como se fosse pesada.',
       'Ser um jardineiro plantando uma semente.',
       'Comemorar quando encontra algo perdido.',
-      'Imitar uma máquina que está começando a funcionar.'
+      'Imitar uma máquina que está começando a funcionar.',
+      "Represente alguém tentando montar um móvel seguindo instruções confusas.",
+      "Faça mímica de um maestro conduzindo uma orquestra imaginária.",
+      "Represente alguém procurando um objeto que está bem à vista.",
+      "Mostre por gestos uma profissão e deixe o grupo adivinhar.",
+      "Represente uma chuva começando e depois virando um dia ensolarado.",
+      "Faça mímica de uma pessoa preparando uma receita imaginária.",
+      "Mostre um esporte sem usar objetos nem falar.",
+      "Imite um robô aprendendo a cumprimentar as pessoas."
     ]
   },
   storyStarts: {
@@ -146,7 +170,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'O elevador abriu em um andar que não aparecia no painel…',
       'No mural surgiu uma pergunta: “O que podemos construir juntos?”…',
       'Uma equipe recebeu três pistas e precisava descobrir uma palavra…',
-      'Quando a música parou, todos perceberam que faltava uma peça do jogo…'
+      'Quando a música parou, todos perceberam que faltava uma peça do jogo…',
+      "A equipe encontrou uma caixa com a frase: 'Use somente se todos colaborarem'…",
+      "Uma pequena cidade decidiu criar um dia dedicado a agradecer…",
+      "Três amigos encontraram um mapa sem nomes…",
+      "O novo participante chegou trazendo uma pergunta inesperada…",
+      "Uma biblioteca precisava de voluntários para uma missão especial…",
+      "Um mural apareceu na praça com espaço para uma mensagem de cada pessoa…",
+      "A equipe recebeu um desafio: resolver um problema usando apenas ideias simples…",
+      "Um grupo decidiu organizar um encontro em que ninguém ficaria de fora…"
     ]
   },
   faithPrompts: {
@@ -172,7 +204,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'Como a gratidão pode aparecer em atitudes práticas?',
       'O que podemos aprender com o trabalho em equipe nas histórias bíblicas?',
       'Como receber alguém novo sem pressionar sua participação?',
-      'Qual versículo você gostaria de estudar com mais calma?'
+      'Qual versículo você gostaria de estudar com mais calma?',
+      "Que atitude de Jesus você pode praticar em uma situação cotidiana?",
+      "Leia Mateus 5:14–16. Como uma boa atitude pode inspirar outras pessoas?",
+      "Que diferença existe entre conhecer um ensinamento e praticá-lo?",
+      "Qual passagem bíblica ajuda a lembrar da paciência?",
+      "Como demonstrar fé por meio de cuidado e respeito?",
+      "Leia Colossenses 3:12–14. Quais atitudes o texto recomenda?",
+      "Que aprendizado espiritual gostaria de transformar em hábito?",
+      "Leia Romanos 12:10–18. Escolha uma orientação prática para a semana."
     ]
   },
   riddles: {
@@ -203,7 +243,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'O que é, o que é: está no meio do ovo? Resposta: a letra V.',
       'O que é, o que é: anda com os pés na cabeça? Resposta: o piolho.',
       'O que é, o que é: tem quatro pernas, mas não caminha? Resposta: a mesa.',
-      'O que é, o que é: pode ser contado, mas não é número? Resposta: uma história.'
+      'O que é, o que é: pode ser contado, mas não é número? Resposta: uma história.',
+      "O que tem páginas, guarda histórias e não fala? (Um livro.)",
+      "Quanto mais se compartilha, mais pode crescer. O que é? (Conhecimento.)",
+      "Tem cidades sem casas e rios sem água. O que é? (Um mapa.)",
+      "Tem muitas teclas, mas não abre fechaduras. O que é? (Um teclado.)",
+      "Tem ponteiros, mas não costura. O que é? (Um relógio.)",
+      "É dado sem sair das mãos e pode ajudar alguém. O que é? (Um conselho.)",
+      "Pode ser aberta ou fechada e ajuda a encontrar respostas. O que é? (Uma pergunta.)",
+      "Quanto mais se pratica, melhor pode ficar. O que é? (Uma habilidade.)"
     ]
   },
   wordGames: {
@@ -234,7 +282,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'Palavra ao contrário: soletrem “SOL” de trás para frente.',
       'Batalha de sinônimos: encontrem formas diferentes de dizer “feliz”.',
       'História com restrição: contem uma história usando apenas frases de até cinco palavras.',
-      'Detetive de letras: encontrem três palavras do ambiente que tenham a letra R.'
+      'Detetive de letras: encontrem três palavras do ambiente que tenham a letra R.',
+      "Forme palavras com as letras de AMIZADE.",
+      "Encontre três palavras que rimem com coração.",
+      "Crie uma frase em que todas as palavras comecem com P.",
+      "Encontre palavras escondidas dentro de COMPANHEIRISMO.",
+      "Fale uma palavra que comece com a última sílaba da palavra anterior.",
+      "Crie uma sequência de cinco palavras ligadas à cooperação.",
+      "Transforme CUIDADO em uma frase usando cada letra como inicial.",
+      "Encontre quatro palavras que tenham significados opostos em pares."
     ]
   },
   memoryChallenges: {
@@ -265,7 +321,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       'Memória de cores: o líder fala três cores; o grupo repete e acrescenta uma nova.',
       'Atenção ao som: identifiquem sons comuns do ambiente sem sair do lugar.',
       'Recordação positiva: cada pessoa cita uma ideia ou aprendizado mencionado durante o encontro.',
-      'Desafio dos detalhes: descrevam um caminho conhecido usando cinco pontos de referência, sem informar endereço.'
+      'Desafio dos detalhes: descrevam um caminho conhecido usando cinco pontos de referência, sem informar endereço.',
+      "Observe cinco objetos por vinte segundos e depois liste os que lembrar.",
+      "Escute seis palavras e repita na mesma ordem.",
+      "Memorize quatro gestos simples e reproduza na ordem.",
+      "Escute uma história curta e identifique três detalhes.",
+      "Uma pessoa diz uma palavra; cada participante repete as anteriores e acrescenta outra.",
+      "Observe um desenho por quinze segundos e descreva seus elementos.",
+      "Memorize cinco nomes fictícios e associe cada um a uma característica inventada.",
+      "Depois de ouvir uma lista de objetos, identifique qual não foi mencionado."
     ]
   },
   logicPuzzles: {
@@ -296,7 +360,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "O que pode ser colocado entre 7 e 8 para formar um número maior que 7 e menor que 8? Uma vírgula.",
       "Se cinco máquinas fazem cinco peças em cinco minutos, quanto tempo 100 máquinas levam para fazer 100 peças? Cinco minutos.",
       "Há seis copos em fila: três cheios e três vazios. Movendo apenas um copo, altere para cheio/vazio alternados.",
-      "Qual é o próximo termo: segunda, terça, quarta...? Quinta-feira."
+      "Qual é o próximo termo: segunda, terça, quarta...? Quinta-feira.",
+      "Uma equipe divide doze tarefas igualmente entre quatro pessoas. Quantas para cada uma?",
+      "Se hoje é terça-feira, que dia será daqui a dez dias?",
+      "A sequência é 2, 4, 8, 16. Qual o próximo número?",
+      "Quatro atividades precisam caber em meia hora. Como dividir o tempo igualmente?",
+      "Se cada equipe recebe três cartões e há quatro equipes, quantos cartões são necessários?",
+      "Uma atividade começa às 14h35 e dura 15 minutos. A que horas termina?",
+      "Descubra a regra: 1 vira 3, 2 vira 6, 3 vira 9. Quanto vira 5?",
+      "Como organizar seis participantes em duplas sem deixar ninguém de fora?"
     ]
   },
   sentenceChallenges: {
@@ -327,7 +399,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Crie um final surpreendente para: “A porta se abriu e…”",
       "Diga uma frase que tenha começo, meio e fim em até oito palavras.",
       "Transforme uma reclamação comum em uma sugestão construtiva.",
-      "Crie uma frase de incentivo sem usar as palavras “força” ou “desistir”. "
+      "Crie uma frase de incentivo sem usar as palavras “força” ou “desistir”. ",
+      "Complete: 'Uma equipe forte não é aquela que…, mas aquela que…'.",
+      "Crie uma frase usando coragem, respeito e atitude.",
+      "Resuma uma brincadeira em exatamente dez palavras.",
+      "Transforme 'Vamos trabalhar juntos' em um convite acolhedor.",
+      "Complete: 'Mesmo quando é difícil…'.",
+      "Escreva uma mensagem para receber uma pessoa nova no grupo.",
+      "Complete: 'Aprendi algo importante hoje quando…'.",
+      "Explique uma regra de jogo em apenas duas frases claras."
     ]
   },
   teamChallenges: {
@@ -358,7 +438,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Em pequenos grupos, inventem uma saudação original e simples.",
       "Façam uma lista coletiva de atitudes que demonstram respeito em uma conversa.",
       "Imaginem como adaptar uma brincadeira para espaço pequeno e grupo grande.",
-      "Criem um agradecimento coletivo para pessoas que ajudam nos bastidores."
+      "Criem um agradecimento coletivo para pessoas que ajudam nos bastidores.",
+      "Criem três atitudes para que todos tenham oportunidade de participar.",
+      "Cada pessoa sugere uma tarefa e o grupo organiza a ordem de execução.",
+      "Reconheçam uma contribuição coletiva de cada integrante.",
+      "Inventem um nome de equipe e expliquem o valor que representa.",
+      "Planejem uma atividade de cinco minutos sem materiais.",
+      "Escolham uma situação fictícia de conflito e proponham solução respeitosa.",
+      "Cada integrante acrescenta uma ideia para melhorar o próximo encontro.",
+      "Definam como acolher alguém que prefere observar antes de participar."
     ]
   },
   biblicalQuiz: {
@@ -389,7 +477,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Qual mulher escondeu os espias em Jericó? Resposta: Raabe.",
       "Quem recebeu a visita do anjo Gabriel anunciando o nascimento de Jesus? Resposta: Maria.",
       "Em qual jardim Jesus orou antes de ser preso? Resposta: Getsêmani.",
-      "Qual apóstolo escreveu muitas cartas do Novo Testamento? Resposta: Paulo."
+      "Qual apóstolo escreveu muitas cartas do Novo Testamento? Resposta: Paulo.",
+      "Qual discípulo trabalhava como cobrador de impostos? (Mateus.)",
+      "Quem interpretou os sonhos do faraó? (José.)",
+      "Em qual cidade Jesus nasceu? (Belém.)",
+      "Quem foi lançado na cova dos leões? (Daniel.)",
+      "Qual era o nome da mãe de Samuel? (Ana.)",
+      "Quem recebeu os Dez Mandamentos? (Moisés.)",
+      "Qual livro vem depois dos Salmos? (Provérbios.)",
+      "Quem foi escolhido para substituir Judas entre os apóstolos? (Matias.)"
     ]
   },
   creativePrompts: {
@@ -420,7 +516,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Crie uma ponte imaginária entre duas comunidades e explique o que ela representa.",
       "Imagine que cada pessoa tem um superpoder de convivência. Qual seria o seu?",
       "Descreva uma festa em que cada pessoa compartilha uma habilidade, sem competição.",
-      "Crie uma mensagem curta para acolher alguém que está chegando pela primeira vez."
+      "Crie uma mensagem curta para acolher alguém que está chegando pela primeira vez.",
+      "Invente uma brincadeira de apresentação que dure menos de três minutos.",
+      "Crie um símbolo para representar perseverança.",
+      "Imagine uma campanha para incentivar a leitura entre amigos.",
+      "Descreva um encontro em que todos possam contribuir.",
+      "Invente uma história curta sobre uma equipe que aprende a escutar.",
+      "Crie um nome para um projeto de cuidado com a comunidade.",
+      "Imagine um jogo em que respostas erradas também ajudam a equipe.",
+      "Invente uma tradição semanal que estimule gratidão e colaboração."
     ]
   }
 
@@ -447,7 +551,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Façam uma corrente de agradecimentos por atitudes coletivas, sem obrigar ninguém a falar.",
       "Em duplas, cada um apresenta uma ideia de passeio ou atividade acessível para o grupo.",
       "Criem três perguntas leves para receber novos participantes.",
-      "Concluam com uma frase coletiva que comece por: 'Aqui, podemos…'."
+      "Concluam com uma frase coletiva que comece por: 'Aqui, podemos…'.",
+      "Em duplas, encontrem uma experiência de aprendizado em comum.",
+      "Cada participante diz seu nome e uma atividade que gostaria de experimentar.",
+      "Criem três perguntas acolhedoras para novos integrantes.",
+      "Descubram uma habilidade diferente presente em cada pessoa.",
+      "Completem: 'Uma coisa que posso oferecer ao grupo é…'.",
+      "Escolham uma palavra que represente o grupo e expliquem suas escolhas.",
+      "Encontrem uma atividade que todos possam fazer sem comprar nada.",
+      "Cada pessoa sugere uma forma de tornar o encontro mais participativo."
     ]
   },
   drawingChallenges: {
@@ -473,7 +585,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Faça um desenho de memória após observar um objeto por alguns segundos.",
       "Desenhe uma cena com começo, meio e fim em três quadros.",
       "Crie um logotipo simples para uma equipe fictícia.",
-      "Desenhe no ar uma forma e convide o grupo a adivinhar."
+      "Desenhe no ar uma forma e convide o grupo a adivinhar.",
+      "Desenhe um objeto usando somente círculos e triângulos.",
+      "Crie um mapa ilustrado de um lugar imaginário de convivência.",
+      "Desenhe uma cena de trabalho em equipe sem desenhar pessoas.",
+      "Faça um desenho com quatro elementos escondidos para o grupo encontrar.",
+      "Represente esperança usando apenas formas e linhas.",
+      "Uma pessoa descreve uma figura geométrica e a outra desenha.",
+      "Desenhe três quadros mostrando um problema e uma solução.",
+      "Crie um emblema para uma equipe que valoriza respeito e cooperação."
     ]
   },
   cooperationChallenges: {
@@ -499,7 +619,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Planejem uma gincana com tarefas de fala, memória, criatividade e cooperação.",
       "Criem uma mensagem coletiva de incentivo para outra equipe.",
       "Escolham um problema cotidiano fictício e apresentem duas soluções possíveis.",
-      "Concluam dizendo qual atitude ajudou mais o grupo a trabalhar em conjunto."
+      "Concluam dizendo qual atitude ajudou mais o grupo a trabalhar em conjunto.",
+      "Planejem uma ação de acolhimento e distribuam responsabilidades.",
+      "Criem instruções para uma tarefa imaginária, cada pessoa contribuindo com uma etapa.",
+      "Cada pessoa propõe uma solução e o grupo combina as ideias.",
+      "Organizem uma apresentação em que todos tenham uma função.",
+      "Imaginem que precisam preparar uma sala em dez minutos: dividam as tarefas.",
+      "Construam uma história coletiva respeitando a contribuição anterior.",
+      "Definam três formas de garantir que ninguém fique excluído.",
+      "Planejem uma campanha de cuidado com o ambiente da comunidade."
     ]
   },
   reflectionPrompts: {
@@ -525,7 +653,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Como incentivar alguém sem fazer comparações?",
       "Que atitude ajuda a construir confiança em uma equipe?",
       "Qual ensinamento você gostaria de praticar mais nesta semana?",
-      "Complete: 'Quero contribuir com o grupo quando…'."
+      "Complete: 'Quero contribuir com o grupo quando…'.",
+      "Que atitude você pode praticar para ouvir melhor alguém?",
+      "Como reconhecer uma contribuição que costuma passar despercebida?",
+      "Qual a diferença entre ajudar e decidir pelo outro?",
+      "Que escolha simples demonstra responsabilidade nesta semana?",
+      "Como podemos discordar sem desrespeitar?",
+      "Que valor gostaria de ver mais presente nas atividades?",
+      "Como transformar uma crítica em sugestão construtiva?",
+      "Que atitude torna um ambiente mais seguro para conversar?"
     ]
   },
   bibleDiscovery: {
@@ -551,7 +687,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Leia Mateus 14:13–21. Como os discípulos participam da situação narrada?",
       "Leia Rute 1:16–18. Que compromisso aparece nas palavras de Rute?",
       "Leia Daniel 1:8–16. Como Daniel apresenta sua decisão e conversa sobre ela?",
-      "Leia João 15:1–8. Que relação a imagem da videira apresenta?"
+      "Leia João 15:1–8. Que relação a imagem da videira apresenta?",
+      "Leia Gênesis 12:1–4. Qual orientação Deus deu a Abrão e como ele respondeu?",
+      "Leia Êxodo 3:1–12. Como Moisés reage ao chamado?",
+      "Leia 1 Samuel 17:32–50. Quais motivos Davi apresenta para enfrentar Golias?",
+      "Leia Ester 4:10–16. Qual decisão Ester precisa tomar?",
+      "Leia Marcos 2:1–12. Como os amigos demonstram perseverança?",
+      "Leia Lucas 8:4–15. Quais tipos de solo aparecem na parábola?",
+      "Leia Atos 9:10–19. Qual papel Ananias desempenha na história?",
+      "Leia Filipenses 4:4–9. Que orientações aparecem sobre pensamentos e atitudes?"
     ]
   },
   eventChallenges: {
@@ -577,7 +721,15 @@ const packs: Record<PackKey, { title: string; description: string; items: string
       "Missão paz: proponham uma forma respeitosa de resolver um desacordo durante a organização.",
       "Missão celebração: criem uma atividade sem eliminação para incluir todos.",
       "Missão comunicação visual: desenhem um símbolo simples para divulgar o tema do encontro.",
-      "Missão encerramento: escrevam uma frase coletiva que resuma o propósito do evento."
+      "Missão encerramento: escrevam uma frase coletiva que resuma o propósito do evento.",
+      "Organizem uma recepção com saudação, orientação e pessoa de apoio.",
+      "Inventem uma gincana que valorize habilidades diferentes.",
+      "Planejem um encerramento com agradecimentos e próximos passos.",
+      "Criem uma atividade de integração para participantes que não se conhecem.",
+      "Proponham uma missão solidária que respeite a privacidade de quem recebe apoio.",
+      "Montem uma lista de materiais reutilizáveis para um evento sustentável.",
+      "Escrevam um roteiro de abertura de um minuto para um encontro especial.",
+      "Planejem uma estação de jogos sem competição ou eliminação."
     ]
   },
 };

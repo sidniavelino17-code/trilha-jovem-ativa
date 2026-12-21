@@ -9,7 +9,7 @@ import {
 type CardType = 'monster' | 'spell' | 'trap';
 type Effect = 'heal' | 'burn' | 'draw' | 'boost' | 'snare';
 type Card = {
-  uid: string; id: string; name: string; type: CardType; element: string;
+  uid: string; id: string; name: string; type: CardType; element: string; stance?: 'attack' | 'defense';
   atk: number; def: number; cost: number; rarity: string; description: string;
   effect?: Effect; art: string;
 };
@@ -145,6 +145,15 @@ export function CardDuelGame() {
     if (game.result === 'defeat') setLosses(value => value + 1);
   }, [game.result]);
   const monstersOnField = game.playerField.filter(Boolean).length;
+  function toggleStance(index: number) {
+    if (!canPlay || game.attacked.includes(index)) return;
+    const monster = game.playerField[index];
+    if (!monster) return;
+    const stance = monster.stance === 'defense' ? 'attack' : 'defense';
+    const next = { ...game, playerField: game.playerField.map((item, slot) => slot === index ? { ...item, stance } : item) };
+    setGame(updateLog(next, monster.name + ' mudou para posição de ' + (stance === 'defense' ? 'defesa.' : 'ataque.')));
+    setNotice('Posição alterada para ' + (stance === 'defense' ? 'defesa' : 'ataque') + '.');
+  }
   const canPlay = game.turn === 'player' && !game.result;
 
   const lastLogs = useMemo(() => game.log.slice(-4).reverse(), [game.log]);
@@ -174,7 +183,7 @@ export function CardDuelGame() {
       if (game.summonUsed) { setNotice('Você já invocou um monstro neste turno.'); return; }
       const slot = game.playerField.findIndex(item => item === null);
       if (slot < 0) { setNotice('Seu campo de monstros está cheio.'); return; }
-      const summoned = { ...card, atk: card.atk + game.boost };
+      const summoned = { ...card, stance: 'attack' as const, atk: card.atk + game.boost };
       const next = { ...game, energy: game.energy - card.cost, hand: game.hand.filter((_, index) => index !== selectedHand), playerField: game.playerField.map((item, index) => index === slot ? summoned : item), summonUsed: true, boost: 0 };
       setGame(updateLog(next, summoned.name + ' entrou no campo!'));
       setNotice('Monstro invocado! Você pode atacar ou preparar uma armadilha.');
@@ -217,13 +226,14 @@ export function CardDuelGame() {
     } else {
       const defender = next.enemyField[targetIndex];
       if (!defender) return;
-      if (attacker.atk > defender.def) {
+      const defendingValue = defender.stance === 'defense' ? defender.def : defender.atk;
+      if (attacker.atk > defendingValue) {
         next.enemyField = next.enemyField.map((item, slot) => slot === targetIndex ? null : item);
-        next.enemyHp = Math.max(0, next.enemyHp - (attacker.atk - defender.def));
-        next = updateLog(next, attacker.name + ' superou a defesa de ' + defender.name + '!');
-      } else if (attacker.atk < defender.def) {
+        if (defender.stance !== 'defense') next.enemyHp = Math.max(0, next.enemyHp - (attacker.atk - defendingValue));
+        next = updateLog(next, attacker.name + ' venceu o confronto contra ' + defender.name + (defender.stance === 'defense' ? ' em defesa!' : ' em ataque!'));
+      } else if (attacker.atk < defendingValue) {
         next.playerField = next.playerField.map((item, slot) => slot === index ? null : item);
-        next.playerHp = Math.max(0, next.playerHp - (defender.def - attacker.atk));
+        if (defender.stance !== 'defense') next.playerHp = Math.max(0, next.playerHp - (defendingValue - attacker.atk));
         next = updateLog(next, defender.name + ' resistiu ao ataque e repeliu ' + attacker.name + '.');
       } else {
         next.playerField = next.playerField.map((item, slot) => slot === index ? null : item);
@@ -242,7 +252,7 @@ export function CardDuelGame() {
     if (enemyMonster < 0) {
       const drawIndex = next.enemyDeck.findIndex(card => card.type === 'monster');
       if (drawIndex >= 0) {
-        const card = next.enemyDeck[drawIndex];
+        const card = { ...next.enemyDeck[drawIndex], stance: 'attack' as const };
         next.enemyDeck = next.enemyDeck.filter((_, index) => index !== drawIndex);
         const empty = next.enemyField.findIndex(item => item === null);
         if (empty >= 0) {
@@ -264,12 +274,14 @@ export function CardDuelGame() {
         if (playerTarget >= 0) {
           const defender = next.playerField[playerTarget];
           if (defender) {
-            if (enemyAttacker.atk > defender.def) {
+            const defendingValue = defender.stance === 'defense' ? defender.def : defender.atk;
+            if (enemyAttacker.atk > defendingValue) {
               next.playerField = next.playerField.map((item, index) => index === playerTarget ? null : item);
-              next.playerHp = Math.max(0, next.playerHp - (enemyAttacker.atk - defender.def));
+              if (defender.stance !== 'defense') next.playerHp = Math.max(0, next.playerHp - (enemyAttacker.atk - defendingValue));
               next = updateLog(next, enemyAttacker.name + ' venceu o confronto contra ' + defender.name + '.');
-            } else if (enemyAttacker.atk < defender.def) {
+            } else if (enemyAttacker.atk < defendingValue) {
               next.enemyField = next.enemyField.map((item, index) => item?.uid === enemyAttacker.uid ? null : item);
+              if (defender.stance !== 'defense') next.enemyHp = Math.max(0, next.enemyHp - (defendingValue - enemyAttacker.atk));
               next = updateLog(next, defender.name + ' bloqueou o ataque do rival.');
             } else {
               next.playerField = next.playerField.map((item, index) => index === playerTarget ? null : item);
@@ -326,7 +338,7 @@ export function CardDuelGame() {
           </div>
         </div>
 
-        {showRules && <div className="mb-4 rounded-2xl border border-cyan-200/20 bg-cyan-950/30 p-3 text-xs leading-relaxed text-slate-200"><strong className="text-cyan-200">Como jogar:</strong> invoque um monstro por turno, use magias para mudar o duelo e prepare armadilhas para deter o rival. Seus monstros atacam uma vez por turno. Quando não houver defensor inimigo, o ataque atinge os pontos de vida do rival. Vença reduzindo os 4.000 PV dele a zero.</div>}
+        {showRules && <div className="mb-4 rounded-2xl border border-cyan-200/20 bg-cyan-950/30 p-3 text-xs leading-relaxed text-slate-200"><strong className="text-cyan-200">Como jogar:</strong> invoque um monstro por turno, alterne entre posição de ataque e defesa antes de atacar, use magias para mudar o duelo e prepare armadilhas para deter o rival. Seus monstros atacam uma vez por turno. Em posição de defesa, o monstro usa DEF e não causa perda de PV ao ser superado. Quando não houver defensor inimigo, o ataque atinge os pontos de vida do rival. Vença reduzindo os 4.000 PV dele a zero.</div>}
 
         <div className="mb-3 grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-white/10 bg-white/[.04] p-2"><span className="block text-[8px] font-bold tracking-widest text-slate-500">RODADA</span><strong className="text-lg">{game.round}</strong></div>
@@ -351,7 +363,7 @@ export function CardDuelGame() {
           <LifeBar label="Pontos de vida" hp={game.playerHp} player/>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {game.playerField.map((card, index) => <div key={index} className="flex min-h-[118px] flex-col items-center justify-center rounded-xl border border-dashed border-emerald-200/20 bg-black/20 p-1">
-              {card ? <><CardFace card={card} compact disabled/><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => attackWith(index)} className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg bg-rose-500/15 px-1 py-1.5 text-[9px] font-black text-rose-200 disabled:opacity-35"><Swords size={11}/>{game.attacked.includes(index) ? 'ATACOU' : 'ATACAR'}</button></> : <div className="text-center text-[9px] font-bold tracking-widest text-emerald-100/20"><Plus size={22} className="mx-auto mb-1"/>ZONA {index + 1}</div>}
+              {card ? <><CardFace card={card} compact disabled/><div className="mt-1 grid w-full grid-cols-2 gap-1"><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => toggleStance(index)} className="rounded-lg bg-sky-500/15 px-1 py-1.5 text-[8px] font-black text-sky-100 disabled:opacity-35">{card.stance === 'defense' ? 'EM DEFESA' : 'EM ATAQUE'}</button><button type="button" disabled={!canPlay || game.attacked.includes(index)} onClick={() => attackWith(index)} className="flex items-center justify-center gap-1 rounded-lg bg-rose-500/15 px-1 py-1.5 text-[9px] font-black text-rose-200 disabled:opacity-35"><Swords size={11}/>{game.attacked.includes(index) ? 'ATACOU' : 'ATACAR'}</button></div></> : <div className="text-center text-[9px] font-bold tracking-widest text-emerald-100/20"><Plus size={22} className="mx-auto mb-1"/>ZONA {index + 1}</div>}
             </div>)}
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">

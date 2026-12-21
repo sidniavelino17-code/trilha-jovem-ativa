@@ -396,15 +396,15 @@ function createGame(selectedIds?: string[]): GameState {
   };
 }
 
-function CardFace({ card, compact = false, selected = false, onClick, disabled = false }: {
-  card: Card; compact?: boolean; selected?: boolean; onClick?: () => void; disabled?: boolean;
+function CardFace({ card, compact = false, selected = false, onClick, disabled = false, affordable = true }: {
+  card: Card; compact?: boolean; selected?: boolean; onClick?: () => void; disabled?: boolean; affordable?: boolean;
 }) {
   const Art = artIcons[card.art] ?? Sparkles;
   return (
     <button type="button" onClick={onClick} disabled={disabled || !onClick}
       aria-label={`${card.name}, ${typeLabels[card.type]}, ${card.rarity}, custo ${card.cost}${card.type === 'monster' ? `, ataque ${card.atk}, defesa ${card.def}` : ''}. ${card.description}`}
       aria-pressed={selected}
-      className={`card-forge group relative flex shrink-0 flex-col overflow-hidden rounded-xl border-2 text-left shadow-lg transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${rarityStyles[card.rarity] ?? 'border-white/20'} ${compact ? 'w-[112px] min-h-[164px]' : 'w-full min-h-[154px]'} ${selected ? 'z-10 -translate-y-2 ring-2 ring-amber-300/50 shadow-[0_0_28px_rgba(251,191,36,.55)]' : 'hover:-translate-y-1 hover:brightness-110'} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
+      className={`card-forge group relative flex shrink-0 flex-col overflow-hidden rounded-xl border-2 text-left shadow-lg transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${rarityStyles[card.rarity] ?? 'border-white/20'} ${compact ? 'w-[112px] min-h-[164px]' : 'w-full min-h-[154px]'} ${selected ? 'z-10 -translate-y-2 ring-2 ring-amber-300/50 shadow-[0_0_28px_rgba(251,191,36,.55)]' : 'hover:-translate-y-1 hover:brightness-110'} ${disabled ? 'cursor-default' : 'cursor-pointer'} ${!affordable ? 'opacity-65 saturate-75' : ''}`}
       style={{ background: 'linear-gradient(155deg,#18243d 0%,#0a1022 55%,#111a31 100%)' }}>
       <div className={`card-art relative mx-1 mt-1 overflow-hidden rounded-lg bg-gradient-to-br ${artColors[card.art] ?? typeColors[card.type]} ${compact ? 'h-[86px]' : 'h-[112px]'}`}>
         <div className="pointer-events-none absolute inset-0 opacity-45" style={{ backgroundImage: 'radial-gradient(circle at 18% 22%,rgba(255,255,255,.95) 0 1px,transparent 2px),radial-gradient(circle at 78% 30%,rgba(255,255,255,.8) 0 1px,transparent 2px),radial-gradient(circle at 62% 78%,rgba(255,255,255,.75) 0 1px,transparent 2px),linear-gradient(125deg,transparent 18%,rgba(255,255,255,.3) 48%,transparent 72%)', backgroundSize: '19px 19px,27px 27px,23px 23px,220% 100%' }} />
@@ -432,6 +432,7 @@ function CardFace({ card, compact = false, selected = false, onClick, disabled =
           <div className="absolute inset-x-[12%] top-1/2 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
           <div className="absolute left-1/2 top-[12%] h-[76%] w-px bg-gradient-to-b from-transparent via-white/25 to-transparent" />
         </div>
+        {!affordable && <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-rose-200/40 bg-slate-950/90 px-2 py-1 text-[7px] font-black tracking-wider text-rose-200 shadow-lg">ENERGIA INSUFICIENTE</span>}
         {card.rarity === 'Lendária' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-amber-100/75 shadow-[inset_0_0_30px_rgba(253,230,138,.42)]" />}
         {card.rarity === 'Épica' && <div className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-violet-100/65 shadow-[inset_0_0_24px_rgba(196,181,253,.32)]" />}
         <span className="absolute left-2 top-2 rounded border border-white/35 bg-slate-950/45 px-1.5 py-0.5 text-[7px] font-black tracking-[.18em] text-white/90">{typeLabels[card.type]}</span>
@@ -929,7 +930,7 @@ export function CardDuelGame() {
         <div className="mt-3 rounded-2xl border border-white/10 bg-slate-900/80 p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.2em] text-amber-200">SUA MÃO</p><p className="text-[9px] text-slate-500">{game.hand.length} cartas disponíveis · {monstersOnField}/3 monstros no campo</p></div><span className="rounded-full border border-cyan-200/20 bg-cyan-300/10 px-2 py-1 text-[9px] font-black text-cyan-100"><Zap size={11} className="mr-1 inline"/>ENERGIA {game.energy}/{game.maxEnergy}</span><span className="rounded-full bg-white/5 px-2 py-1 text-[9px] font-bold text-slate-300">{game.turn === 'player' ? 'SEU TURNO' : game.turn === 'enemy' ? 'TURNO DO RIVAL' : 'DUELO ENCERRADO'}</span></div>
           <div className="flex gap-2 overflow-x-auto px-1 pb-3 pt-1">
-            {game.hand.map((card, index) => <CardFace key={card.uid} card={card} selected={selectedHand === index} onClick={() => { setSelectedHand(index); setNotice(card.name + ' selecionada. ' + card.description); }} disabled={!canPlay}/>)}
+            {game.hand.map((card, index) => <CardFace key={card.uid} card={card} affordable={card.cost <= game.energy} selected={selectedHand === index} onClick={() => { setSelectedHand(index); setNotice(card.name + ' selecionada. ' + card.description); }} disabled={!canPlay}/>)}
             {!game.hand.length && <p className="w-full py-8 text-center text-xs text-slate-500">Sua mão está vazia. Encerre o turno para comprar uma carta.</p>}
           </div>
           {selectedCard && <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/20 bg-amber-200/5 p-2">

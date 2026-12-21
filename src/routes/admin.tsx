@@ -10,7 +10,7 @@ import { questionBank, TOTAL_QUESTIONS } from '@/lib/quiz-questions';
 import { faithTips } from '@/lib/faith-tips';
 import { dailyChallenges } from '@/lib/daily-challenge';
 import { dailyMeditations } from '@/lib/pao-nosso-content';
-import { PeacefulWorldGame } from '@/components/admin/peaceful-world-game';
+import { CardDuelGame } from '@/components/admin/card-duel-game';
 
 export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
 
@@ -28,7 +28,7 @@ const modules = [
   { id: 'content', title: 'Central de conteúdos', description: 'Consulte e organize os materiais do aplicativo', icon: LibraryBig, ready: true },
   { id: 'notices', title: 'Comunicados', description: 'Avisos para os participantes', icon: Megaphone, ready: true },
   { id: 'security', title: 'Segurança', description: 'Histórico de alterações e proteção administrativa', icon: Shield, ready: true },
-  { id: 'game', title: 'Estúdio de Jogos', description: 'Jogue e explore um mundo 2D tranquilo', icon: Gamepad2, ready: true },
+  { id: 'game', title: 'Estúdio de Jogos', description: 'Duelo de cartas, monstros, magias e armadilhas', icon: Gamepad2, ready: true },
   { id: 'overview', title: 'Visão geral', description: 'Resumo da plataforma', icon: LayoutDashboard, ready: true },
 ] as const;
 
@@ -440,7 +440,7 @@ function AdminPage() {
       })}
     </div>
 
-    {section === 'game' ? <div className="admin-overview-panel"><div className="admin-section-title"><div><span className="eyebrow">ÁREA EXCLUSIVA DO ADMINISTRADOR</span><h2>Estúdio de Jogos</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Voltar ao ADM</button></div><p className="account-muted">Seu espaço de lazer particular. O jogo não aparece na navegação dos membros.</p><PeacefulWorldGame /></div> : section === 'content' ? <div className="admin-overview-panel">
+    {section === 'game' ? <div className="admin-overview-panel"><div className="admin-section-title"><div><span className="eyebrow">ÁREA EXCLUSIVA DO ADMINISTRADOR</span><h2>Arena de Cartas</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Voltar ao ADM</button></div><p className="account-muted">Seu espaço de duelo exclusivo do administrador. Monte estratégias com monstros, magias e armadilhas.</p><CardDuelGame /></div> : section === 'content' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">BIBLIOTECA DO APLICATIVO</span><h2>Central de conteúdos</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Consulte, edite e publique conteúdos do aplicativo. As versões originais continuam preservadas como base de recuperação.</p>
       <div className="admin-metrics admin-content-metrics">

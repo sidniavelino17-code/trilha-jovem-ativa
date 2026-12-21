@@ -117,6 +117,7 @@ export function PeacefulWorldGame() {
   const [homeInterior, setHomeInterior] = useState(false);
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [claimedMissions, setClaimedMissions] = useState<string[]>([]);
+  const [missionsLoaded, setMissionsLoaded] = useState(false);
 
   const missions = [
     { id: 'flowers-3', title: 'Cores pelo caminho', description: 'Colete 3 flores durante suas caminhadas.', progress: flowers, goal: 3, reward: '2 madeiras', rewardType: 'wood' as const },
@@ -134,9 +135,11 @@ export function PeacefulWorldGame() {
         if (Array.isArray(data)) setClaimedMissions(data.filter((id: unknown) => typeof id === 'string'));
       }
     } catch { /* Histórico de missões opcional. */ }
+    setMissionsLoaded(true);
   }, []);
 
   useEffect(() => {
+    if (!missionsLoaded) return;
     try { localStorage.setItem('trilha-mundo-sereno-missions-v1', JSON.stringify(claimedMissions)); }
     catch { /* Salvamento local opcional. */ }
   }, [claimedMissions]);

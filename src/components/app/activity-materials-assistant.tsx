@@ -11,6 +11,8 @@ type ActivityInput = {
   materials: string;
   free: string;
   steps: string[];
+  people?: string;
+  duration?: string;
 };
 
 type PackKey = 'tongueTwisters' | 'questions' | 'actions' | 'storyStarts' | 'faithPrompts' | 'riddles' | 'wordGames' | 'memoryChallenges' | 'logicPuzzles' | 'sentenceChallenges' | 'teamChallenges' | 'biblicalQuiz' | 'creativePrompts' | 'integrationPrompts' | 'drawingChallenges' | 'cooperationChallenges' | 'reflectionPrompts' | 'bibleDiscovery' | 'eventChallenges';
@@ -788,9 +790,16 @@ function suggestPack(item: ActivityInput): PackKey {
   if (/frase|completar|criacao de texto|palavras/.test(text)) return 'sentenceChallenges';
   if (/criatividade|imagina|inventar|criacao/.test(text)) return 'creativePrompts';
   if (/reflexao|prioridades|mochila invisivel|espelho de palavras/.test(text)) return 'reflectionPrompts';
-  if (/evento|gincana|capsula|mural|solidariedade/.test(text) || category === 'eventos-especiais') return 'eventChallenges';
+  if (/evento|gincana|capsula|mural|solidariedade|festival|celebracao/.test(text) || category === 'eventos-especiais') return 'eventChallenges';
+  if (/trabalho em equipe|missao coletiva|construcao em grupo|desafio cooperativo|teia de conexao|no humano|cadeiras musical|circuito de acolhimento/.test(text)) return 'cooperationChallenges';
+  if (/palavra proibida|palavras cruzadas|correio eletronico|corrente de palavras|rima|soletrar|alfabeto/.test(text)) return 'wordGames';
+  if (/mimica|gesto|espelho do vizinho|adivinhe o hobby|emoji humano|expressao corporal/.test(text)) return 'actions';
+  if (/historia relampago|historia coletiva|objeto misterioso|conto|narrativa/.test(text)) return 'storyStarts';
+  if (/quiz|fato ou ficcao|conhecimento biblico|perguntas biblicas|festival de versiculos/.test(text)) return 'biblicalQuiz';
+  if (/oracao|estacoes de oracao|salmo em oracao|momento de avivamento/.test(text)) return 'faithPrompts';
 
   // Depois usa a categoria como orientação para atividades sem palavras-chave claras.
+  if (category === 'quebra-gelo') return 'integrationPrompts';
   if (category === 'integracao' || category === 'conversas-e-conexoes' || category === 'pequenos-grupos-e-celulas') return 'integrationPrompts';
   if (category === 'jogos-e-desafios') return 'cooperationChallenges';
   if (category === 'reflexao') return 'reflectionPrompts';
@@ -851,6 +860,12 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => changePack('auto')} className={`rounded-full border px-3 py-2 text-[10px] font-bold ${chosen === 'auto' ? 'border-sky-200 bg-sky-200 text-slate-950' : 'border-white/15 bg-white/5 text-slate-200'}`}>Sugestão automática</button>
           {packLabels.map(({key,label,icon:Icon}) => <button key={key} type="button" onClick={() => changePack(key)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10px] font-bold ${activeKey === key && chosen !== 'auto' ? 'border-sky-200 bg-sky-200 text-slate-950' : 'border-white/15 bg-white/5 text-slate-200'}`}><Icon size={13}/>{label}</button>)}
+        </div>
+        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 sm:p-4">
+          <p className="text-[10px] font-black tracking-wider text-sky-200">MATERIAIS DESTA ATIVIDADE</p>
+          <p className="mt-2 text-xs leading-relaxed text-white">{item.materials?.trim() || 'Confira os passos da atividade e separe apenas o que for necessário.'}</p>
+          {item.free?.trim() && <><p className="mt-3 text-[9px] font-black tracking-wider text-emerald-200">ALTERNATIVA SEM CUSTO</p><p className="mt-1 text-xs leading-relaxed text-slate-300">{item.free}</p></>}
+          {(item.people || item.duration) && <div className="mt-3 flex flex-wrap gap-2">{item.people && <span className="rounded-full bg-white/10 px-2.5 py-1 text-[9px] font-semibold text-slate-300">Grupo: {item.people}</span>}{item.duration && <span className="rounded-full bg-white/10 px-2.5 py-1 text-[9px] font-semibold text-slate-300">Duração: {item.duration}</span>}</div>}
         </div>
         <div className="rounded-xl border border-sky-200/20 bg-slate-950/65 p-4">
           <div className="flex items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-widest text-sky-200">{pack.title.toLocaleUpperCase('pt-BR')}</p><p className="mt-1 text-[10px] text-slate-400">{pack.description}</p></div><span className="shrink-0 rounded-full bg-white/10 px-2 py-1 text-[9px] font-bold text-slate-300">{position + 1}/{pack.items.length}</span></div>

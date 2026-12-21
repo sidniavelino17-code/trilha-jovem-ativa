@@ -113,10 +113,12 @@ export function PeacefulWorldGame() {
   const [animalCare, setAnimalCare] = useState(0);
   const [milk, setMilk] = useState(0);
   const [eggs, setEggs] = useState(0);
-  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; dating?: boolean; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number; homeStyle?: string; homeVisits?: number; celebrations?: number; plans?: number; sharedMeals?: number; homeTasks?: number; gardenCare?: number; memories?: number; listeningMoments?: number; homeDecor?: string[] }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
+  const [relationships, setRelationships] = useState<Record<string, { points: number; stage: string; dating?: boolean; engaged?: boolean; married: boolean; affection?: number; notes?: number; outings?: number; homeStyle?: string; homeVisits?: number; celebrations?: number; plans?: number; sharedMeals?: number; homeTasks?: number; gardenCare?: number; memories?: number; listeningMoments?: number; homeDecor?: string[]; homeFurniture?: Record<string, string[]> }>>({ Lia: { points: 0, stage: 'Conhecidos', married: false }, Ravi: { points: 0, stage: 'Conhecidos', married: false } });
   const [selectedPerson, setSelectedPerson] = useState('Lia');
   const [homeRoom, setHomeRoom] = useState('Sala');
   const [homeInterior, setHomeInterior] = useState(false);
+  const [furnitureEditMode, setFurnitureEditMode] = useState(false);
+  const [selectedFurniture, setSelectedFurniture] = useState('Sofá confortável');
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [claimedMissions, setClaimedMissions] = useState<string[]>([]);
   const [missionsLoaded, setMissionsLoaded] = useState(false);
@@ -987,10 +989,34 @@ export function PeacefulWorldGame() {
   const decorIcons: Record<string, string> = {
     'Sofá confortável': '🛋️', 'Estante de livros': '📚', 'Mesa de refeições': '🍽️',
     'Vasos de flores': '🪴', Luminária: '💡', 'Quadro da vila': '🖼️',
+    'Cadeira de madeira': '🪑', 'Tapete colorido': '🟫', 'Baú de lembranças': '🧰',
+    'Cama aconchegante': '🛏️', 'Fogão a lenha': '🔥', 'Banco de jardim': '🪵',
   };
+  const furnitureOptions = Object.keys(decorIcons);
   const selectedDecor = relationship.homeDecor ?? [];
   const roomDecor = selectedDecor.map(item => decorIcons[item]).filter(Boolean);
-  const roomTiles = roomBase.map((item, index) => item || (roomDecor[index % Math.max(1, roomDecor.length)] ?? ''));
+  const furnitureLayout = relationship.homeFurniture?.[homeRoom] ?? [];
+  const roomTiles = roomBase.map((item, index) => {
+    const placed = furnitureLayout[index];
+    if (placed && decorIcons[placed]) return decorIcons[placed];
+    return item || (roomDecor[index % Math.max(1, roomDecor.length)] ?? '');
+  });
+  const placeFurniture = (index: number) => {
+    if (roomBase[index]) return;
+    setRelationships(current => {
+      const person = current[selectedPerson] ?? relationship;
+      const currentLayout = person.homeFurniture?.[homeRoom] ?? [];
+      const nextLayout = Array.from({ length: 12 }, (_, slot) => currentLayout[slot] ?? '');
+      nextLayout[index] = nextLayout[index] ? '' : selectedFurniture;
+      return {
+        ...current,
+        [selectedPerson]: {
+          ...person,
+          homeFurniture: { ...(person.homeFurniture ?? {}), [homeRoom]: nextLayout },
+        },
+      };
+    });
+  };
 
   return (
     <section className="space-y-4" aria-label="Jogo Mundo Sereno">
@@ -1033,14 +1059,30 @@ export function PeacefulWorldGame() {
               </button>
             ))}
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" aria-pressed={furnitureEditMode} className={`rounded-lg border px-3 py-2 text-sm font-semibold ${furnitureEditMode ? 'border-primary bg-primary/10' : 'border-border hover:bg-muted'}`} onClick={() => setFurnitureEditMode(value => !value)}>
+              {furnitureEditMode ? '✓ Concluir organização' : '🪑 Organizar móveis'}
+            </button>
+            {furnitureEditMode && (
+              <select aria-label="Móvel para colocar" className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm" value={selectedFurniture} onChange={event => setSelectedFurniture(event.target.value)}>
+                {furnitureOptions.map(item => <option key={item} value={item}>{decorIcons[item]} {item}</option>)}
+              </select>
+            )}
+          </div>
+          {furnitureEditMode && <p className="text-xs text-muted-foreground">Toque em um espaço vazio para colocar o móvel escolhido. Toque em um móvel que você colocou para removê-lo; depois escolha outro espaço para reposicionar. Os móveis fixos do cômodo não podem ser removidos.</p>}
           <div className={`relative mx-auto grid max-w-xs grid-cols-4 gap-1 overflow-hidden rounded-lg border-[6px] p-2 shadow-inner ${homeRoom === 'Jardim' ? 'border-emerald-950/70 bg-emerald-800' : 'border-amber-950/70 bg-amber-900'}`}>
-            {roomTiles.map((item, index) => (
-              <div key={index} className={`relative flex aspect-square items-center justify-center border text-2xl ${homeRoom === 'Jardim' ? 'border-emerald-700/30 bg-emerald-200' : 'border-amber-900/20 bg-amber-100'} ${index % 4 === 0 ? 'shadow-[inset_3px_0_0_rgba(120,82,48,0.12)]' : ''}`}>
-                {index < 4 && homeRoom !== 'Jardim' && <span className="absolute inset-x-1 top-1 h-1 rounded-sm bg-sky-200/90" />}
-                {item && <span className="relative z-10 drop-shadow-[2px_2px_0_rgba(70,48,32,0.25)]">{item}</span>}
-                {!item && index % 5 === 0 && <span className="absolute bottom-1 right-1 h-1 w-1 bg-amber-700/20" />}
-              </div>
-            ))}
+            {roomTiles.map((item, index) => {
+              const isCustom = Boolean(furnitureLayout[index]);
+              const canEdit = !roomBase[index] || isCustom;
+              return (
+                <button key={index} type="button" disabled={!furnitureEditMode || !canEdit} aria-label={isCustom ? `Remover ${furnitureLayout[index]}` : `Colocar ${selectedFurniture} no espaço ${index + 1}`} title={furnitureEditMode && canEdit ? (isCustom ? 'Toque para remover' : 'Toque para colocar') : undefined} onClick={() => placeFurniture(index)} className={`relative flex aspect-square items-center justify-center border text-2xl ${homeRoom === 'Jardim' ? 'border-emerald-700/30 bg-emerald-200' : 'border-amber-900/20 bg-amber-100'} ${index % 4 === 0 ? 'shadow-[inset_3px_0_0_rgba(120,82,48,0.12)]' : ''} ${furnitureEditMode && canEdit ? 'cursor-pointer ring-1 ring-inset ring-primary/30 hover:bg-primary/10' : 'cursor-default'} ${furnitureEditMode && !canEdit ? 'opacity-90' : ''}`}>
+                  {index < 4 && homeRoom !== 'Jardim' && <span className="absolute inset-x-1 top-1 h-1 rounded-sm bg-sky-200/90" />}
+                  {item && <span className="relative z-10 drop-shadow-[2px_2px_0_rgba(70,48,32,0.25)]">{item}</span>}
+                  {!item && index % 5 === 0 && <span className="absolute bottom-1 right-1 h-1 w-1 bg-amber-700/20" />}
+                  {furnitureEditMode && canEdit && <span className="absolute bottom-0.5 right-1 text-[9px] font-bold text-primary">{isCustom ? '×' : '+'}</span>}
+                </button>
+              );
+            })}
           </div>
           <p className="text-center text-sm text-muted-foreground">{homeRoom === 'Sala' ? 'Um espaço para conversar, ler e receber visitas.' : homeRoom === 'Cozinha' ? 'Um cantinho para preparar refeições e compartilhar receitas.' : homeRoom === 'Quarto' ? 'Um ambiente tranquilo para descansar.' : 'Um espaço ao ar livre para cuidar das plantas.'}</p>
           <p className="text-xs text-muted-foreground">A decoração escolhida no painel Relacionamentos aparece nesta casa. O jogo fica pausado enquanto você está dentro.</p>

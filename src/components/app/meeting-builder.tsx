@@ -339,6 +339,62 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
           </div>
           <div className="mt-3 rounded-lg border border-sky-200/15 bg-sky-200/[0.05] p-3"><p className="text-[9px] font-black tracking-wide text-sky-100">REGRA PRÁTICA</p><p className="mt-1 text-[10px] leading-relaxed text-slate-300">Se algo não funcionar, pause, explique com clareza, simplifique e escolha uma alternativa. O objetivo é cuidar das pessoas e do propósito do encontro — não cumprir o roteiro a qualquer custo.</p></div>
         </div>
+        <div className="rounded-xl border border-white/10 bg-white/[0.035] p-4">
+          <div className="flex items-center gap-2 text-sky-100"><Users size={15}/><p className="text-[10px] font-black tracking-widest">ORGANIZAÇÃO DA EQUIPE</p></div>
+          <h4 className="mt-1 text-sm font-black text-white">Cada pessoa sabe como contribuir</h4>
+          <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Distribua responsabilidades antes do encontro. Os papéis podem ser alternados para que todos aprendam e ninguém fique sobrecarregado.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <p className="text-[10px] font-bold text-sky-100">Responsável pela condução</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Apresenta o objetivo, explica as etapas, acompanha o tempo e faz as transições entre os momentos.</p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <p className="text-[10px] font-bold text-sky-100">Apoio e acolhimento</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Recebe quem chega, ajuda participantes novos a entender a dinâmica e observa se alguém precisa de orientação.</p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <p className="text-[10px] font-bold text-sky-100">Materiais e espaço</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Confere os recursos, organiza o ambiente e verifica se a proposta pode ser realizada com segurança e acessibilidade.</p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <p className="text-[10px] font-bold text-sky-100">Registro e avaliação</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Anota decisões e sugestões gerais da equipe, sem registrar ou divulgar relatos pessoais sem autorização.</p>
+            </div>
+          </div>
+          <div className="mt-3 space-y-2">
+            <details className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <summary className="cursor-pointer text-[10px] font-bold text-sky-100">Antes do encontro: alinhar o essencial</summary>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-[10px] leading-relaxed text-slate-300">
+                <li>Confirmem o objetivo, a duração e a ordem das etapas.</li>
+                <li>Definam quem conduz cada parte e quem será o apoio.</li>
+                <li>Confiram materiais, espaço, acessibilidade e alternativa caso a atividade não funcione.</li>
+                <li>Combinem como pedir ajuda ao responsável se surgir uma situação delicada.</li>
+              </ul>
+            </details>
+            <details className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <summary className="cursor-pointer text-[10px] font-bold text-sky-100">Durante: comunicação simples</summary>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-[10px] leading-relaxed text-slate-300">
+                <li>Usem sinais ou combinações discretas para avisar sobre tempo e transições.</li>
+                <li>Evitem dar instruções diferentes ao mesmo tempo; uma pessoa explica e a outra apoia.</li>
+                <li>Se houver mudança no plano, avisem a equipe antes de orientar o grupo.</li>
+                <li>Façam ajustes sem expor ou constranger participantes.</li>
+              </ul>
+            </details>
+            <details className="rounded-lg border border-white/10 bg-slate-950/35 p-3">
+              <summary className="cursor-pointer text-[10px] font-bold text-sky-100">Depois: aprender para o próximo</summary>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-[10px] leading-relaxed text-slate-300">
+                <li>Conversem sobre o que funcionou e o que precisa ser adaptado.</li>
+                <li>Registrem apenas informações gerais necessárias para organizar o próximo encontro.</li>
+                <li>Agradeçam a contribuição de cada pessoa da equipe.</li>
+                <li>Definam um pequeno ajuste e quem ficará responsável por ele.</li>
+              </ul>
+            </details>
+          </div>
+          <div className="mt-3 rounded-lg border border-sky-200/15 bg-sky-200/[0.05] p-3">
+            <p className="text-[9px] font-black tracking-wide text-sky-100">EQUIPE PEQUENA?</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Uma pessoa pode acumular mais de uma função, desde que as tarefas sejam realistas. Em encontros maiores, distribua o apoio por pequenos grupos e mantenha um responsável de referência.</p>
+          </div>
+        </div>
         {feedback && <p role="status" className="text-[10px] text-emerald-200">{feedback}</p>}
         <div className="flex flex-wrap gap-3 text-[9px] text-slate-400"><span className="inline-flex items-center gap-1"><Clock3 size={11}/>Tempo ajustável</span><span className="inline-flex items-center gap-1"><Users size={11}/>Adaptação ao grupo</span><span className="inline-flex items-center gap-1"><BookOpen size={11}/>Reflexão opcional</span><span className="inline-flex items-center gap-1"><CheckCircle2 size={11}/>Roteiro editável</span></div>
       </div>

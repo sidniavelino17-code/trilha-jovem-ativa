@@ -115,6 +115,42 @@ export function PeacefulWorldGame() {
   const [selectedPerson, setSelectedPerson] = useState('Lia');
   const [homeRoom, setHomeRoom] = useState('Sala');
   const [homeInterior, setHomeInterior] = useState(false);
+  const [missionsOpen, setMissionsOpen] = useState(false);
+  const [claimedMissions, setClaimedMissions] = useState<string[]>([]);
+
+  const missions = [
+    { id: 'flowers-3', title: 'Cores pelo caminho', description: 'Colete 3 flores durante suas caminhadas.', progress: flowers, goal: 3, reward: '2 madeiras', rewardType: 'wood' as const },
+    { id: 'wood-3', title: 'Pequeno construtor', description: 'Reúna 3 madeiras explorando a vila.', progress: wood, goal: 3, reward: '2 pedras', rewardType: 'stone' as const },
+    { id: 'fruit-1', title: 'Presente do pomar', description: 'Colha uma fruta no Pomar dos Encontros.', progress: fruitCount, goal: 1, reward: '2 flores', rewardType: 'flowers' as const },
+    { id: 'crystal-1', title: 'Brilho da caverna', description: 'Encontre um cristal na Caverna Cristalina.', progress: crystalCount, goal: 1, reward: '3 madeiras', rewardType: 'wood' as const },
+    { id: 'animals-1', title: 'Amigo dos animais', description: 'Cuide dos animais da Fazenda dos Amigos.', progress: animalCare, goal: 1, reward: '2 frutas', rewardType: 'fruit' as const },
+  ];
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('trilha-mundo-sereno-missions-v1');
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (Array.isArray(data)) setClaimedMissions(data.filter((id: unknown) => typeof id === 'string'));
+      }
+    } catch { /* Histórico de missões opcional. */ }
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem('trilha-mundo-sereno-missions-v1', JSON.stringify(claimedMissions)); }
+    catch { /* Salvamento local opcional. */ }
+  }, [claimedMissions]);
+
+  function claimMission(id: string) {
+    const mission = missions.find(item => item.id === id);
+    if (!mission || mission.progress < mission.goal || claimedMissions.includes(id)) return;
+    setClaimedMissions(current => current.includes(id) ? current : [...current, id]);
+    if (mission.rewardType === 'wood') setWood(value => value + (id === 'crystal-1' ? 3 : 2));
+    if (mission.rewardType === 'stone') setStone(value => value + 2);
+    if (mission.rewardType === 'flowers') setFlowers(value => value + 2);
+    if (mission.rewardType === 'fruit') setFruitCount(value => value + 2);
+    setMessage('Missão concluída: ' + mission.title + '! Recompensa recebida: ' + mission.reward + '.');
+  }
 
   useEffect(() => {
     try {
@@ -635,9 +671,41 @@ export function PeacefulWorldGame() {
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={farmOpen} onClick={() => setFarmOpen(value => !value)}>🐄 {farmOpen ? 'Fechar fazenda' : 'Fazenda'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={socialOpen} onClick={() => setSocialOpen(value => !value)}>💛 {socialOpen ? 'Fechar relações' : 'Relacionamentos'}</button>
+        <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={missionsOpen} onClick={() => setMissionsOpen(value => !value)}>🧭 {missionsOpen ? 'Fechar missões' : 'Missões'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={journalOpen} onClick={() => setJournalOpen(value => !value)}>📖 {journalOpen ? 'Fechar diário' : 'Diário de exploração'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm active:scale-95" onClick={() => { interactPressed.current = true; }}>✋ Interagir (E)</button>
       </div>
+      {missionsOpen && (
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm" aria-label="Missões da Vila Serena">
+          <div>
+            <h3 className="font-bold text-foreground">🧭 Missões da Vila Serena</h3>
+            <p className="text-sm text-muted-foreground">Pequenas tarefas de exploração, cuidado e descoberta. Faça no seu ritmo, sem prazo ou punição.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {missions.map(mission => {
+              const completed = mission.progress >= mission.goal;
+              const claimed = claimedMissions.includes(mission.id);
+              return (
+                <div key={mission.id} className="rounded-xl border border-border bg-muted/30 p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-semibold text-sm">{mission.title}</p>
+                    <span className="text-xs text-muted-foreground">{claimed ? '✓ Recebida' : completed ? 'Concluída' : 'Em andamento'}</span>
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">{mission.description}</p>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-background">
+                    <div className="h-full rounded-full bg-primary transition-all" style={{ width: Math.min(100, mission.progress / mission.goal * 100) + '%' }} />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="text-xs text-muted-foreground">{Math.min(mission.progress, mission.goal)}/{mission.goal} · Recompensa: {mission.reward}</span>
+                    <button type="button" disabled={!completed || claimed} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-40" onClick={() => claimMission(mission.id)}>{claimed ? 'Recebida' : 'Resgatar'}</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">As missões e recompensas resgatadas ficam salvas neste navegador.</p>
+        </div>
+      )}
       <div className="flex flex-col items-center gap-1 rounded-2xl border border-border bg-card p-3 sm:hidden" aria-label="Controles de movimento por toque">
         <p className="mb-1 text-xs font-medium text-muted-foreground">Controles para celular</p>
         <button type="button" aria-label="Caminhar para cima" className="h-12 w-14 touch-none rounded-xl border border-border bg-muted text-xl active:bg-primary/20" onPointerDown={() => press('arrowup')} onPointerUp={() => release('arrowup')} onPointerLeave={() => release('arrowup')} onPointerCancel={() => release('arrowup')}>▲</button>

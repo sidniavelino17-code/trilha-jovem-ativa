@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2, Search, ExternalLink, Plus, Pencil, Power, Gamepad2 } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2, Search, ExternalLink, Plus, Pencil, Power, Gamepad2, Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
 import { activities, categories, metadata } from '@/lib/catalog';
@@ -15,7 +15,7 @@ import { CardDuelGame } from '@/components/admin/card-duel-game';
 export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
 
 type Member = { id: string; name: string; email: string; created_at: string };
-type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content' | 'security' | 'game';
+type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content' | 'security' | 'game' | 'meeting-assistant';
 type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip' | 'challenge' | 'meditation';
 type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica' | 'Desafio' | 'Meditação'; title: string; description: string; detail: string };
 type ChallengeDraft = { challenge_id: number; title: string; theme: string; verse: string; reflection: string; action: string; prayer: string };
@@ -89,11 +89,13 @@ function AdminPage() {
     if (error) throw error;
     return data ?? [];
   }});
+  const meetingAssistantFlag = useQuery({ queryKey: ['admin-feature-flag', 'meeting-assistant'], enabled: admin, queryFn: async () => { const { data, error } = await supabase.from('app_feature_flags').select('enabled').eq('key', 'meeting_assistant').maybeSingle(); if (error) throw error; return data?.enabled === true; } });
   const adminLogs = useQuery({ queryKey: ['admin-change-logs'], enabled: admin, queryFn: async () => {
     const { data, error } = await supabase.from('admin_change_logs').select('id,actor_id,action,entity_type,entity_id,label,created_at').order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     return data ?? [];
   }});
+  const toggleMeetingAssistant = useMutation({ mutationFn: async () => { if (!user) throw new Error('Sessão administrativa não encontrada.'); const enabled = meetingAssistantFlag.data !== true; const { error } = await supabase.from('app_feature_flags').upsert({ key: 'meeting_assistant', enabled, updated_by: user.id, updated_at: new Date().toISOString() }, { onConflict: 'key' }); if (error) throw error; return enabled; }, onSuccess: async enabled => { setNotice(enabled ? 'Assistente de reunião liberado para os membros.' : 'Acesso ao assistente de reunião bloqueado.'); await qc.invalidateQueries({ queryKey: ['admin-feature-flag', 'meeting-assistant'] }); await qc.invalidateQueries({ queryKey: ['feature-flag', 'meeting-assistant'] }); }, onError: () => setNotice('Não foi possível alterar. Confira se a migração app_feature_flags já foi aplicada na base do Lovable Cloud.') });
   const grants = useQuery({ queryKey: ['admin-grants', memberId], enabled: admin && !!memberId, queryFn: async () => {
     const { data, error } = await supabase.from('material_access').select('scope,material_id').eq('user_id', memberId);
     if (error) throw error;

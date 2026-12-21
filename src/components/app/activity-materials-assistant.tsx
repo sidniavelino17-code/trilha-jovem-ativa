@@ -911,9 +911,22 @@ export function ActivityMaterialsAssistant({ item }: { item: ActivityInput }) {
     timeAvailable === 'short' ? 'Pouco tempo: faça uma demonstração, uma rodada principal e um agradecimento breve.' : timeAvailable === 'long' ? 'Mais tempo: inclua demonstração, rodadas adicionais e conversa opcional no final.' : timeAvailable === 'medium' ? 'Tempo médio: reserve espaço para explicar, realizar a atividade e encerrar sem acelerar.' : 'Tempo não definido: combine um limite aproximado antes de começar e avise o grupo.'
   ];
 
+  const completeLeaderPlan = [
+    leaderGuide,
+    '',
+    'PREPARAÇÃO ANTES DO ENCONTRO:',
+    ...preparationChecklist.map((task, index) => `${index + 1}. ${task}`),
+    '',
+    'DIVISÃO DE FUNÇÕES SUGERIDA:',
+    ...roleSuggestions.map((role, index) => `${index + 1}. ${role}`),
+    '',
+    'ADAPTAÇÕES:',
+    ...adaptationTips.map((tip, index) => `${index + 1}. ${tip}`)
+  ].join('\\n');
+
   async function copyLeaderGuide() {
     try {
-      await navigator.clipboard.writeText(leaderGuide);
+      await navigator.clipboard.writeText(completeLeaderPlan);
       setFeedback('Roteiro completo copiado para você consultar durante a atividade.');
     } catch {
       setFeedback('Não foi possível copiar automaticamente. Você pode selecionar o roteiro na tela.');

@@ -119,6 +119,23 @@ export function PeacefulWorldGame() {
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [claimedMissions, setClaimedMissions] = useState<string[]>([]);
   const [missionsLoaded, setMissionsLoaded] = useState(false);
+  const worldElapsed = useRef(0);
+  const worldLastTick = useRef(0);
+  const worldUiKey = useRef('');
+  const [worldDay, setWorldDay] = useState(1);
+  const [worldPeriod, setWorldPeriod] = useState('Manhã');
+  const [worldWeather, setWorldWeather] = useState('Ensolarado');
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const weekDays = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
+  const specialDays = ['Dia do Jardim', 'Feira da Vila', 'Dia da Amizade', 'Dia do Pomar', 'Feira de Artes', 'Festa das Luzes', 'Dia do Descanso'];
+  const weatherByDay = ['Ensolarado', 'Nublado', 'Chuva suave', 'Ventania leve', 'Ensolarado', 'Nublado', 'Chuva suave'];
+  const weatherDescriptions: Record<string, string> = {
+    Ensolarado: 'O céu está claro e a vila recebe uma luz quentinha.',
+    Nublado: 'Nuvens tranquilas passam pelo céu, deixando a luz mais suave.',
+    'Chuva suave': 'Uma chuvinha tranquila refresca as plantas e os caminhos.',
+    'Ventania leve': 'Uma brisa passa pelas árvores e movimenta as folhas.'
+  };
+  const dayIndex = (worldDay - 1) % 7;
 
   const missions = [
     { id: 'flowers-3', title: 'Cores pelo caminho', description: 'Colete 3 flores durante suas caminhadas.', progress: flowers, goal: 3, reward: '2 madeiras', rewardType: 'wood' as const },
@@ -454,6 +471,22 @@ export function PeacefulWorldGame() {
 
     const draw = (time: number) => {
       const dt = Math.min((time - (last || time)) / 16.67, 2); last = time;
+      const elapsedSinceFrame = worldLastTick.current ? Math.max(0, Math.min(1000, time - worldLastTick.current)) : 0;
+      worldLastTick.current = time;
+      if (!paused) worldElapsed.current += elapsedSinceFrame;
+      const dayLength = 360000;
+      const currentDay = Math.floor(worldElapsed.current / dayLength) + 1;
+      const phaseIndex = Math.floor((worldElapsed.current % dayLength) / (dayLength / 4));
+      const periods = ['Manhã', 'Tarde', 'Entardecer', 'Noite'];
+      const currentPeriod = periods[phaseIndex] ?? 'Manhã';
+      const currentWeather = weatherByDay[(currentDay - 1) % weatherByDay.length];
+      const uiKey = currentDay + '-' + currentPeriod + '-' + currentWeather;
+      if (uiKey !== worldUiKey.current) {
+        worldUiKey.current = uiKey;
+        setWorldDay(currentDay);
+        setWorldPeriod(currentPeriod);
+        setWorldWeather(currentWeather);
+      }
       const p = player.current;
       const up = keys.current.has('arrowup') || keys.current.has('w'), down = keys.current.has('arrowdown') || keys.current.has('s');
       const left = keys.current.has('arrowleft') || keys.current.has('a'), right = keys.current.has('arrowright') || keys.current.has('d');
@@ -655,6 +688,35 @@ export function PeacefulWorldGame() {
       ctx.fillStyle = '#f1d58c'; ctx.fillRect(signX + 3, signY + 4, 25, 12);
       if (region.current === 'vila') { ctx.fillStyle = '#79553c'; ctx.font = '8px sans-serif'; ctx.fillText('VILA', signX + 7, signY + 13); }
       drawPerson(p.x, p.y, '#4f79ae', p.direction, p.moving);
+      if (region.current === 'vila') {
+        const tint = currentPeriod === 'Manhã' ? 'rgba(255,225,155,0.07)' : currentPeriod === 'Entardecer' ? 'rgba(239,133,91,0.13)' : currentPeriod === 'Noite' ? 'rgba(25,35,78,0.34)' : 'rgba(255,255,255,0.015)';
+        ctx.fillStyle = tint;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        if (currentWeather === 'Nublado' || currentWeather === 'Chuva suave') {
+          ctx.fillStyle = 'rgba(95,110,125,0.10)';
+          for (let i = 0; i < 5; i++) {
+            const cloudX = ((i * 217 + time * 0.012) % (WIDTH + 180)) - 90;
+            const cloudY = 34 + (i % 3) * 48;
+            ctx.beginPath(); ctx.ellipse(cloudX, cloudY, 62, 13, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        if (currentWeather === 'Chuva suave') {
+          ctx.strokeStyle = 'rgba(205,225,242,0.48)'; ctx.lineWidth = 1;
+          for (let i = 0; i < 48; i++) {
+            const rainX = (i * 83 + time * 0.16) % WIDTH;
+            const rainY = (i * 47 + time * 0.28) % HEIGHT;
+            ctx.beginPath(); ctx.moveTo(rainX, rainY); ctx.lineTo(rainX - 4, rainY + 10); ctx.stroke();
+          }
+        }
+        if (currentWeather === 'Ventania leve') {
+          ctx.strokeStyle = 'rgba(230,245,220,0.55)'; ctx.lineWidth = 2;
+          for (let i = 0; i < 8; i++) {
+            const breezeX = (i * 137 + time * 0.07) % WIDTH;
+            const breezeY = 70 + (i * 53) % (HEIGHT - 100);
+            ctx.beginPath(); ctx.moveTo(breezeX, breezeY); ctx.lineTo(breezeX + 13, breezeY - 2); ctx.stroke();
+          }
+        }
+      }
       if (paused) {
         ctx.fillStyle = 'rgba(25,40,35,0.58)'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
         ctx.fillStyle = '#fff'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center';
@@ -699,6 +761,7 @@ export function PeacefulWorldGame() {
           <h2 className="text-2xl font-bold tracking-tight text-foreground">Mundo Sereno</h2>
           <p className="mt-1 text-sm text-muted-foreground">Uma aventura tranquila em um mundo aberto de pixel art.</p>
           <p className="mt-1 text-xs font-semibold text-primary">Região atual: {regionLabel}</p>
+          <p className="mt-1 text-xs text-muted-foreground">📅 Dia {worldDay} · {weekDays[dayIndex]} · {worldPeriod} · {worldWeather}</p>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
           <span className="rounded-full border border-border bg-card px-3 py-2">🌼 {flowers}</span>
@@ -744,7 +807,38 @@ export function PeacefulWorldGame() {
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={missionsOpen} onClick={() => setMissionsOpen(value => !value)}>🧭 {missionsOpen ? 'Fechar missões' : 'Missões'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={journalOpen} onClick={() => setJournalOpen(value => !value)}>📖 {journalOpen ? 'Fechar diário' : 'Diário de exploração'}</button>
         <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm active:scale-95" onClick={() => { interactPressed.current = true; }}>✋ Interagir (E)</button>
+        <button type="button" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold shadow-sm hover:bg-muted" aria-expanded={calendarOpen} onClick={() => setCalendarOpen(value => !value)}>📅 {calendarOpen ? 'Fechar calendário' : 'Calendário'}</button>
       </div>
+      {calendarOpen && (
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm" aria-label="Calendário e clima da Vila Serena">
+          <div>
+            <h3 className="font-bold text-foreground">📅 Calendário da Vila Serena</h3>
+            <p className="text-sm text-muted-foreground">Dia {worldDay} · {weekDays[dayIndex]} · {specialDays[dayIndex]}</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="rounded-xl bg-muted/60 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">⛅ Tempo de hoje</p>
+              <p className="mt-1 font-semibold">{worldWeather}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{weatherDescriptions[worldWeather]}</p>
+            </div>
+            <div className="rounded-xl bg-muted/60 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">🕰️ Momento do dia</p>
+              <p className="mt-1 font-semibold">{worldPeriod}</p>
+              <p className="mt-1 text-sm text-muted-foreground">O céu muda suavemente ao longo do dia. O ciclo acontece enquanto você joga.</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {weekDays.map((day, index) => (
+              <div key={day} className={`rounded-lg border p-2 ${index === dayIndex ? 'border-primary bg-primary/10' : 'border-border bg-background'}`}>
+                <p className="text-xs font-semibold">{day.replace('-feira', '')}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{specialDays[index]}</p>
+                <p className="mt-1 text-xs">{weatherByDay[index] === 'Chuva suave' ? '🌧️' : weatherByDay[index] === 'Nublado' ? '☁️' : weatherByDay[index] === 'Ventania leve' ? '🍃' : '☀️'} {weatherByDay[index]}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">O calendário é fictício e não usa a data real do aparelho. Não há eventos obrigatórios, prazos ou tarefas que se perdem.</p>
+        </div>
+      )}
       {missionsOpen && (
         <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm" aria-label="Missões da Vila Serena">
           <div>

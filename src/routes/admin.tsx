@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2, Search, ExternalLink, Plus, Pencil, Power } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Save, Users, LayoutDashboard, ChartNoAxesCombined, LibraryBig, Megaphone, Shield, ClipboardList, ChevronRight, LockKeyhole, BookOpenCheck, Send, Trash2, Search, ExternalLink, Plus, Pencil, Power, Gamepad2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
 import { activities, categories, metadata } from '@/lib/catalog';
@@ -10,11 +10,12 @@ import { questionBank, TOTAL_QUESTIONS } from '@/lib/quiz-questions';
 import { faithTips } from '@/lib/faith-tips';
 import { dailyChallenges } from '@/lib/daily-challenge';
 import { dailyMeditations } from '@/lib/pao-nosso-content';
+import { PeacefulWorldGame } from '@/components/admin/peaceful-world-game';
 
 export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
 
 type Member = { id: string; name: string; email: string; created_at: string };
-type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content' | 'security';
+type Section = 'overview' | 'members' | 'reports' | 'notices' | 'content' | 'security' | 'game';
 type ContentFilter = 'all' | 'activity' | 'quiz' | 'tip' | 'challenge' | 'meditation';
 type AdminContentItem = { id: string; kind: 'Dinâmica' | 'Pergunta' | 'Dica' | 'Desafio' | 'Meditação'; title: string; description: string; detail: string };
 type ChallengeDraft = { challenge_id: number; title: string; theme: string; verse: string; reflection: string; action: string; prayer: string };
@@ -27,6 +28,7 @@ const modules = [
   { id: 'content', title: 'Central de conteúdos', description: 'Consulte e organize os materiais do aplicativo', icon: LibraryBig, ready: true },
   { id: 'notices', title: 'Comunicados', description: 'Avisos para os participantes', icon: Megaphone, ready: true },
   { id: 'security', title: 'Segurança', description: 'Histórico de alterações e proteção administrativa', icon: Shield, ready: true },
+  { id: 'game', title: 'Estúdio de Jogos', description: 'Jogue e explore um mundo 2D tranquilo', icon: Gamepad2, ready: true },
   { id: 'overview', title: 'Visão geral', description: 'Resumo da plataforma', icon: LayoutDashboard, ready: true },
 ] as const;
 
@@ -438,7 +440,7 @@ function AdminPage() {
       })}
     </div>
 
-    {section === 'content' ? <div className="admin-overview-panel">
+    {section === 'game' ? <div className="admin-overview-panel"><div className="admin-section-title"><div><span className="eyebrow">ÁREA EXCLUSIVA DO ADMINISTRADOR</span><h2>Estúdio de Jogos</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Voltar ao ADM</button></div><p className="account-muted">Seu espaço de lazer particular. O jogo não aparece na navegação dos membros.</p><PeacefulWorldGame /></div> : section === 'content' ? <div className="admin-overview-panel">
       <div className="admin-section-title"><div><span className="eyebrow">BIBLIOTECA DO APLICATIVO</span><h2>Central de conteúdos</h2></div><button type="button" className="admin-back-overview" onClick={() => setSection('overview')}>Visão geral</button></div>
       <p className="account-muted">Consulte, edite e publique conteúdos do aplicativo. As versões originais continuam preservadas como base de recuperação.</p>
       <div className="admin-metrics admin-content-metrics">

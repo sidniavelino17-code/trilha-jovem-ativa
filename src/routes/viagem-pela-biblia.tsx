@@ -54,7 +54,6 @@ function BibleJourney() {
  const save=(next:number[])=>{setFinished(next);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}catch{/* armazenamento indisponível */}};
  const stage=stages[stageIndex];
  const question=stage.questions[questionIndex];
- const score=answers.filter((answer,index)=>answer===stage.questions[index].answer).length;
  const startQuiz=()=>{setAnswers([]);setQuestionIndex(0);setSelected(null);setComplete(false);setResultScore(0);};
  const choose=(index:number)=>{if(selected===null)setSelected(index);};
  const nextQuestion=()=>{if(selected===null)return;const next=[...answers,selected];if(questionIndex<stage.questions.length-1){setAnswers(next);setQuestionIndex(questionIndex+1);setSelected(null);}else{const finalScore=next.filter((answer,index)=>answer===stage.questions[index].answer).length;setAnswers(next);setResultScore(finalScore);setComplete(true);if(finalScore>=2)save([...new Set([...finished,stageIndex])]);}};

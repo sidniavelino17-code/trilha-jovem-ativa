@@ -1333,3 +1333,24 @@ body {
 .bible-footnote{color:var(--muted-foreground);font-size:9px;line-height:1.65;text-align:center}
 @media(max-width:520px){.bible-options{grid-template-columns:1fr}.bible-stage-copy small{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.bible-progress span{transition:none}}
+
+/* Expansão da Viagem pela Bíblia */
+.bible-deep-dive{margin-top:17px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--background)}
+.bible-deep-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.bible-deep-heading h3{margin:5px 0 0;font-size:14px;color:var(--foreground)}
+.bible-deep-heading>span{color:var(--muted-foreground);font-size:9px}
+.bible-deep-list{display:grid;gap:8px}
+.bible-deep-card{overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.bible-deep-toggle{display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:10px 12px;border:0;background:transparent;color:var(--foreground);text-align:left}
+.bible-deep-toggle>svg{flex:0 0 auto;color:var(--accent-ink);transition:transform .2s ease}
+.bible-deep-card.expanded .bible-deep-toggle>svg{transform:rotate(180deg)}
+.bible-deep-number{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);font-size:10px;font-weight:850}
+.bible-deep-copy{display:grid;flex:1;gap:4px;min-width:0}
+.bible-deep-copy strong{font-size:11px}
+.bible-deep-copy small{color:var(--muted-foreground);font-size:9px}
+.bible-deep-body{display:grid;gap:11px;padding:0 14px 14px 57px}
+.bible-deep-body>p,.bible-deep-body>div p{margin:0;color:var(--muted-foreground);font-size:10px;line-height:1.75}
+.bible-deep-body>div{padding:10px;border-left:2px solid var(--accent);border-radius:0 8px 8px 0;background:var(--secondary)}
+.bible-deep-body>div strong{display:block;margin-bottom:4px;color:var(--accent-ink);font-size:9px}
+@media(max-width:520px){.bible-deep-heading{align-items:flex-start;flex-direction:column;gap:5px}.bible-deep-body{padding-left:14px}}
+@media(prefers-reduced-motion:reduce){.bible-deep-toggle>svg{transition:none}}

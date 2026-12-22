@@ -56,17 +56,17 @@ function Home() {
       <div className="section-heading"><h2 id="anime-discovery-title">DESCUBRA SEU CAMINHO</h2><span>Explore em seu ritmo</span></div>
       <div className="anime-discovery-grid">
         <Link to="/brincadeiras" className="anime-discovery-card">
-          <img src="/illustrations/sou-aluno.svg" alt="Ilustração de jovem estudante em estilo anime" loading="lazy" />
+          <img src="/illustrations/sou-aluno.webp" alt="Jovem estudante em ilustração anime" loading="lazy" />
           <span className="anime-discovery-shade" />
           <span className="anime-discovery-copy"><strong>Sou Aluno</strong><small>Aprenda, participe e evolua.</small><span>Explorar <ArrowRight size={14}/></span></span>
         </Link>
         <Link to="/jornada" className="anime-discovery-card">
-          <img src="/illustrations/chamado-biblico.svg" alt="Ilustração de jovem refletindo sobre seu propósito" loading="lazy" />
+          <img src="/illustrations/chamado-biblico.webp" alt="Jovem com a Bíblia, em ilustração anime" loading="lazy" />
           <span className="anime-discovery-shade" />
           <span className="anime-discovery-copy"><strong>Sou Chamado Bíblico</strong><small>Descubra seus próximos passos.</small><span>Conhecer <ArrowRight size={14}/></span></span>
         </Link>
         <Link to="/viagem-pela-biblia" className="anime-discovery-card">
-          <img src="/illustrations/historias-biblicas.svg" alt="Ilustração juvenil inspirada em histórias bíblicas" loading="lazy" />
+          <img src="/illustrations/historias-biblicas.webp" alt="Jovem em ilustração anime para histórias bíblicas" loading="lazy" />
           <span className="anime-discovery-shade" />
           <span className="anime-discovery-copy"><strong>Histórias Bíblicas</strong><small>Conheça personagens e jornadas.</small><span>Começar <ArrowRight size={14}/></span></span>
         </Link>

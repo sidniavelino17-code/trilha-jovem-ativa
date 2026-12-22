@@ -14,7 +14,6 @@ export function AppShell({ children }: { children: ReactNode }) {
  const { user, admin, ready: accountReady } = useAccount();
  const homeActive = path === '/inicio';
  const tipsActive = path === '/50-dicas';
- const primaryPaths = ['/inicio','/brincadeiras','/50-dicas','/quiz'];
  const moreActive = linksActiveOutsidePrimary(path);
  const playActive = path === '/brincadeiras' || path.startsWith('/categoria') || path.startsWith('/dinamica');
  const links = [

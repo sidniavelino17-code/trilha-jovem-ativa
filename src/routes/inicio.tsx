@@ -52,6 +52,26 @@ function Home() {
       <span className="home-verse-icon"><BookOpen size={19} aria-hidden="true" /></span>
       <div><span className="small-label">PALAVRA PARA HOJE</span><p>Há um tempo certo para cada propósito e cada etapa da vida.</p><strong>Eclesiastes 3:1</strong></div>
     </section>
+    <section className="anime-discovery" aria-labelledby="anime-discovery-title">
+      <div className="section-heading"><h2 id="anime-discovery-title">DESCUBRA SEU CAMINHO</h2><span>Explore em seu ritmo</span></div>
+      <div className="anime-discovery-grid">
+        <Link to="/brincadeiras" className="anime-discovery-card">
+          <img src="/illustrations/sou-aluno.svg" alt="Ilustração de jovem estudante em estilo anime" loading="lazy" />
+          <span className="anime-discovery-shade" />
+          <span className="anime-discovery-copy"><strong>Sou Aluno</strong><small>Aprenda, participe e evolua.</small><span>Explorar <ArrowRight size={14}/></span></span>
+        </Link>
+        <Link to="/jornada" className="anime-discovery-card">
+          <img src="/illustrations/chamado-biblico.svg" alt="Ilustração de jovem refletindo sobre seu propósito" loading="lazy" />
+          <span className="anime-discovery-shade" />
+          <span className="anime-discovery-copy"><strong>Sou Chamado Bíblico</strong><small>Descubra seus próximos passos.</small><span>Conhecer <ArrowRight size={14}/></span></span>
+        </Link>
+        <Link to="/viagem-pela-biblia" className="anime-discovery-card">
+          <img src="/illustrations/historias-biblicas.svg" alt="Ilustração juvenil inspirada em histórias bíblicas" loading="lazy" />
+          <span className="anime-discovery-shade" />
+          <span className="anime-discovery-copy"><strong>Histórias Bíblicas</strong><small>Conheça personagens e jornadas.</small><span>Começar <ArrowRight size={14}/></span></span>
+        </Link>
+      </div>
+    </section>
     <div className="section-heading home-tools-heading"><h2>EXPLORE O APLICATIVO</h2></div>
     <div className="home-feature-grid home-feature-grid-simple">
       <article className="home-intuitive-card">

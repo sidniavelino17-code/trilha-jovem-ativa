@@ -1412,3 +1412,9 @@ body {
 .bible-badge-card small{font-size:8px;font-weight:850;color:var(--accent-ink)}
 .bible-badge-card.is-locked .bible-badge-art{filter:grayscale(1);opacity:.7}
 @media(max-width:520px){.bible-badge-grid{grid-template-columns:1fr}}
+
+/* Orientações opcionais dentro das páginas */
+.simple-help-panel { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--secondary); padding: 0 12px; }
+.simple-help-panel summary { display: flex; align-items: center; gap: 7px; min-height: 42px; color: var(--accent-ink); font-size: 11px; font-weight: 700; cursor: pointer; list-style: none; }
+.simple-help-panel summary::-webkit-details-marker { display: none; }
+.simple-help-panel p { padding: 0 0 12px 22px; color: var(--muted-foreground); font-size: 11px; line-height: 1.65; }

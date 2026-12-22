@@ -1451,3 +1451,21 @@ body {
 .sidebar-link[aria-current="page"],.nav-item[aria-current="page"],.mobile-more-link[aria-current="page"]{font-weight:850}
 .mobile-more-heading button:focus-visible,.nav-more:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+
+ 
+/* Início personalizado: cartões curtos e explicações sob demanda */
+.home-feature-grid-simple{display:grid;grid-template-columns:1fr;gap:9px}
+.home-intuitive-card{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.home-intuitive-main{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px}
+.home-intuitive-main>svg{flex-shrink:0;color:var(--muted-foreground)}
+.home-intuitive-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink)}
+.home-intuitive-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.home-intuitive-copy strong{font-family:'Manrope',sans-serif;font-size:13px;font-weight:800}
+.home-intuitive-copy small{color:var(--muted-foreground);font-size:11px}
+.home-intuitive-details{padding:0 14px;border-top:1px solid var(--border)}
+.home-intuitive-details summary{display:flex;align-items:center;gap:6px;width:fit-content;padding:10px 0;color:var(--accent-ink);font-size:11px;font-weight:700;cursor:pointer;list-style:none}
+.home-intuitive-details summary::-webkit-details-marker{display:none}
+.home-intuitive-details p{padding:0 0 13px 20px;color:var(--muted-foreground);font-size:11px;line-height:1.6}
+.home-intuitive-soon{background:var(--secondary)}
+.home-tools-heading{margin-top:25px}
+@media(min-width:700px){.home-feature-grid-simple{grid-template-columns:repeat(2,minmax(0,1fr))}.home-intuitive-main{min-height:78px}}

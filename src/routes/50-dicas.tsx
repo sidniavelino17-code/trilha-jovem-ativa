@@ -31,13 +31,13 @@ function FaithTipsPage() {
   const [expanded, setExpanded] = useState<number | null>(null);
   const [todayId, setTodayId] = useState(1);
   const tipOverrides = useQuery({ queryKey: ['faith-tip-overrides'], queryFn: async () => {
-    const { data, error } = await supabase.from('faith_tip_overrides').select('tip_id,title,summary,faith_word');
+    const { data, error } = await supabase.from('faith_tip_overrides').select('tip_id,title,summary');
     if (error) return [];
     return data ?? [];
   }});
   const tips = useMemo(() => faithTips.map(tip => {
     const override = tipOverrides.data?.find(item => item.tip_id === tip.id);
-    return override ? { ...tip, ...override, id: tip.id, faithWord: override.faith_word ?? tip.faithWord } : tip;
+    return override ? { ...tip, ...override, id: tip.id, faithWord: tip.faithWord } : tip;
   }), [tipOverrides.data]);
 
   useEffect(() => {

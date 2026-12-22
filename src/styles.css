@@ -1372,3 +1372,24 @@ body {
 .bible-character-card>div{padding-top:7px;border-top:1px solid var(--border)}
 .bible-character-card b{color:var(--foreground)}
 @media(max-width:720px){.bible-character-grid{grid-template-columns:1fr}}
+
+
+/* Desafio dos personagens bíblicos */
+.bible-character-challenge{margin-top:17px;padding:17px;border:1px solid var(--accent);border-radius:16px;background:var(--secondary)}
+.bible-character-challenge-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bible-character-challenge-heading h3{display:flex;align-items:center;gap:8px;color:var(--accent-ink);font-size:13px}
+.bible-character-challenge-heading>span{padding:6px 9px;border:1px solid var(--border);border-radius:99px;background:var(--card);color:var(--accent-ink);font-size:10px;font-weight:850}
+.bible-character-challenge>p{margin:8px 0 14px;color:var(--muted-foreground);font-size:10px;line-height:1.7}
+.bible-character-question-count{margin:12px 0 7px;color:var(--muted-foreground);font-size:9px}
+.bible-character-challenge h4{margin:0 0 12px;color:var(--foreground);font-size:14px;line-height:1.5}
+.bible-character-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bible-character-options button{min-height:42px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--foreground);font-size:10px;text-align:left}
+.bible-character-options button.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:800}
+.bible-character-feedback,.bible-character-result{margin-top:13px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.bible-character-feedback strong,.bible-character-result h4{font-size:12px;color:var(--foreground)}
+.bible-character-feedback p,.bible-character-result p{margin:6px 0 12px;color:var(--muted-foreground);font-size:10px;line-height:1.65}
+.bible-character-feedback .primary-button,.bible-character-result .secondary-button{display:inline-flex;align-items:center;gap:8px;min-height:39px;padding:0 13px;border-radius:10px}
+.bible-character-medal{display:grid;place-items:center;width:42px;height:42px;margin-bottom:8px;border-radius:13px;background:var(--accent-soft);font-size:23px}
+.bible-character-result h4{margin:0 0 5px}
+.bible-character-earned{display:inline-flex;padding:8px 10px;border:1px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font-size:10px}
+@media(max-width:520px){.bible-character-options{grid-template-columns:1fr}}

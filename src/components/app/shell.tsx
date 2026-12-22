@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, UserRound, Brain, Gamepad2, Lightbulb, Trophy, Target, Sparkles, LockKeyhole } from 'lucide-react';
+import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, UserRound, Brain, Gamepad2, Lightbulb, Trophy, Target, Sparkles, LockKeyhole, Map } from 'lucide-react';
 import { type ReactNode } from 'react';
 import type { ActivitySummary } from '@/lib/catalog';
 import { categories, completionLabel } from '@/lib/catalog';
@@ -20,6 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   { to: '/50-dicas' as const, label: '50 Dicas', icon: Lightbulb, active: tipsActive },
   { to: '/quiz' as const, label: 'Quiz', icon: Brain, active: path === '/quiz' },
   { to: '/jornada' as const, label: 'Minha jornada', icon: Target, active: path === '/jornada' },
+  { to: '/viagem-pela-biblia' as const, label: 'Viagem pela Bíblia', icon: Map, active: path === '/viagem-pela-biblia' },
   { to: '/torneios' as const, label: 'Torneios', icon: Trophy, active: path === '/torneios' },
   { to: '/progresso' as const, label: 'Progresso', icon: ChartNoAxesCombined, active: path === '/progresso' },
   { to: '/conta' as const, label: admin ? 'Central ADM' : user ? 'Minha conta' : 'Entrar', icon: UserRound, active: path === '/conta' || path === '/admin' },

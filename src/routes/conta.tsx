@@ -38,7 +38,8 @@ function AccountPage() {
         {admin && <span className="account-role"><ShieldCheck size={15}/> Administrador</span>}
       </div>
       <p className="account-muted">Sua conta está conectada. As dinâmicas disponíveis dependem das liberações feitas pelo ADM.</p>
-      {admin && <Link to="/admin" className="primary-button">Abrir painel do ADM</Link>}
+      <Link to="/inicio" className="primary-button">Acessar o aplicativo</Link>
+      {admin && <Link to="/admin" className="secondary-button">Abrir painel do ADM</Link>}
       <button className="secondary-button account-logout" disabled={busy} onClick={logout}><LogOut size={16}/> Sair da conta</button>
     </> : <>
       <p className="account-muted">Entre com seu nome e e-mail. Você receberá um link seguro para acessar, sem precisar criar senha.</p>

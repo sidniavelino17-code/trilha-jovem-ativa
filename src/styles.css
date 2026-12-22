@@ -1355,3 +1355,20 @@ body {
 .bible-reflection{border-color:var(--accent)}
 .bible-practice{background:var(--secondary)}
 @media(max-width:520px){.bible-reading-stop{flex-wrap:wrap}.bible-reading-copy{flex-basis:calc(100% - 45px)}.bible-reading-stop button{margin-left:41px}}
+
+
+/* Personagens em destaque na Viagem pela Bíblia */
+.bible-characters{margin-top:18px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--secondary)}
+.bible-characters-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bible-characters-heading h3{display:flex;align-items:center;gap:8px;color:var(--accent-ink);font-size:13px}
+.bible-characters-heading>span{font-size:10px;font-weight:800;color:var(--muted-foreground)}
+.bible-characters-intro{margin:8px 0 13px;color:var(--muted-foreground);font-size:10px;line-height:1.65}
+.bible-character-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.bible-character-card{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid var(--border);border-radius:13px;background:var(--card);min-width:0}
+.bible-character-label{font-size:8px;letter-spacing:.08em;font-weight:850;color:var(--accent-ink)}
+.bible-character-card h4{font-size:13px;color:var(--foreground)}
+.bible-character-card>strong{font-size:9px;line-height:1.5;color:var(--accent-ink)}
+.bible-character-card p,.bible-character-card>div{font-size:10px;line-height:1.65;color:var(--muted-foreground)}
+.bible-character-card>div{padding-top:7px;border-top:1px solid var(--border)}
+.bible-character-card b{color:var(--foreground)}
+@media(max-width:720px){.bible-character-grid{grid-template-columns:1fr}}

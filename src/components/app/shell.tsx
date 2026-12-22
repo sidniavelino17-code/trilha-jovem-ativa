@@ -1,6 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, UserRound, Brain, Gamepad2, Lightbulb, Trophy, Target, Sparkles, LockKeyhole, Map, Menu, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { ActivitySummary } from '@/lib/catalog';
 import { categories, completionLabel } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
@@ -12,8 +12,10 @@ export function AppShell({ children }: { children: ReactNode }) {
  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
  const { warning, ready: progressReady } = useProgress();
  const { user, admin, ready: accountReady } = useAccount();
- const homeActive = path === '/inicio' || path === '/desafio-do-dia';
+ const homeActive = path === '/inicio';
  const tipsActive = path === '/50-dicas';
+ const primaryPaths = ['/inicio','/brincadeiras','/50-dicas','/quiz'];
+ const moreActive = linksActiveOutsidePrimary(path);
  const playActive = path === '/brincadeiras' || path.startsWith('/categoria') || path.startsWith('/dinamica');
  const links = [
   { to: '/inicio' as const, label: 'Início', icon: House, active: homeActive },
@@ -26,6 +28,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   { to: '/progresso' as const, label: 'Progresso', icon: ChartNoAxesCombined, active: path === '/progresso' },
   { to: '/conta' as const, label: admin ? 'Central ADM' : user ? 'Minha conta' : 'Entrar', icon: UserRound, active: path === '/conta' || path === '/admin' },
  ];
+ useEffect(() => { setMobileMenuOpen(false); }, [path]);
+ useEffect(() => {
+  if (!mobileMenuOpen) return;
+  const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileMenuOpen(false); };
+  window.addEventListener('keydown', closeOnEscape);
+  return () => window.removeEventListener('keydown', closeOnEscape);
+ }, [mobileMenuOpen]);
  if (path !== '/conta' && (!accountReady || !user)) {
   return <div className="app-frame auth-required" data-testid="auth-required">
    <main id="conteudo" className="page-main">
@@ -41,10 +50,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   </div>;
  }
  return <div className={'app-frame' + (welcome ? ' is-welcome' : '')} data-testid="app-frame" data-ready={progressReady} data-account-ready={accountReady}>
+  {!welcome && <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>}
   {!welcome && <aside className="desktop-sidebar" aria-label="Menu principal">
    <Link to="/inicio" className="sidebar-brand"><span className="brand-mark"><BookOpen size={25}/></span><span><strong>FJU</strong><small>TRILHA JOVEM ATIVA</small></span></Link>
    <span className="sidebar-caption">MENU PRINCIPAL</span>
-   <nav>{links.map(item => { const Icon = item.icon; return <Link key={item.label} to={item.to} className={'sidebar-link' + (item.active ? ' active' : '')}><Icon size={18}/><span>{item.label}</span>{item.active && <i/>}</Link>; })}</nav>
+   <nav>{links.map(item => { const Icon = item.icon; return <Link key={item.label} to={item.to} className={'sidebar-link' + (item.active ? ' active' : '')} aria-current={item.active ? 'page' : undefined}><Icon size={18}/><span>{item.label}</span>{item.active && <i/>}</Link>; })}</nav>
    <div className="sidebar-note"><Sparkles size={17}/><strong>Cada passo tem valor.</strong><small>Aprenda, participe e cresça no seu ritmo.</small></div>
   </aside>}
   <div className="app-content">
@@ -52,16 +62,21 @@ export function AppShell({ children }: { children: ReactNode }) {
    <main id="conteudo" className={welcome ? 'welcome-main' : 'page-main'}>{children}{warning && <p className="storage-warning" role="status">{warning}</p>}</main>
   </div>
   {!welcome && <nav className="bottom-nav" aria-label="Navegação principal">
-   {links.filter(item => ['/inicio','/brincadeiras','/50-dicas','/quiz'].includes(item.to)).map(item => { const Icon = item.icon; return <Link key={item.label} to={item.to} className={item.active ? 'nav-item active' : 'nav-item'} onClick={() => setMobileMenuOpen(false)}><Icon size={20} aria-hidden="true"/><span>{item.label === 'Brincadeiras' ? 'Atividades' : item.label}</span></Link>; })}
-   <button type="button" className={'nav-item nav-more' + (mobileMenuOpen ? ' active' : '')} aria-expanded={mobileMenuOpen} aria-controls="mobile-more-menu" onClick={() => setMobileMenuOpen(value => !value)}><span className="nav-more-icon">{mobileMenuOpen ? <X size={20}/> : <Menu size={20}/>}</span><span>Mais opções</span></button>
+   {links.filter(item => ['/inicio','/brincadeiras','/50-dicas','/quiz'].includes(item.to)).map(item => { const Icon = item.icon; return <Link key={item.label} to={item.to} className={item.active ? 'nav-item active' : 'nav-item'} aria-current={item.active ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}><Icon size={20} aria-hidden="true"/><span>{item.label === 'Brincadeiras' ? 'Atividades' : item.label}</span></Link>; })}
+   <button type="button" className={'nav-item nav-more' + (mobileMenuOpen || moreActive ? ' active' : '')} aria-expanded={mobileMenuOpen} aria-controls="mobile-more-menu" onClick={() => setMobileMenuOpen(value => !value)}><span className="nav-more-icon">{mobileMenuOpen ? <X size={20}/> : <Menu size={20}/>}</span><span>Mais opções</span></button>
   </nav>}
   {!welcome && mobileMenuOpen && <div className="mobile-menu-backdrop" onClick={() => setMobileMenuOpen(false)}>
    <section id="mobile-more-menu" className="mobile-more-menu" aria-label="Todas as áreas do aplicativo" onClick={event => event.stopPropagation()}>
     <div className="mobile-more-heading"><div><span className="eyebrow">EXPLORE O APLICATIVO</span><h2>Mais opções</h2></div><button type="button" aria-label="Fechar menu" onClick={() => setMobileMenuOpen(false)}><X size={19}/></button></div>
-    <div className="mobile-more-grid">{links.filter(item => !['/inicio','/brincadeiras','/50-dicas','/quiz'].includes(item.to)).map(item => { const Icon = item.icon; return <Link key={item.to} to={item.to} className={'mobile-more-link' + (item.active ? ' active' : '')} onClick={() => setMobileMenuOpen(false)}><Icon size={19}/><span>{item.label}</span><ChevronRight size={16}/></Link>; })}</div>
+    <div className="mobile-more-grid">{links.filter(item => !['/inicio','/brincadeiras','/50-dicas','/quiz'].includes(item.to)).map(item => { const Icon = item.icon; return <Link key={item.to} to={item.to} className={'mobile-more-link' + (item.active ? ' active' : '')} aria-current={item.active ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}><Icon size={19}/><span>{item.label}</span><ChevronRight size={16}/></Link>; })}</div>
    </section>
   </div>}
  </div>;
+}
+function linksActiveOutsidePrimary(path: string) {
+ const primary = ['/inicio','/brincadeiras','/50-dicas','/quiz'];
+ const matchesPrimary = primary.some(item => path === item || (item === '/brincadeiras' && (path.startsWith('/categoria') || path.startsWith('/dinamica'))));
+ return !matchesPrimary && path !== '/';
 }
 export function BackLink({ category }: { category?: string }) {
  return category ? <Link className="back-link" to="/categoria/$slug" params={{ slug: category }}>← Voltar à categoria</Link> : <Link className="back-link" to="/inicio">← Voltar ao início</Link>;

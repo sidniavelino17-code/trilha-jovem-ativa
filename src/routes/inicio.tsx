@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
-import { ArrowRight, Sparkles, Gamepad2, Brain, ChartNoAxesCombined, BookOpen, HeartHandshake, Lightbulb, Megaphone, Medal, Trophy, Target, Compass } from 'lucide-react';
+import { ArrowRight, Sparkles, Gamepad2, Brain, ChartNoAxesCombined, BookOpen, HeartHandshake, Lightbulb, Megaphone, Medal, Trophy, Target, Compass, Map } from 'lucide-react';
 import { activities, categories, metadata } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
 import { ProgressNote } from '@/components/app/shell';
@@ -56,6 +56,7 @@ function Home() {
       <Link to="/50-dicas" className="home-feature-card"><span><Lightbulb size={21} /></span><strong>50 Dicas</strong><small>Reflexões e atitudes práticas para fortalecer a fé.</small><em>Fortalecer a fé <ArrowRight size={14} /></em></Link>
       <Link to="/quiz" className="home-feature-card"><span><Brain size={21} /></span><strong>Quiz</strong><small>Perguntas bíblicas, gerais e pegadinhas.</small><em>Jogar agora <ArrowRight size={14} /></em></Link>
       <Link to="/jornada" className="home-feature-card"><span><Medal size={21} /></span><strong>Minha Jornada</strong><small>Metas pessoais, etapas e conquistas.</small><em>Ver minha jornada <ArrowRight size={14} /></em></Link>
+      <Link to="/viagem-pela-biblia" className="home-feature-card"><span><Map size={21} /></span><strong>Viagem pela Bíblia</strong><small>Explore seis etapas com histórias, referências e desafios bíblicos.</small><em>Começar a viagem <ArrowRight size={14} /></em></Link>
       <Link to="/torneios" className="home-feature-card"><span><Trophy size={21} /></span><strong>Torneios</strong><small>Participe de rodadas especiais de conhecimento.</small><em>Desafiar conhecimento <ArrowRight size={14} /></em></Link>
       <Link to="/progresso" className="home-feature-card"><span><ChartNoAxesCombined size={21} /></span><strong>Meu progresso</strong><small>{completed.length} atividades concluídas até agora.</small><em>Acompanhar <ArrowRight size={14} /></em></Link>
       <div className="home-feature-card home-feature-soon"><span><HeartHandshake size={21} /></span><strong>Assistente IA</strong><small>Um espaço de apoio para ideias e preparação de encontros.</small><em>Em preparação</em></div>

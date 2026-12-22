@@ -43,7 +43,7 @@ const stages: Stage[] = [
 ];
 
 
-const journeyBadges = [
+const journeyBadges: {id:string;icon:string;title:string;description:string;unlocked:(readings:number,wins:number,finished:number)=>boolean}[] = [
  {id:'first-reading',icon:'📖',title:'Primeira leitura',description:'Marque sua primeira leitura como concluída.',unlocked:(readings:number)=>readings>=1},
  {id:'reading-rhythm',icon:'🗓️',title:'Ritmo de leitura',description:'Conclua seis paradas do roteiro.',unlocked:(readings:number)=>readings>=6},
  {id:'bible-explorer',icon:'🧭',title:'Explorador bíblico',description:'Conclua as 18 paradas de leitura.',unlocked:(readings:number)=>readings>=18},

@@ -148,6 +148,7 @@ function YouthJourney() {
       <h1><Sparkles size={25} aria-hidden="true" /> {name ? 'Sua jornada, ' + name : 'Minha Jornada de Evolução'}</h1>
       <p>Um espaço seu para reconhecer conquistas, definir objetivos e acompanhar seu crescimento, sem comparação com outras pessoas.</p>
     </div>
+    <details className="simple-help-panel"><summary>Como aproveitar sua jornada?</summary><p>Acompanhe suas conquistas, escolha objetivos que façam sentido para você e registre cada avanço. Os objetivos podem ser marcados como concluídos quando forem alcançados. Seu progresso é pessoal: avance no seu ritmo.</p></details>
 
     <section className="journey-overview">
       <div className="journey-overview-top"><span><Trophy size={20} /> SEU CAMINHO ATÉ AQUI</span><strong>{unlocked}/{achievements.length} conquistas</strong></div>

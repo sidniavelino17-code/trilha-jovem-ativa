@@ -94,7 +94,8 @@ function BibleQuiz() {
       <div className="page-heading">
         <span className="eyebrow">APRENDA BRINCANDO</span>
         <h1><CircleHelp size={25} aria-hidden="true" /> Quiz de conhecimentos</h1>
-        <p>Conhecimentos gerais, Bíblia e pegadinhas inteligentes para testar sua atenção.</p>
+        <p>Responda, aprenda e avance uma pergunta por vez.</p>
+        <details className="simple-help-panel"><summary><CircleHelp size={15}/> Como funciona?</summary><p>São até 10 perguntas por rodada. Escolha uma alternativa para ver a explicação e, quando estiver pronto, toque em “Próxima pergunta”. No final, confira sua pontuação e poderá iniciar outra rodada.</p></details>
       </div>
       <section className="progress-panel">
         {finished ? (

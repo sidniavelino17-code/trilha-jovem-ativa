@@ -20,7 +20,8 @@ import { Route as FiftyDicasRouteImport } from './routes/50-dicas'
 import { Route as PaoNossoRouteImport } from './routes/pao-nosso'
 import { Route as JornadaRouteImport } from './routes/jornada'
 import { Route as TorneiosRouteImport } from './routes/torneios'
-import { Route as AssistenteReuniaoRouteImport } from './routes/assistente-reuniao'\nimport { Route as ViagemPelaBibliaRouteImport } from './routes/viagem-pela-biblia'
+import { Route as AssistenteReuniaoRouteImport } from './routes/assistente-reuniao'
+import { Route as ViagemPelaBibliaRouteImport } from './routes/viagem-pela-biblia'
 
 const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
 const InicioRoute = InicioRouteImport.update({ id: '/inicio', path: '/inicio', getParentRoute: () => rootRouteImport } as any)
@@ -36,7 +37,8 @@ const FiftyDicasRoute = FiftyDicasRouteImport.update({ id: '/50-dicas', path: '/
 const PaoNossoRoute = PaoNossoRouteImport.update({ id: '/pao-nosso', path: '/pao-nosso', getParentRoute: () => rootRouteImport } as any)
 const JornadaRoute = JornadaRouteImport.update({ id: '/jornada', path: '/jornada', getParentRoute: () => rootRouteImport } as any)
 const TorneiosRoute = TorneiosRouteImport.update({ id: '/torneios', path: '/torneios', getParentRoute: () => rootRouteImport } as any)
-const AssistenteReuniaoRoute = AssistenteReuniaoRouteImport.update({ id: '/assistente-reuniao', path: '/assistente-reuniao', getParentRoute: () => rootRouteImport } as any)\nconst ViagemPelaBibliaRoute = ViagemPelaBibliaRouteImport.update({ id: '/viagem-pela-biblia', path: '/viagem-pela-biblia', getParentRoute: () => rootRouteImport } as any)
+const AssistenteReuniaoRoute = AssistenteReuniaoRouteImport.update({ id: '/assistente-reuniao', path: '/assistente-reuniao', getParentRoute: () => rootRouteImport } as any)
+const ViagemPelaBibliaRoute = ViagemPelaBibliaRouteImport.update({ id: '/viagem-pela-biblia', path: '/viagem-pela-biblia', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +56,7 @@ export interface FileRoutesByFullPath {
   '/jornada': typeof JornadaRoute
   '/torneios': typeof TorneiosRoute
   '/assistente-reuniao': typeof AssistenteReuniaoRoute
+  '/viagem-pela-biblia': typeof ViagemPelaBibliaRoute
 }
 export interface FileRoutesByTo extends FileRoutesByFullPath {}
 export interface FileRoutesById {
@@ -73,13 +76,14 @@ export interface FileRoutesById {
   '/jornada': typeof JornadaRoute
   '/torneios': typeof TorneiosRoute
   '/assistente-reuniao': typeof AssistenteReuniaoRoute
+  '/viagem-pela-biblia': typeof ViagemPelaBibliaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios' | '/assistente-reuniao'
+  fullPaths: '/' | '/viagem-pela-biblia' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios' | '/assistente-reuniao'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios' | '/assistente-reuniao'
-  id: '__root__' | '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios' | '/assistente-reuniao'
+  to: '/' | '/viagem-pela-biblia' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios' | '/assistente-reuniao'
+  id: '__root__' | '/viagem-pela-biblia' | '/' | '/inicio' | '/progresso' | '/categoria/$slug' | '/dinamica/$slug' | '/quiz' | '/conta' | '/admin' | '/brincadeiras' | '/desafio-do-dia' | '/50-dicas' | '/pao-nosso' | '/jornada' | '/torneios' | '/assistente-reuniao'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -98,6 +102,7 @@ export interface RootRouteChildren {
   JornadaRoute: typeof JornadaRoute
   TorneiosRoute: typeof TorneiosRoute
   AssistenteReuniaoRoute: typeof AssistenteReuniaoRoute
+  ViagemPelaBibliaRoute: typeof ViagemPelaBibliaRoute
 }
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
@@ -115,12 +120,14 @@ declare module '@tanstack/react-router' {
     '/pao-nosso': { id: '/pao-nosso'; path: '/pao-nosso'; fullPath: '/pao-nosso'; preLoaderRoute: typeof PaoNossoRouteImport; parentRoute: typeof rootRouteImport }
     '/jornada': { id: '/jornada'; path: '/jornada'; fullPath: '/jornada'; preLoaderRoute: typeof JornadaRouteImport; parentRoute: typeof rootRouteImport }
     '/torneios': { id: '/torneios'; path: '/torneios'; fullPath: '/torneios'; preLoaderRoute: typeof TorneiosRouteImport; parentRoute: typeof rootRouteImport }
-    '/assistente-reuniao': { id: '/assistente-reuniao'; path: '/assistente-reuniao'; fullPath: '/assistente-reuniao'; preLoaderRoute: typeof AssistenteReuniaoRouteImport; parentRoute: typeof rootRouteImport }\n    '/viagem-pela-biblia': { id: '/viagem-pela-biblia'; path: '/viagem-pela-biblia'; fullPath: '/viagem-pela-biblia'; preLoaderRoute: typeof ViagemPelaBibliaRouteImport; parentRoute: typeof rootRouteImport }
+    '/assistente-reuniao': { id: '/assistente-reuniao'; path: '/assistente-reuniao'; fullPath: '/assistente-reuniao'; preLoaderRoute: typeof AssistenteReuniaoRouteImport; parentRoute: typeof rootRouteImport }
+    '/viagem-pela-biblia': { id: '/viagem-pela-biblia'; path: '/viagem-pela-biblia'; fullPath: '/viagem-pela-biblia'; preLoaderRoute: typeof ViagemPelaBibliaRouteImport; parentRoute: typeof rootRouteImport }
+    '/viagem-pela-biblia': { id: '/viagem-pela-biblia'; path: '/viagem-pela-biblia'; fullPath: '/viagem-pela-biblia'; preLoaderRoute: typeof ViagemPelaBibliaRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute, InicioRoute, ProgressoRoute, CategoriaSlugRoute, DinamicaSlugRoute,
-  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute, FiftyDicasRoute, PaoNossoRoute, JornadaRoute, TorneiosRoute, AssistenteReuniaoRoute, ViagemPelaBibliaRoute,
+  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute, FiftyDicasRoute, PaoNossoRoute, JornadaRoute, TorneiosRoute, AssistenteReuniaoRoute, ViagemPelaBibliaRoute, ViagemPelaBibliaRoute,
 }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()
 

@@ -1443,3 +1443,11 @@ body {
 @media(min-width:900px){.bottom-nav,.mobile-menu-backdrop{display:none}}
 @media(max-width:520px){.mobile-more-grid{grid-template-columns:1fr 1fr}.mobile-more-menu{padding:16px}.bottom-nav{gap:0}}
 @media(prefers-reduced-motion:reduce){.desktop-sidebar .sidebar-link{transition:none}}
+
+
+/* Acessibilidade e orientação global */
+.skip-link{position:fixed;z-index:60;top:10px;left:10px;transform:translateY(-160%);padding:11px 15px;border-radius:10px;background:var(--card);color:var(--foreground);border:2px solid var(--ring);font-weight:800;box-shadow:0 8px 24px oklch(.15 .02 250 / .18)}
+.skip-link:focus{transform:translateY(0);outline:none}
+.sidebar-link[aria-current="page"],.nav-item[aria-current="page"],.mobile-more-link[aria-current="page"]{font-weight:850}
+.mobile-more-heading button:focus-visible,.nav-more:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}

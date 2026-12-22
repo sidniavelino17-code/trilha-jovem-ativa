@@ -126,6 +126,7 @@ function Tournaments() {
       <h1><Trophy size={25} aria-hidden="true" /> Torneios de conhecimento</h1>
       <p>Rodadas especiais com perguntas bíblicas, conhecimentos gerais e pegadinhas.</p>
     </div>
+    <details className="simple-help-panel"><summary>Como participar de um torneio?</summary><p>Escolha a categoria e a quantidade de perguntas antes de iniciar. Leia cada questão com atenção, selecione uma resposta e acompanhe o resultado ao final da rodada. Você pode experimentar outra categoria ou repetir uma rodada para aprender mais.</p></details>
 
     {!started ? <section className="tournament-setup">
       <div className="tournament-intro-icon"><Brain size={28} /></div>

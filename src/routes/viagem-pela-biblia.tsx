@@ -53,7 +53,7 @@ function BibleJourney() {
  const [answers,setAnswers] = useState<number[]>([]);
  const [complete,setComplete] = useState(false);
  const [resultScore,setResultScore] = useState(0);
- useEffect(()=>{ try { const raw=localStorage.getItem(STORAGE_KEY); if(raw){const parsed=JSON.parse(raw); if(Array.isArray(parsed)) setFinished(parsed.filter((n):n is number=>Number.isInteger(n)&&n>=0&&n<stages.length));} const readingRaw=localStorage.getItem(READING_STORAGE_KEY); if(readingRaw){const parsed=JSON.parse(readingRaw); if(Array.isArray(parsed)) setCompletedReadings(parsed.filter((item):item is string=>typeof item==='string'&&/^\\d+:\\d+$/.test(item)));} } catch { /* progresso local indisponível */ } },[]);
+ useEffect(()=>{ try { const raw=localStorage.getItem(STORAGE_KEY); if(raw){const parsed=JSON.parse(raw); if(Array.isArray(parsed)) setFinished(parsed.filter((n):n is number=>Number.isInteger(n)&&n>=0&&n<stages.length));} const readingRaw=localStorage.getItem(READING_STORAGE_KEY); if(readingRaw){const parsed=JSON.parse(readingRaw); if(Array.isArray(parsed)) setCompletedReadings(parsed.filter((item):item is string=>typeof item==='string'&&/^\d+:\d+$/.test(item)));} } catch { /* progresso local indisponível */ } },[]);
  const save=(next:number[])=>{setFinished(next);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}catch{/* armazenamento indisponível */}};
  const toggleReading=(id:string)=>{const next=completedReadings.includes(id)?completedReadings.filter(item=>item!==id):[...completedReadings,id];setCompletedReadings(next);try{localStorage.setItem(READING_STORAGE_KEY,JSON.stringify(next));}catch{/* armazenamento indisponível */}};
  const totalReadings=stages.reduce((sum,item)=>sum+item.readingPlan.length,0);

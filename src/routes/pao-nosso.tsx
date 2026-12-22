@@ -83,6 +83,7 @@ function PaoNossoPage() {
       <span className="eyebrow">SUA PAUSA DIÁRIA COM DEUS</span>
       <h1>365 Dias com a Palavra</h1>
       <p>Uma meditação por dia. Um momento para alimentar a fé.</p>
+      <details className="simple-help-panel"><summary>Como usar este espaço diário?</summary><p>Escolha a data no calendário para acessar a meditação correspondente. Leia a passagem bíblica indicada, reserve um momento para refletir e avance um dia de cada vez. Use as opções disponíveis na página para acompanhar sua leitura.</p></details>
     </section>
 
     <section className="pao-calendar-card" aria-label="Calendário de meditações">

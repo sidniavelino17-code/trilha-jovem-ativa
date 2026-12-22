@@ -122,12 +122,11 @@ declare module '@tanstack/react-router' {
     '/torneios': { id: '/torneios'; path: '/torneios'; fullPath: '/torneios'; preLoaderRoute: typeof TorneiosRouteImport; parentRoute: typeof rootRouteImport }
     '/assistente-reuniao': { id: '/assistente-reuniao'; path: '/assistente-reuniao'; fullPath: '/assistente-reuniao'; preLoaderRoute: typeof AssistenteReuniaoRouteImport; parentRoute: typeof rootRouteImport }
     '/viagem-pela-biblia': { id: '/viagem-pela-biblia'; path: '/viagem-pela-biblia'; fullPath: '/viagem-pela-biblia'; preLoaderRoute: typeof ViagemPelaBibliaRouteImport; parentRoute: typeof rootRouteImport }
-    '/viagem-pela-biblia': { id: '/viagem-pela-biblia'; path: '/viagem-pela-biblia'; fullPath: '/viagem-pela-biblia'; preLoaderRoute: typeof ViagemPelaBibliaRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute, InicioRoute, ProgressoRoute, CategoriaSlugRoute, DinamicaSlugRoute,
-  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute, FiftyDicasRoute, PaoNossoRoute, JornadaRoute, TorneiosRoute, AssistenteReuniaoRoute, ViagemPelaBibliaRoute, ViagemPelaBibliaRoute,
+  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute, FiftyDicasRoute, PaoNossoRoute, JornadaRoute, TorneiosRoute, AssistenteReuniaoRoute, ViagemPelaBibliaRoute,
 }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()
 

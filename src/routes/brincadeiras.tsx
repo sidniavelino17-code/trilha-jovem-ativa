@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Search, ChevronRight, X, Sparkles, ArrowRight } from 'lucide-react';
+import { Search, ChevronRight, X, Sparkles, ArrowRight, Info } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { activities, categories, metadata } from '@/lib/catalog';
@@ -31,7 +31,8 @@ function PlayActivities() {
     <div className="page-heading home-heading">
       <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">ESCOLHA COMO SE CONECTAR</span>{meetingAssistantFlag.data === true && <Link to="/assistente-reuniao" className="inline-flex items-center gap-2 rounded-full border border-sky-300/40 bg-sky-300/10 px-3 py-2 text-[10px] font-black tracking-[.1em] text-sky-100 transition hover:bg-sky-300/20"><Sparkles size={13}/> ASSISTENTE DE REUNIÃO <ArrowRight size={13}/></Link>}</div>
       <h1>Brincadeiras</h1>
-      <p>Dinâmicas, jogos e atividades para transformar cada encontro.</p>
+      <p>Encontre uma ideia para o próximo encontro.</p>
+      <details className="simple-help-panel"><summary><Info size={15}/> Como usar esta área?</summary><p>Escolha uma categoria para ver as atividades. Abra uma dinâmica para conferir os materiais, as orientações e como conduzir a proposta. Use a busca se já tiver algo em mente.</p></details>
     </div>
     <div className="stats-grid">
       <div><strong>{activities.length}</strong><span>ATIVIDADES</span></div>

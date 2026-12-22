@@ -58,7 +58,7 @@ function FaithTipsPage() {
 
   const todayTip = tips[todayId - 1] ?? faithTips[todayId - 1];
   const visibleTips = useMemo(() => tips.filter(tip => {
-    const matches = !query.trim() || `${tip.title} ${tip.summary} ${tip.reference ?? ''} ${tip.faithWord ?? ''}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR'));
+    const matches = !query.trim() || `${tip.title} ${tip.summary} ${tip.faithWord ?? ''}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR'));
     return matches && (filter === 'all' || (filter === 'saved' ? saved.includes(tip.id) : !read.includes(tip.id)));
   }), [tips, query, filter, saved, read]);
 
@@ -89,7 +89,7 @@ function FaithTipsPage() {
       {visibleTips.map(tip => <article className="faith-tip-card" key={tip.id}>
         <button type="button" className="faith-tip-main" onClick={() => setExpanded(expanded === tip.id ? null : tip.id)} aria-expanded={expanded === tip.id}>
           <span className="faith-tip-number">{String(tip.id).padStart(2,'0')}</span>
-          <span className="faith-tip-copy"><strong>{tip.title}</strong><small>{tip.summary}</small>{tip.reference && <em>{tip.reference}</em>}</span>
+          <span className="faith-tip-copy"><strong>{tip.title}</strong><small>{tip.summary}</small></span>
           <span className="faith-tip-chevron">{expanded === tip.id ? '−' : '+'}</span>
         </button>
         {expanded === tip.id && <div className="faith-tip-detail">

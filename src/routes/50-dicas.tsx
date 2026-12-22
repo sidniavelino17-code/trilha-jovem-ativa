@@ -11,7 +11,7 @@ const READ_KEY = 'trilha-jovem:faith-tips:read:v1';
 const SAVED_KEY = 'trilha-jovem:faith-tips:saved:v1';
 
 export const Route = createFileRoute('/50-dicas')({
-  head: () => metadata('50 Dicas', 'Reflexões e atitudes práticas para fortalecer a fé.'),
+  head: () => metadata('50 Dicas para Blindar a sua Fé', 'As 50 dicas do material enviado, com suas Palavras de Fé e referências bíblicas.'),
   component: FaithTipsPage,
 });
 
@@ -31,13 +31,13 @@ function FaithTipsPage() {
   const [expanded, setExpanded] = useState<number | null>(null);
   const [todayId, setTodayId] = useState(1);
   const tipOverrides = useQuery({ queryKey: ['faith-tip-overrides'], queryFn: async () => {
-    const { data, error } = await supabase.from('faith_tip_overrides').select('tip_id,title,summary,reflection,action,reference');
+    const { data, error } = await supabase.from('faith_tip_overrides').select('tip_id,title,summary');
     if (error) return [];
     return data ?? [];
   }});
   const tips = useMemo(() => faithTips.map(tip => {
     const override = tipOverrides.data?.find(item => item.tip_id === tip.id);
-    return override ? { ...tip, ...override, id: tip.id } : tip;
+    return override ? { ...tip, ...override, id: tip.id, faithWord: tip.faithWord } : tip;
   }), [tipOverrides.data]);
 
   useEffect(() => {
@@ -58,28 +58,28 @@ function FaithTipsPage() {
 
   const todayTip = tips[todayId - 1] ?? faithTips[todayId - 1];
   const visibleTips = useMemo(() => tips.filter(tip => {
-    const matches = !query.trim() || `${tip.title} ${tip.summary} ${tip.reference ?? ''}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR'));
+    const matches = !query.trim() || `${tip.title} ${tip.summary} ${tip.faithWord ?? ''}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR'));
     return matches && (filter === 'all' || (filter === 'saved' ? saved.includes(tip.id) : !read.includes(tip.id)));
   }), [tips, query, filter, saved, read]);
 
   return <div className="faith-tips-page">
     <div className="page-heading home-heading">
       <span className="eyebrow">REFLEXÃO E CRESCIMENTO</span>
-      <h1>50 Dicas para fortalecer a fé</h1>
-      <p>Uma leitura por vez, com reflexão e uma atitude prática para o cotidiano.</p>
+      <h1>50 Dicas para Blindar a sua Fé</h1>
+      <p>Leia as dicas na sequência e encontre a Palavra de Fé correspondente quando houver no material.</p>
     </div>
     <section className="faith-tips-hero">
       <span><Sparkles size={19} /> DICA DO DIA · Nº {todayTip.id}</span>
       <h2>{todayTip.title}</h2>
       <p>{todayTip.summary}</p>
-      <button type="button" onClick={() => setExpanded(todayTip.id)}>Ler reflexão <span>→</span></button>
+      <button type="button" onClick={() => setExpanded(todayTip.id)}>Ler dica completa <span>→</span></button>
     </section>
     <div className="faith-tips-progress">
       <div><strong>{read.length} de 50</strong><span>dicas lidas</span></div>
       <div className="faith-tips-progress-track"><span style={{ width: `${read.length / 50 * 100}%` }} /></div>
       <small>{Math.round(read.length / 50 * 100)}% concluído</small>
     </div>
-    <div className="faith-tips-search"><Search size={18} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar por tema ou dica..." aria-label="Buscar dicas" /></div>
+    <div className="faith-tips-search"><Search size={18} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar por tema, dica ou versículo..." aria-label="Buscar dicas" /></div>
     <div className="faith-tips-filters" role="group" aria-label="Filtrar dicas">
       <button type="button" className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>Todas (50)</button>
       <button type="button" className={filter === 'saved' ? 'active' : ''} onClick={() => setFilter('saved')}><Bookmark size={13} /> Favoritas ({saved.length})</button>
@@ -89,12 +89,12 @@ function FaithTipsPage() {
       {visibleTips.map(tip => <article className="faith-tip-card" key={tip.id}>
         <button type="button" className="faith-tip-main" onClick={() => setExpanded(expanded === tip.id ? null : tip.id)} aria-expanded={expanded === tip.id}>
           <span className="faith-tip-number">{String(tip.id).padStart(2,'0')}</span>
-          <span className="faith-tip-copy"><strong>{tip.title}</strong><small>{tip.summary}</small>{tip.reference && <em>{tip.reference}</em>}</span>
+          <span className="faith-tip-copy"><strong>{tip.title}</strong><small>{tip.summary}</small></span>
           <span className="faith-tip-chevron">{expanded === tip.id ? '−' : '+'}</span>
         </button>
         {expanded === tip.id && <div className="faith-tip-detail">
-          <div><strong>Para refletir</strong><p>{tip.reflection}</p></div>
-          <div><strong>Coloque em prática</strong><p>{tip.action}</p></div>
+          <div className="faith-tip-full-text"><strong>Texto da dica</strong><p>{tip.summary}</p></div>
+          {tip.faithWord && <div className="faith-tip-scripture"><strong>PALAVRA DE FÉ</strong><p>{tip.faithWord}</p></div>}
           <div className="faith-tip-actions">
             <button type="button" onClick={() => updateIds(READ_KEY, setRead, read, tip.id)}><Check size={15} /> {read.includes(tip.id) ? 'Marcar como não lida' : 'Marcar como lida'}</button>
             <button type="button" onClick={() => updateIds(SAVED_KEY, setSaved, saved, tip.id)}><Bookmark size={15} /> {saved.includes(tip.id) ? 'Remover favorita' : 'Salvar favorita'}</button>
@@ -104,6 +104,5 @@ function FaithTipsPage() {
       {visibleTips.length === 0 && <p className="faith-tips-empty">Nenhuma dica encontrada com esse filtro.</p>}
     </div>
     {!ready && <p className="faith-tips-note">Carregando seu progresso salvo neste aparelho...</p>}
-    <p className="faith-tips-note">Conteúdo organizado a partir dos temas do material enviado, com resumos, perguntas e ações em linguagem própria. As referências bíblicas aparecem quando identificadas no material ou no tema.</p>
   </div>;
 }

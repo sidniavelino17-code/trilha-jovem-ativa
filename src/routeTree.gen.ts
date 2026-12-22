@@ -20,7 +20,7 @@ import { Route as FiftyDicasRouteImport } from './routes/50-dicas'
 import { Route as PaoNossoRouteImport } from './routes/pao-nosso'
 import { Route as JornadaRouteImport } from './routes/jornada'
 import { Route as TorneiosRouteImport } from './routes/torneios'
-import { Route as AssistenteReuniaoRouteImport } from './routes/assistente-reuniao'
+import { Route as AssistenteReuniaoRouteImport } from './routes/assistente-reuniao'\nimport { Route as ViagemPelaBibliaRouteImport } from './routes/viagem-pela-biblia'
 
 const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
 const InicioRoute = InicioRouteImport.update({ id: '/inicio', path: '/inicio', getParentRoute: () => rootRouteImport } as any)
@@ -36,7 +36,7 @@ const FiftyDicasRoute = FiftyDicasRouteImport.update({ id: '/50-dicas', path: '/
 const PaoNossoRoute = PaoNossoRouteImport.update({ id: '/pao-nosso', path: '/pao-nosso', getParentRoute: () => rootRouteImport } as any)
 const JornadaRoute = JornadaRouteImport.update({ id: '/jornada', path: '/jornada', getParentRoute: () => rootRouteImport } as any)
 const TorneiosRoute = TorneiosRouteImport.update({ id: '/torneios', path: '/torneios', getParentRoute: () => rootRouteImport } as any)
-const AssistenteReuniaoRoute = AssistenteReuniaoRouteImport.update({ id: '/assistente-reuniao', path: '/assistente-reuniao', getParentRoute: () => rootRouteImport } as any)
+const AssistenteReuniaoRoute = AssistenteReuniaoRouteImport.update({ id: '/assistente-reuniao', path: '/assistente-reuniao', getParentRoute: () => rootRouteImport } as any)\nconst ViagemPelaBibliaRoute = ViagemPelaBibliaRouteImport.update({ id: '/viagem-pela-biblia', path: '/viagem-pela-biblia', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -115,12 +115,12 @@ declare module '@tanstack/react-router' {
     '/pao-nosso': { id: '/pao-nosso'; path: '/pao-nosso'; fullPath: '/pao-nosso'; preLoaderRoute: typeof PaoNossoRouteImport; parentRoute: typeof rootRouteImport }
     '/jornada': { id: '/jornada'; path: '/jornada'; fullPath: '/jornada'; preLoaderRoute: typeof JornadaRouteImport; parentRoute: typeof rootRouteImport }
     '/torneios': { id: '/torneios'; path: '/torneios'; fullPath: '/torneios'; preLoaderRoute: typeof TorneiosRouteImport; parentRoute: typeof rootRouteImport }
-    '/assistente-reuniao': { id: '/assistente-reuniao'; path: '/assistente-reuniao'; fullPath: '/assistente-reuniao'; preLoaderRoute: typeof AssistenteReuniaoRouteImport; parentRoute: typeof rootRouteImport }
+    '/assistente-reuniao': { id: '/assistente-reuniao'; path: '/assistente-reuniao'; fullPath: '/assistente-reuniao'; preLoaderRoute: typeof AssistenteReuniaoRouteImport; parentRoute: typeof rootRouteImport }\n    '/viagem-pela-biblia': { id: '/viagem-pela-biblia'; path: '/viagem-pela-biblia'; fullPath: '/viagem-pela-biblia'; preLoaderRoute: typeof ViagemPelaBibliaRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute, InicioRoute, ProgressoRoute, CategoriaSlugRoute, DinamicaSlugRoute,
-  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute, FiftyDicasRoute, PaoNossoRoute, JornadaRoute, TorneiosRoute, AssistenteReuniaoRoute,
+  QuizRoute, ContaRoute, AdminRoute, BrincadeirasRoute, DesafioDoDiaRoute, FiftyDicasRoute, PaoNossoRoute, JornadaRoute, TorneiosRoute, AssistenteReuniaoRoute, ViagemPelaBibliaRoute,
 }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()
 

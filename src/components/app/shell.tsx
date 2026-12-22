@@ -1,6 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, UserRound, Brain, Gamepad2, Lightbulb, Trophy, Target, Sparkles, LockKeyhole, Map } from 'lucide-react';
-import { type ReactNode } from 'react';
+import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, UserRound, Brain, Gamepad2, Lightbulb, Trophy, Target, Sparkles, LockKeyhole, Map, Menu, X } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import type { ActivitySummary } from '@/lib/catalog';
 import { categories, completionLabel } from '@/lib/catalog';
 import { useProgress } from '@/lib/progress';
@@ -9,6 +9,7 @@ import { useAccount } from '@/lib/account';
 export function AppShell({ children }: { children: ReactNode }) {
  const path = useRouterState({ select: s => s.location.pathname });
  const welcome = path === '/';
+ const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
  const { warning, ready: progressReady } = useProgress();
  const { user, admin, ready: accountReady } = useAccount();
  const homeActive = path === '/inicio' || path === '/desafio-do-dia';
@@ -18,9 +19,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   { to: '/inicio' as const, label: 'Início', icon: House, active: homeActive },
   { to: '/brincadeiras' as const, label: 'Brincadeiras', icon: Gamepad2, active: playActive },
   { to: '/50-dicas' as const, label: '50 Dicas', icon: Lightbulb, active: tipsActive },
-  { to: '/quiz' as const, label: 'Quiz', icon: Brain, active: path === '/quiz' },
-  { to: '/jornada' as const, label: 'Minha jornada', icon: Target, active: path === '/jornada' },
-  { to: '/viagem-pela-biblia' as const, label: 'Viagem pela Bíblia', icon: Map, active: path === '/viagem-pela-biblia' },
+  { to: '/quiz' as const, label: 'Quiz', icon: Brain, active: path === '/quiz' || path === '/torneios' },
+  { to: '/jornada' as const, label: 'Minha jornada', icon: Target, active: path === '/jornada' || path === '/desafio-do-dia' || path === '/pao-nosso' },
+  { to: '/viagem-pela-biblia' as const, label: 'Viagem pela Bíblia', icon: Map, active: path.startsWith('/viagem-pela-biblia') },
   { to: '/torneios' as const, label: 'Torneios', icon: Trophy, active: path === '/torneios' },
   { to: '/progresso' as const, label: 'Progresso', icon: ChartNoAxesCombined, active: path === '/progresso' },
   { to: '/conta' as const, label: admin ? 'Central ADM' : user ? 'Minha conta' : 'Entrar', icon: UserRound, active: path === '/conta' || path === '/admin' },
@@ -51,8 +52,15 @@ export function AppShell({ children }: { children: ReactNode }) {
    <main id="conteudo" className={welcome ? 'welcome-main' : 'page-main'}>{children}{warning && <p className="storage-warning" role="status">{warning}</p>}</main>
   </div>
   {!welcome && <nav className="bottom-nav" aria-label="Navegação principal">
-   {links.filter(item => ['/inicio','/brincadeiras','/50-dicas','/quiz','/conta'].includes(item.to)).map(item => { const Icon = item.icon; return <Link key={item.label} to={item.to} className={item.active ? 'nav-item active' : 'nav-item'}><Icon size={20} aria-hidden="true"/><span>{item.label === 'Brincadeiras' ? 'Atividades' : item.label === 'Minha conta' || item.label === 'Central ADM' ? 'Conta' : item.label}</span></Link>; })}
+   {links.filter(item => ['/inicio','/brincadeiras','/50-dicas','/quiz'].includes(item.to)).map(item => { const Icon = item.icon; return <Link key={item.label} to={item.to} className={item.active ? 'nav-item active' : 'nav-item'} onClick={() => setMobileMenuOpen(false)}><Icon size={20} aria-hidden="true"/><span>{item.label === 'Brincadeiras' ? 'Atividades' : item.label}</span></Link>; })}
+   <button type="button" className={'nav-item nav-more' + (mobileMenuOpen ? ' active' : '')} aria-expanded={mobileMenuOpen} aria-controls="mobile-more-menu" onClick={() => setMobileMenuOpen(value => !value)}><span className="nav-more-icon">{mobileMenuOpen ? <X size={20}/> : <Menu size={20}/>}</span><span>Mais opções</span></button>
   </nav>}
+  {!welcome && mobileMenuOpen && <div className="mobile-menu-backdrop" onClick={() => setMobileMenuOpen(false)}>
+   <section id="mobile-more-menu" className="mobile-more-menu" aria-label="Todas as áreas do aplicativo" onClick={event => event.stopPropagation()}>
+    <div className="mobile-more-heading"><div><span className="eyebrow">EXPLORE O APLICATIVO</span><h2>Mais opções</h2></div><button type="button" aria-label="Fechar menu" onClick={() => setMobileMenuOpen(false)}><X size={19}/></button></div>
+    <div className="mobile-more-grid">{links.filter(item => !['/inicio','/brincadeiras','/50-dicas','/quiz'].includes(item.to)).map(item => { const Icon = item.icon; return <Link key={item.to} to={item.to} className={'mobile-more-link' + (item.active ? ' active' : '')} onClick={() => setMobileMenuOpen(false)}><Icon size={19}/><span>{item.label}</span><ChevronRight size={16}/></Link>; })}</div>
+   </section>
+  </div>}
  </div>;
 }
 export function BackLink({ category }: { category?: string }) {

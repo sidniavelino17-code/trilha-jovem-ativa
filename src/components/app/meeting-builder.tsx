@@ -500,6 +500,32 @@ export function MeetingBuilder({ packs, currentActivity }: MeetingBuilderProps) 
           </div>
           <p className="mt-3 rounded-lg border border-sky-200/15 bg-sky-200/[0.05] p-3 text-[9px] leading-relaxed text-slate-300">Orientação: as atividades são sugestões educativas, não avaliações de personalidade. Não use dinâmicas para constranger, comparar ou exigir relatos pessoais. Ajuste a proposta e peça apoio de um responsável quando necessário.</p>
         </div>
+        <div className="rounded-xl border border-sky-200/20 bg-sky-950/20 p-4">
+          <div className="flex items-center gap-2 text-sky-100"><BookOpen size={15}/><p className="text-[10px] font-black tracking-widest">MODELOS DE REUNIÃO PRONTOS</p></div>
+          <h4 className="mt-1 text-sm font-black text-white">Comece com uma programação completa</h4>
+          <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Escolha um modelo para preencher o montador. Depois, toque em “Montar minha reunião” para gerar um roteiro editável. Você pode alterar tema, tempo e foco antes de começar.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={() => { setTopic('Integração e boas-vindas'); setDuration('20'); setFocus('welcome'); setIncludeBible(false); setUseCurrentActivity(false); setFeedback('Modelo de 20 minutos selecionado. Gere o roteiro para ver as etapas.'); }} className="rounded-lg border border-white/10 bg-slate-950/40 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Recepção e integração · 20 min</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Acolhida breve, quebra-gelo, atividade de aproximação e encerramento.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Cooperação e união'); setDuration('30'); setFocus('teamwork'); setIncludeBible(false); setUseCurrentActivity(false); setFeedback('Modelo de 30 minutos selecionado. Gere o roteiro para ver as etapas.'); }} className="rounded-lg border border-white/10 bg-slate-950/40 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Cooperação e união · 30 min</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Desafio em equipe, conversa sobre colaboração e compromisso coletivo.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Reflexão bíblica e prática'); setDuration('45'); setFocus('bible'); setIncludeBible(true); setUseCurrentActivity(false); setFeedback('Modelo de 45 minutos selecionado. Gere o roteiro para ver as etapas.'); }} className="rounded-lg border border-white/10 bg-slate-950/40 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Reflexão bíblica · 45 min</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Acolhida, atividade, leitura contextualizada, perguntas e aplicação prática.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Criatividade e participação'); setDuration('45'); setFocus('creative'); setIncludeBible(false); setUseCurrentActivity(false); setFeedback('Modelo de 45 minutos selecionado. Gere o roteiro para ver as etapas.'); }} className="rounded-lg border border-white/10 bg-slate-950/40 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Criatividade e participação · 45 min</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Ideias em grupo, produção criativa, apresentação voluntária e avaliação.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Liderança que serve'); setDuration('60'); setFocus('teamwork'); setIncludeBible(true); setUseCurrentActivity(false); setFeedback('Modelo de 60 minutos selecionado. Gere o roteiro para ver as etapas.'); }} className="rounded-lg border border-white/10 bg-slate-950/40 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Liderança que serve · 60 min</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Reflexão, estudo de situações fictícias, trabalho em equipe e próximos passos.</span>
+            </button>
+            <button type="button" onClick={() => { setTopic('Encontro especial de acolhimento'); setDuration('60'); setFocus('welcome'); setIncludeBible(true); setUseCurrentActivity(false); setFeedback('Modelo de 60 minutos selecionado. Gere o roteiro para ver as etapas.'); }} className="rounded-lg border border-white/10 bg-slate-950/40 p-3 text-left transition hover:border-sky-200/40">
+              <span className="block text-[10px] font-bold text-sky-100">Encontro especial · 60 min</span><span className="mt-1 block text-[9px] leading-relaxed text-slate-300">Acolhimento ampliado, integração, reflexão, conversa e encerramento.</span>
+            </button>
+          </div>
+          <p className="mt-3 rounded-lg border border-sky-200/15 bg-sky-200/[0.05] p-3 text-[9px] leading-relaxed text-slate-300">Os modelos são pontos de partida. Ajuste as etapas à realidade do grupo, confirme os materiais e reserve tempo para acolher dúvidas e necessidades de acessibilidade.</p>
+        </div>
         {feedback && <p role="status" className="text-[10px] text-emerald-200">{feedback}</p>}
         <div className="flex flex-wrap gap-3 text-[9px] text-slate-400"><span className="inline-flex items-center gap-1"><Clock3 size={11}/>Tempo ajustável</span><span className="inline-flex items-center gap-1"><Users size={11}/>Adaptação ao grupo</span><span className="inline-flex items-center gap-1"><BookOpen size={11}/>Reflexão opcional</span><span className="inline-flex items-center gap-1"><CheckCircle2 size={11}/>Roteiro editável</span></div>
       </div>

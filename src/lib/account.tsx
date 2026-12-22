@@ -11,7 +11,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const router = useRouter(); const qc = useQueryClient();
   useEffect(() => {
     let active = true;
-    void supabase.auth.getUser().then(({ data }) => { if (active) { setUser(data.user); setReady(true); } });
+    void supabase.auth.getUser().then(({ data }) => { if (active) { setUser(data.user); setReady(true); } }).catch(() => { if (active) { setUser(null); setReady(true); } });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(event)) return;
       setUser(session?.user ?? null); setReady(true);

@@ -1393,3 +1393,22 @@ body {
 .bible-character-result h4{margin:0 0 5px}
 .bible-character-earned{display:inline-flex;padding:8px 10px;border:1px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font-size:10px}
 @media(max-width:520px){.bible-character-options{grid-template-columns:1fr}}
+
+
+/* Coleção de medalhas da Viagem pela Bíblia */
+.bible-badge-collection{padding:clamp(16px,3vw,22px);border:1px solid var(--border);border-radius:19px;background:var(--card)}
+.bible-badge-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bible-badge-heading h2{display:flex;align-items:center;gap:8px;margin:7px 0 0;color:var(--foreground);font:800 clamp(17px,3vw,21px) 'Manrope',sans-serif}
+.bible-badge-heading h2 svg{color:var(--accent-ink)}
+.bible-badge-heading>strong{padding:7px 10px;border:1px solid var(--border);border-radius:99px;background:var(--secondary);color:var(--accent-ink);font-size:10px}
+.bible-badge-collection>p{margin:9px 0 15px;color:var(--muted-foreground);font-size:10px;line-height:1.7}
+.bible-badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.bible-badge-card{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--secondary)}
+.bible-badge-card.is-unlocked{border-color:var(--accent);background:var(--accent-soft)}
+.bible-badge-art{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid var(--border);border-radius:12px;background:var(--card);font-size:19px}
+.bible-badge-card>div{display:grid;gap:4px;min-width:0}
+.bible-badge-card strong{font-size:10px;color:var(--foreground)}
+.bible-badge-card p{font-size:9px;line-height:1.5;color:var(--muted-foreground)}
+.bible-badge-card small{font-size:8px;font-weight:850;color:var(--accent-ink)}
+.bible-badge-card.is-locked .bible-badge-art{filter:grayscale(1);opacity:.7}
+@media(max-width:520px){.bible-badge-grid{grid-template-columns:1fr}}

@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { decision, requestTransition } from './coordinator';
 
 export const requestCoordinator = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({renew:z.boolean()}).strict())
+  .validator(z.object({renew:z.boolean()}).strict())
   .handler(async ({data,context})=>{
     setResponseHeader('Cache-Control','private, no-store');
     const {lookupCoordinator,saveCoordinator}=await import('./coordinator.server');
@@ -25,7 +25,7 @@ export const readCoordinators = createServerFn({method:'GET'}).middleware([requi
   });
 
 export const decideCoordinator = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({id:z.uuid(),approve:z.boolean()}).strict())
+  .validator(z.object({id:z.uuid(),approve:z.boolean()}).strict())
   .handler(async ({context,data})=>{
     setResponseHeader('Cache-Control','private, no-store');
     const role=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
@@ -33,4 +33,15 @@ export const decideCoordinator = createServerFn({method:'POST'}).middleware([req
     if(context.userId===data.id)throw new Error('O ADM já tem acesso.');
     const {saveCoordinator}=await import('./coordinator.server');
     return saveCoordinator(data.id,next);
+  });
+
+// The home page receives a number only, never the directory or members' e-mails.
+export const pendingCoordinatorCount = createServerFn({method:'GET'}).middleware([requireSupabaseAuth])
+  .handler(async ({context})=>{
+    setResponseHeader('Cache-Control','private, no-store');
+    const role=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
+    if(role.error||role.data!==true)throw new Error('Somente o ADM pode consultar os pedidos.');
+    const {coordinatorDirectory}=await import('./coordinator.server');
+    const entries=await coordinatorDirectory();
+    return entries.filter(row=>row.id!==context.userId && row.status==='pending').length;
   });

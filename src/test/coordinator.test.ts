@@ -5,6 +5,7 @@ vi.mock('@tanstack/react-start',()=>({
   createServerFn:()=>({
     middleware(){return this},
     inputValidator(){return this},
+    validator(){return this},
     handler:(fn:unknown)=>fn
   })
 }));
@@ -23,7 +24,7 @@ vi.mock('@/integrations/supabase/client.server',()=>({supabaseAdmin:{auth:{admin
     return {data:{users}};
   }
 }}}}));
-import { requestCoordinator,decideCoordinator,readCoordinators } from '../lib/coordinator.functions';
+import { requestCoordinator,decideCoordinator,readCoordinators,pendingCoordinatorCount } from '../lib/coordinator.functions';
 import { readMaterial } from '../lib/access.functions';
 
 const context={userId:'member',supabase:{
@@ -69,4 +70,19 @@ test('o servidor verifica a liberação a cada leitura de brincadeira',async()=>
   expect((await read())?.id).toBe('teia-de-conexao');
   state.meta.set('member',{trilha_coordenador:'revoked'});
   expect(await read()).toBeNull();
+});
+
+test('aviso no início só informa ao ADM o total pendente de outras contas',async()=>{
+  const count=()=>pendingCoordinatorCount({context} as never);
+  await expect(count()).rejects.toThrow();
+  state.role=true;
+  for(const [id,status] of Object.entries({member:'pending',a:'approved',b:'revoked',c:'pending',d:'pending'})){
+    state.meta.set(id,{trilha_coordenador:status});
+  }
+  expect(await count()).toBe(2);
+});
+test('o servidor usa somente a conta autenticada para registrar pedidos',async()=>{
+  await requestCoordinator({context,data:{renew:true,id:'boss',approve:true}} as never);
+  expect(state.meta.has('boss')).toBe(false);
+  expect(state.meta.get('member')).toEqual({trilha_coordenador:'pending'});
 });

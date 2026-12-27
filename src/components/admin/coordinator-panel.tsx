@@ -23,6 +23,7 @@ export function CoordinatorPanel({adminId}:{adminId:string}){
     onSuccess:async (status,{row})=>{
       ask('');
       say((status==='approved'?'Acesso liberado para ':'Acesso retirado de ')+row.email+'.');
+      client.removeQueries({queryKey:['coordinator-count',adminId]});
       await client.invalidateQueries({queryKey:key});
     },
     onError:()=>say('Não foi possível salvar. Atualize e tente novamente.'),

@@ -8,7 +8,7 @@ import { metadata } from '@/lib/catalog';
 export const Route = createFileRoute('/conta')({ head: () => metadata('Minha conta', 'Acesse sua conta da Trilha Jovem Ativa.'), component: AccountPage });
 
 function AccountPage() {
-  const { user, ready, admin } = useAccount();
+  const { user, ready, admin, coordinator } = useAccount();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,6 +35,7 @@ function AccountPage() {
       <div className="account-card">
         <strong>{user.user_metadata?.name || user.email}</strong>
         <span>{user.email}</span>
+        {coordinator && !admin && <Link to="/coordenador" className="account-role">Coordenador</Link>}
         {admin && <span className="account-role"><ShieldCheck size={15}/> Administrador</span>}
       </div>
       <p className="account-muted">Sua conta está conectada. As dinâmicas disponíveis dependem das liberações feitas pelo ADM.</p>

@@ -19,7 +19,7 @@ function PlayActivities() {
   const { q = '' } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { completed } = useProgress();
-  const { user, ready, allowed } = useAccount();
+  const { user, ready, allowed, admin, coordinator } = useAccount();
   const meetingAssistantFlag = useQuery({ queryKey: ['feature-flag', 'meeting-assistant'], enabled: !!user, queryFn: async () => { const { data, error } = await supabase.from('app_feature_flags').select('enabled').eq('key', 'meeting_assistant').maybeSingle(); if (error) throw error; return data?.enabled === true; } });
   const overrides = useQuery({ queryKey: ['activity-overrides'], queryFn: async () => { const { data, error } = await supabase.from('activity_overrides').select('activity_id,title,summary,people,duration'); if (error) return []; return data ?? []; }});
   const mergedActivities = activities.map(item => { const edit = overrides.data?.find(row => row.activity_id === item.id); return edit ? { ...item, title: edit.title, summary: edit.summary, people: edit.people, duration: edit.duration } : item; });
@@ -40,7 +40,7 @@ function PlayActivities() {
         <input type="search" aria-label="Buscar brincadeira ou categoria" placeholder="Buscar..." value={q} onChange={e => setQuery(e.target.value)} />
       </label>
       {q && <button aria-label="Limpar busca" onClick={() => setQuery('')}><X size={18} /></button>}
-      {meetingAssistantFlag.data === true && (
+      {(admin || coordinator || meetingAssistantFlag.data === true) && (
         <Link to="/assistente-reuniao" aria-label="Assistente de reunião" title="Assistente de reunião"><Sparkles size={19} /></Link>
       )}
       <details>

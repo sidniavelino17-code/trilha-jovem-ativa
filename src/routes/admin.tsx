@@ -10,6 +10,7 @@ import { questionBank, TOTAL_QUESTIONS } from '@/lib/quiz-questions';
 import { faithTips } from '@/lib/faith-tips';
 import { dailyChallenges } from '@/lib/daily-challenge';
 import { dailyMeditations } from '@/lib/pao-nosso-content';
+import { CoordinatorPanel } from '@/components/admin/coordinator-panel';
 import { CardDuelGame } from '@/components/admin/card-duel-game';
 
 export const Route = createFileRoute('/admin')({ head: () => metadata('Central ADM', 'Central de administração do Trilha Jovem Ativa.'), component: AdminPage });
@@ -423,6 +424,7 @@ function AdminPage() {
       <div><strong>Painel de controle</strong><span>Gerencie membros e acompanhe a estrutura do aplicativo.</span></div>
     </div>
 
+    <CoordinatorPanel adminId={user.id}/>
     <div className="admin-metrics">
       <article className="admin-metric"><span><Users size={16}/></span><strong>{members.data?.length ?? '—'}</strong><small>Membros cadastrados</small></article>
       <article className="admin-metric"><span><BookOpenCheck size={16}/></span><strong>{activities.length}</strong><small>Dinâmicas disponíveis</small></article>

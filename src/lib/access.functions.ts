@@ -13,7 +13,10 @@ export const readMaterial = createServerFn({ method: 'GET' }).middleware([requir
     context.supabase.from('material_access').select('scope,material_id').eq('user_id', context.userId),
   ]);
   if (role.error || grants.error) throw new Error('Não foi possível conferir a liberação.');
-  if (!canReadActivity(role.data === true, grants.data ?? [], summary)) return null;
+  if (!canReadActivity(role.data === true, grants.data ?? [], summary)) {
+    const {lookupCoordinator}=await import('./coordinator.server');
+    if(await lookupCoordinator(context.userId)!=='approved') return null;
+  }
   const content = await import('./catalog-content.server');
   return content.activities.find(a => a.id === data.id) ?? null;
 });

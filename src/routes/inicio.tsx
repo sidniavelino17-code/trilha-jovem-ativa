@@ -29,6 +29,9 @@ function Home() {
       <h1>{displayName ? `Olá, ${displayName}!` : 'Olá! Que bom ter você aqui.'}</h1>
       <p>Escolha por onde começar e siga no seu ritmo.</p>
     </div>
+    <Link to="/coordenador" className="my-3 flex items-center gap-3 rounded-2xl border border-sky-400/40 bg-sky-500/10 p-4">
+      <BookOpen size={22}/><span className="min-w-0 flex-1"><strong>Coordenador</strong><small className="block">Quiz com respostas e materiais de reunião</small></span><ArrowRight size={18}/>
+    </Link>
     {!!announcements.data?.length && <section className="home-announcements" aria-label="Comunicados">
       <div className="home-announcements-heading"><Megaphone size={18}/><h2>Comunicados</h2></div>
       {announcements.data.map(item => <article className="home-announcement" key={item.id}><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.created_at).toLocaleDateString('pt-BR')}</small></article>)}

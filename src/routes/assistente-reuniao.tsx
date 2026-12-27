@@ -13,10 +13,11 @@ export const Route = createFileRoute('/assistente-reuniao')({
 });
 
 function MeetingAssistantPage() {
-  const { user, ready } = useAccount();
+  const { user, ready, admin, coordinator, checkingCoordinator } = useAccount();
+  const leader = admin || coordinator;
   const release = useQuery({
     queryKey: ['feature-flag', 'meeting-assistant'],
-    enabled: !!user,
+    enabled: !!user && !leader,
     queryFn: async () => {
       const { data, error } = await supabase.from('app_feature_flags').select('enabled').eq('key', 'meeting_assistant').maybeSingle();
       if (error) throw error;
@@ -24,9 +25,9 @@ function MeetingAssistantPage() {
     },
   });
 
-  if (!ready || (!!user && release.isLoading)) return <div className="admin-state">Verificando acesso ao assistente...</div>;
+  if (!ready || (!!user && !leader && (checkingCoordinator || release.isLoading))) return <div className="admin-state">Verificando acesso ao assistente...</div>;
   if (!user) return <div className="admin-state"><LockKeyhole size={28}/><h1>Entre para continuar</h1><p>O assistente de reunião está disponível para membros conectados quando o ADM liberar o acesso.</p><Link to="/conta" className="primary-button">Entrar ou cadastrar</Link></div>;
-  if (release.error || release.data !== true) return <div className="admin-state"><LockKeyhole size={28}/><h1>Assistente ainda não liberado</h1><p>O administrador ainda não liberou este recurso ou a configuração precisa ser atualizada.</p><Link to="/brincadeiras" className="secondary-button">Voltar às brincadeiras</Link></div>;
+  if (!leader && (release.error || release.data !== true)) return <div className="admin-state"><LockKeyhole size={28}/><h1>Assistente ainda não liberado</h1><p>O administrador ainda não liberou este recurso ou a configuração precisa ser atualizada.</p><Link to="/brincadeiras" className="secondary-button">Voltar às brincadeiras</Link></div>;
 
   return <div className="space-y-4">
     <Link to="/brincadeiras" className="back-link"><ArrowLeft size={15}/> Voltar às brincadeiras</Link>

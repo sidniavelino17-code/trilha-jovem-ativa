@@ -5,7 +5,8 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { canReadActivity, type Grant } from './access';
 import type { ActivitySummary } from './catalog';
-const Context = createContext<{ user: User | null; ready: boolean; admin: boolean; grants: Grant[]; error: string; allowed: (item: ActivitySummary) => boolean }>({ user: null, ready: false, admin: false, grants: [], error: '', allowed: () => false });
+import { coordinatorStatus, type CoordinatorStatus } from './coordinator';
+const Context = createContext<{ user: User | null; ready: boolean; admin: boolean; coordinator: boolean; coordinatorStatus: CoordinatorStatus; checkingCoordinator:boolean; coordinatorError:boolean; grants: Grant[]; error: string; allowed: (item: ActivitySummary) => boolean }>({ user: null, ready: false, admin: false, coordinator:false, coordinatorStatus:'none', checkingCoordinator:true, coordinatorError:false, grants: [], error: '', allowed: () => false });
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null); const [ready, setReady] = useState(false);
   const router = useRouter(); const qc = useQueryClient();
@@ -27,6 +28,17 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     return { admin: role.data === true, grants: grants.data ?? [] };
   }});
   const admin = !!user && access.data?.admin === true; const grants = user ? access.data?.grants ?? [] : [];
-  return <Context.Provider value={{ user, ready: ready && (!user || !access.isPending), admin, grants, error: access.error?.message ?? '', allowed: item => !!user && canReadActivity(admin, grants, item) }}>{children}</Context.Provider>;
+  const membership = useQuery({
+    queryKey:['coordinator',user?.id],enabled:!!user&&!admin,retry:1,
+    refetchInterval:20000,refetchOnWindowFocus:'always',staleTime:0,
+    queryFn:async()=>{
+      const {data,error}=await supabase.auth.getUser();
+      if(error||!data.user||data.user.id!==user?.id)throw new Error('Sessão inválida.');
+      return coordinatorStatus(data.user.app_metadata);
+    }
+  });
+  const status=membership.isSuccess?membership.data:'none';
+  const coordinator=!!user && status==='approved';
+  return <Context.Provider value={{ user, ready: ready && (!user || !access.isPending), admin, coordinator, coordinatorStatus:status, checkingCoordinator:!!user&&!admin&&membership.isPending, coordinatorError:membership.isError, grants, error: access.error?.message ?? '', allowed: item => !!user && (coordinator || canReadActivity(admin, grants, item)) }}>{children}</Context.Provider>;
 }
 export function useAccount() { return useContext(Context); }

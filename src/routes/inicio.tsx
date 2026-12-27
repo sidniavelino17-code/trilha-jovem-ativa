@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { pendingCoordinatorCount } from '@/lib/coordinator.functions';
 import { useAccount } from '@/lib/account';
 import { ArrowRight, Sparkles, Gamepad2, Brain, ChartNoAxesCombined, BookOpen, HeartHandshake, Lightbulb, Megaphone, Medal, Trophy, Target, Compass, Map, Info } from 'lucide-react';
 import { activities, metadata } from '@/lib/catalog';
@@ -15,7 +16,15 @@ export const Route = createFileRoute('/inicio')({
 function Home() {
   const { completed } = useProgress();
   const completionPercent = activities.length ? Math.min(100, Math.round((completed.length / activities.length) * 100)) : 0;
-  const { user } = useAccount();
+  const { user, admin } = useAccount();
+  const requests = useQuery({
+    queryKey: ['coordinator-count', user?.id],
+    enabled: admin && !!user,
+    queryFn: () => pendingCoordinatorCount(),
+    refetchOnWindowFocus: 'always',
+    refetchInterval: 30000,
+    retry: 1,
+  });
   const rawName = user?.user_metadata?.full_name ?? user?.user_metadata?.name;
   const displayName = typeof rawName === 'string' ? rawName.trim().split(/\s+/)[0] : '';
   const announcements = useQuery({ queryKey: ['member-announcements'], enabled: !!user, queryFn: async () => {
@@ -29,6 +38,19 @@ function Home() {
       <h1>{displayName ? `Olá, ${displayName}!` : 'Olá! Que bom ter você aqui.'}</h1>
       <p>Escolha por onde começar e siga no seu ritmo.</p>
     </div>
+    {admin && requests.isSuccess && requests.data > 0 && (
+      <Link to="/admin" className="my-3 flex items-center gap-3 rounded-2xl bg-blue-700 p-4 text-white">
+        <Megaphone size={20}/>
+        <span role="status" className="min-w-0 flex-1 font-bold">
+          {requests.data === 1 ? '1 pedido de coordenador' : requests.data + ' pedidos de coordenador'}
+          <small className="block font-normal">Revisar na Central ADM</small>
+        </span>
+        <ArrowRight size={18}/>
+      </Link>
+    )}
+    <Link to="/coordenador" className="my-3 flex items-center gap-3 rounded-2xl border border-sky-400/40 bg-sky-500/10 p-4">
+      <BookOpen size={22}/><span className="min-w-0 flex-1"><strong>Coordenador</strong><small className="block">Quiz com respostas e materiais de reunião</small></span><ArrowRight size={18}/>
+    </Link>
     {!!announcements.data?.length && <section className="home-announcements" aria-label="Comunicados">
       <div className="home-announcements-heading"><Megaphone size={18}/><h2>Comunicados</h2></div>
       {announcements.data.map(item => <article className="home-announcement" key={item.id}><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.created_at).toLocaleDateString('pt-BR')}</small></article>)}

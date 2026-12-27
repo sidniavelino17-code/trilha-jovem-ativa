@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, UserRound, Brain, Gamepad2, Lightbulb, Trophy, Target, Sparkles, LockKeyhole, Map, Menu, X } from 'lucide-react';
+import { ClipboardCheck, BookOpen, ChartNoAxesCombined, ChevronRight, House, Check, Search, UserRound, Brain, Gamepad2, Lightbulb, Trophy, Target, Sparkles, LockKeyhole, Map, Menu, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ActivitySummary } from '@/lib/catalog';
 import { categories, completionLabel } from '@/lib/catalog';
@@ -21,6 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   { to: '/brincadeiras' as const, label: 'Brincadeiras', icon: Gamepad2, active: playActive },
   { to: '/50-dicas' as const, label: '50 Dicas', icon: Lightbulb, active: tipsActive },
   { to: '/quiz' as const, label: 'Quiz', icon: Brain, active: path === '/quiz' || path === '/torneios' },
+  { to: '/coordenador' as const, label: 'Coordenador', icon: ClipboardCheck, active: path === '/coordenador' },
   { to: '/jornada' as const, label: 'Minha jornada', icon: Target, active: path === '/jornada' || path === '/desafio-do-dia' || path === '/pao-nosso' },
   { to: '/viagem-pela-biblia' as const, label: 'Viagem pela Bíblia', icon: Map, active: path.startsWith('/viagem-pela-biblia') },
   { to: '/torneios' as const, label: 'Torneios', icon: Trophy, active: path === '/torneios' },

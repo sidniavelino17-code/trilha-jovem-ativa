@@ -43,5 +43,5 @@ export const pendingCoordinatorCount = createServerFn({method:'GET'}).middleware
     if(role.error||role.data!==true)throw new Error('Somente o ADM pode consultar os pedidos.');
     const {coordinatorDirectory}=await import('./coordinator.server');
     const entries=await coordinatorDirectory();
-    return entries.filter(row=>row.id!==context.userId && row.status==='pending').length;
+    return entries.filter(row=>row.id!==context.userId && (row.status==='pending'||row.status==='none')).length;
   });

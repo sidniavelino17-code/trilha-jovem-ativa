@@ -42,7 +42,7 @@ function Home() {
       <Link to="/admin" className="my-3 flex items-center gap-3 rounded-2xl bg-blue-700 p-4 text-white">
         <Megaphone size={20}/>
         <span role="status" className="min-w-0 flex-1 font-bold">
-          {requests.data === 1 ? '1 pedido de coordenador' : requests.data + ' pedidos de coordenador'}
+          {requests.data === 1 ? '1 conta para avaliar como coordenador' : requests.data + ' contas para avaliar como coordenador'}
           <small className="block font-normal">Revisar na Central ADM</small>
         </span>
         <ArrowRight size={18}/>
